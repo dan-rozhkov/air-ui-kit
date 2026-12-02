@@ -62,8 +62,10 @@ function BadgePage() {
           {tasks.map((t) => (
             <li key={t.name} className="flex h-10 items-center gap-2">
               <SparkleIcon className="shrink-0 text-muted" />
-              <span className="truncate">{t.name}</span>
-              <span className="truncate text-xs text-muted">{t.repo}</span>
+              <span className="flex min-w-0 items-baseline gap-2">
+                <span className="truncate">{t.name}</span>
+                <span className="truncate text-xs text-muted">{t.repo}</span>
+              </span>
               <span className="ml-auto flex items-center gap-3">
                 <AvatarGroup names={t.who} size="sm" />
                 <span className="flex w-24 justify-end">{t.status}</span>

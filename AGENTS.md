@@ -41,6 +41,9 @@ Vite, React 19 with the React Compiler, strict TypeScript, Tailwind 4, TanStack 
 - A close icon sits on the padding line: pull the 28px icon button out with `-mr-1.5`.
 - In a popup, item text starts 14px from the edge: `p-1` on the popup plus `px-2.5` on the item.
 - An icon and the text above or below it start at the same x.
+- A control or icon beside a label that can wrap (radio, switch, banner icon) sits in `flex h-lh items-center`: a box one text line tall, so it centres on the first line at both densities. Do not nudge with `mt-0.5`.
+- Smaller secondary text on the same line as a title (a path, an email, a repo) shares its baseline: wrap the pair in `flex items-baseline`.
+- Icons are drawn centred in their 16px box.
 - Before you call a visual change done, check both densities (Compact 28px, Comfortable 32px) and both themes.
 
 ## Checks

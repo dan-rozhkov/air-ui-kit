@@ -24,8 +24,10 @@ function AvatarPage() {
           {members.map((m) => (
             <li key={m.email} className="flex h-10 items-center gap-2">
               <Avatar name={m.name} />
-              <span className="truncate">{m.name}</span>
-              <span className="truncate text-xs text-muted">{m.email}</span>
+              <span className="flex min-w-0 items-baseline gap-2">
+                <span className="truncate">{m.name}</span>
+                <span className="truncate text-xs text-muted">{m.email}</span>
+              </span>
               <Badge tone={m.role === "Admin" ? "info" : "neutral"} className="ml-auto">
                 {m.role}
               </Badge>

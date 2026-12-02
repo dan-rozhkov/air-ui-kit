@@ -37,7 +37,7 @@ export function Toaster() {
         >
           <div className="flex items-start gap-2.5 p-4 pr-10">
             <span
-              className="mt-0.5 flex size-4 shrink-0 items-center justify-center"
+              className="flex h-lh w-4 shrink-0 items-center justify-center text-sm"
               aria-hidden="true"
             >
               <CheckIcon className="hidden text-success group-data-[type=success]:block" />

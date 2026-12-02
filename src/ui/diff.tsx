@@ -392,8 +392,10 @@ export function ChangesList({ files, onValueChange, end, className, ...props }: 
             )}
           >
             <FileIcon className="shrink-0 text-muted" />
-            <span className={cn("shrink-0", statusColor[f.status])}>{name}</span>
-            <span className="min-w-0 truncate text-xs text-muted">{dir}</span>
+            <span className="flex min-w-0 items-baseline gap-2">
+              <span className={cn("shrink-0", statusColor[f.status])}>{name}</span>
+              <span className="min-w-0 truncate text-xs text-muted">{dir}</span>
+            </span>
             <span className="ml-auto flex shrink-0 items-center gap-1.5 font-mono text-xs tabular-nums">
               {f.comments ? (
                 <span

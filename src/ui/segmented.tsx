@@ -23,7 +23,7 @@ export function SegmentedControl({ options, onValueChange, className, ...props }
         if (value !== null) onValueChange?.(String(value));
       }}
       className={cn(
-        "relative inline-flex h-control items-stretch rounded-md border border-border p-0.5",
+        "relative inline-flex h-control w-fit items-stretch rounded-md border border-border p-0.5",
         className,
       )}
       {...props}

@@ -52,21 +52,25 @@ export function Banner({
         className,
       )}
     >
-      <span className="mt-0.5 flex shrink-0">{t.icon}</span>
+      <span className="mt-0.5 flex h-lh shrink-0 items-center">{t.icon}</span>
       <div className="grid min-w-0 flex-1 gap-0.5 py-0.5">
         {title ? <p className="font-semibold">{title}</p> : null}
         {children ? <div>{children}</div> : null}
       </div>
-      {actions ? <div className="flex shrink-0 items-center gap-3">{actions}</div> : null}
+      {actions ? (
+        <div className="mt-0.5 flex h-lh shrink-0 items-center gap-3">{actions}</div>
+      ) : null}
       {onClose ? (
-        <button
-          type="button"
-          aria-label="Close"
-          onClick={onClose}
-          className="grid size-6 shrink-0 place-items-center rounded-sm text-muted outline-none hover:bg-hover hover:text-fg focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-focus"
-        >
-          <CloseIcon />
-        </button>
+        <span className="mt-0.5 flex h-lh shrink-0 items-center">
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={onClose}
+            className="grid size-6 shrink-0 place-items-center rounded-sm text-muted outline-none hover:bg-hover hover:text-fg focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-focus"
+          >
+            <CloseIcon />
+          </button>
+        </span>
       ) : null}
     </div>
   );

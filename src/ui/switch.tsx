@@ -28,7 +28,7 @@ export function Switch({ children, description, className, ...props }: SwitchPro
     <label
       className={cn("flex items-start gap-2 text-sm has-data-disabled:text-disabled", className)}
     >
-      <span className="mt-0.5 flex">{control}</span>
+      <span className="flex h-lh shrink-0 items-center">{control}</span>
       <span className="grid gap-0.5">
         <span>{children}</span>
         {description ? <span className="text-xs text-muted">{description}</span> : null}

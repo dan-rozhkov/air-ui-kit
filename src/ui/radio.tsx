@@ -48,17 +48,20 @@ export function RadioGroup({
               "rounded-md border border-border p-3 has-data-checked:border-accent has-data-checked:bg-accent/8 has-data-disabled:bg-transparent",
           )}
         >
-          <Radio
-            value={option.value}
-            disabled={option.disabled}
-            className={cn(
-              "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-checkbox-border bg-surface",
-              "data-checked:border-accent data-checked:bg-accent data-disabled:opacity-40",
-              focusRing,
-            )}
-          >
-            <RadioIndicator className="size-1.5 rounded-full bg-white" />
-          </Radio>
+          {/* h-lh: a box one text line tall, so the circle centres on the label's first line. */}
+          <span className="flex h-lh shrink-0 items-center">
+            <Radio
+              value={option.value}
+              disabled={option.disabled}
+              className={cn(
+                "grid size-4 shrink-0 place-items-center rounded-full border border-checkbox-border bg-surface",
+                "data-checked:border-accent data-checked:bg-accent data-disabled:opacity-40",
+                focusRing,
+              )}
+            >
+              <RadioIndicator className="size-1.5 rounded-full bg-white" />
+            </Radio>
+          </span>
           <span className="grid min-w-0 gap-0.5">
             <span className="flex items-center gap-1.5">
               {option.icon ? <span className="flex text-muted">{option.icon}</span> : null}
