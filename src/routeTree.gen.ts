@@ -14,20 +14,30 @@ import { Route as AccordionRouteImport } from './routes/accordion'
 import { Route as AlertDialogRouteImport } from './routes/alert-dialog'
 import { Route as AvatarRouteImport } from './routes/avatar'
 import { Route as BadgeRouteImport } from './routes/badge'
+import { Route as BannerRouteImport } from './routes/banner'
 import { Route as ButtonRouteImport } from './routes/button'
 import { Route as CheckboxRouteImport } from './routes/checkbox'
+import { Route as CodeRouteImport } from './routes/code'
 import { Route as CommandRouteImport } from './routes/command'
 import { Route as DialogRouteImport } from './routes/dialog'
+import { Route as DiffRouteImport } from './routes/diff'
+import { Route as EnvRouteImport } from './routes/env'
 import { Route as InputRouteImport } from './routes/input'
 import { Route as InviteRouteImport } from './routes/invite'
 import { Route as MenuRouteImport } from './routes/menu'
 import { Route as MeterRouteImport } from './routes/meter'
+import { Route as PermissionRouteImport } from './routes/permission'
+import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as PromptRouteImport } from './routes/prompt'
+import { Route as RadioRouteImport } from './routes/radio'
 import { Route as ResizableRouteImport } from './routes/resizable'
 import { Route as SegmentedRouteImport } from './routes/segmented'
 import { Route as SelectRouteImport } from './routes/select'
 import { Route as SwitchRouteImport } from './routes/switch'
+import { Route as TableRouteImport } from './routes/table'
 import { Route as TabsRouteImport } from './routes/tabs'
+import { Route as TasksRouteImport } from './routes/tasks'
+import { Route as TerminalRouteImport } from './routes/terminal'
 import { Route as TextareaRouteImport } from './routes/textarea'
 import { Route as TimelineRouteImport } from './routes/timeline'
 import { Route as ToastRouteImport } from './routes/toast'
@@ -59,6 +69,11 @@ const BadgeRoute = BadgeRouteImport.update({
   path: '/badge',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BannerRoute = BannerRouteImport.update({
+  id: '/banner',
+  path: '/banner',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ButtonRoute = ButtonRouteImport.update({
   id: '/button',
   path: '/button',
@@ -69,6 +84,11 @@ const CheckboxRoute = CheckboxRouteImport.update({
   path: '/checkbox',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CodeRoute = CodeRouteImport.update({
+  id: '/code',
+  path: '/code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CommandRoute = CommandRouteImport.update({
   id: '/command',
   path: '/command',
@@ -77,6 +97,16 @@ const CommandRoute = CommandRouteImport.update({
 const DialogRoute = DialogRouteImport.update({
   id: '/dialog',
   path: '/dialog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiffRoute = DiffRouteImport.update({
+  id: '/diff',
+  path: '/diff',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnvRoute = EnvRouteImport.update({
+  id: '/env',
+  path: '/env',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InputRoute = InputRouteImport.update({
@@ -99,9 +129,24 @@ const MeterRoute = MeterRouteImport.update({
   path: '/meter',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PermissionRoute = PermissionRouteImport.update({
+  id: '/permission',
+  path: '/permission',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgressRoute = ProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PromptRoute = PromptRouteImport.update({
   id: '/prompt',
   path: '/prompt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RadioRoute = RadioRouteImport.update({
+  id: '/radio',
+  path: '/radio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResizableRoute = ResizableRouteImport.update({
@@ -124,9 +169,24 @@ const SwitchRoute = SwitchRouteImport.update({
   path: '/switch',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TableRoute = TableRouteImport.update({
+  id: '/table',
+  path: '/table',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TabsRoute = TabsRouteImport.update({
   id: '/tabs',
   path: '/tabs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TasksRoute = TasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TerminalRoute = TerminalRouteImport.update({
+  id: '/terminal',
+  path: '/terminal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TextareaRoute = TextareaRouteImport.update({
@@ -161,20 +221,30 @@ export interface FileRoutesByFullPath {
   '/alert-dialog': typeof AlertDialogRoute
   '/avatar': typeof AvatarRoute
   '/badge': typeof BadgeRoute
+  '/banner': typeof BannerRoute
   '/button': typeof ButtonRoute
   '/checkbox': typeof CheckboxRoute
+  '/code': typeof CodeRoute
   '/command': typeof CommandRoute
   '/dialog': typeof DialogRoute
+  '/diff': typeof DiffRoute
+  '/env': typeof EnvRoute
   '/input': typeof InputRoute
   '/invite': typeof InviteRoute
   '/menu': typeof MenuRoute
   '/meter': typeof MeterRoute
+  '/permission': typeof PermissionRoute
+  '/progress': typeof ProgressRoute
   '/prompt': typeof PromptRoute
+  '/radio': typeof RadioRoute
   '/resizable': typeof ResizableRoute
   '/segmented': typeof SegmentedRoute
   '/select': typeof SelectRoute
   '/switch': typeof SwitchRoute
+  '/table': typeof TableRoute
   '/tabs': typeof TabsRoute
+  '/tasks': typeof TasksRoute
+  '/terminal': typeof TerminalRoute
   '/textarea': typeof TextareaRoute
   '/timeline': typeof TimelineRoute
   '/toast': typeof ToastRoute
@@ -187,20 +257,30 @@ export interface FileRoutesByTo {
   '/alert-dialog': typeof AlertDialogRoute
   '/avatar': typeof AvatarRoute
   '/badge': typeof BadgeRoute
+  '/banner': typeof BannerRoute
   '/button': typeof ButtonRoute
   '/checkbox': typeof CheckboxRoute
+  '/code': typeof CodeRoute
   '/command': typeof CommandRoute
   '/dialog': typeof DialogRoute
+  '/diff': typeof DiffRoute
+  '/env': typeof EnvRoute
   '/input': typeof InputRoute
   '/invite': typeof InviteRoute
   '/menu': typeof MenuRoute
   '/meter': typeof MeterRoute
+  '/permission': typeof PermissionRoute
+  '/progress': typeof ProgressRoute
   '/prompt': typeof PromptRoute
+  '/radio': typeof RadioRoute
   '/resizable': typeof ResizableRoute
   '/segmented': typeof SegmentedRoute
   '/select': typeof SelectRoute
   '/switch': typeof SwitchRoute
+  '/table': typeof TableRoute
   '/tabs': typeof TabsRoute
+  '/tasks': typeof TasksRoute
+  '/terminal': typeof TerminalRoute
   '/textarea': typeof TextareaRoute
   '/timeline': typeof TimelineRoute
   '/toast': typeof ToastRoute
@@ -214,20 +294,30 @@ export interface FileRoutesById {
   '/alert-dialog': typeof AlertDialogRoute
   '/avatar': typeof AvatarRoute
   '/badge': typeof BadgeRoute
+  '/banner': typeof BannerRoute
   '/button': typeof ButtonRoute
   '/checkbox': typeof CheckboxRoute
+  '/code': typeof CodeRoute
   '/command': typeof CommandRoute
   '/dialog': typeof DialogRoute
+  '/diff': typeof DiffRoute
+  '/env': typeof EnvRoute
   '/input': typeof InputRoute
   '/invite': typeof InviteRoute
   '/menu': typeof MenuRoute
   '/meter': typeof MeterRoute
+  '/permission': typeof PermissionRoute
+  '/progress': typeof ProgressRoute
   '/prompt': typeof PromptRoute
+  '/radio': typeof RadioRoute
   '/resizable': typeof ResizableRoute
   '/segmented': typeof SegmentedRoute
   '/select': typeof SelectRoute
   '/switch': typeof SwitchRoute
+  '/table': typeof TableRoute
   '/tabs': typeof TabsRoute
+  '/tasks': typeof TasksRoute
+  '/terminal': typeof TerminalRoute
   '/textarea': typeof TextareaRoute
   '/timeline': typeof TimelineRoute
   '/toast': typeof ToastRoute
@@ -242,20 +332,30 @@ export interface FileRouteTypes {
     | '/alert-dialog'
     | '/avatar'
     | '/badge'
+    | '/banner'
     | '/button'
     | '/checkbox'
+    | '/code'
     | '/command'
     | '/dialog'
+    | '/diff'
+    | '/env'
     | '/input'
     | '/invite'
     | '/menu'
     | '/meter'
+    | '/permission'
+    | '/progress'
     | '/prompt'
+    | '/radio'
     | '/resizable'
     | '/segmented'
     | '/select'
     | '/switch'
+    | '/table'
     | '/tabs'
+    | '/tasks'
+    | '/terminal'
     | '/textarea'
     | '/timeline'
     | '/toast'
@@ -268,20 +368,30 @@ export interface FileRouteTypes {
     | '/alert-dialog'
     | '/avatar'
     | '/badge'
+    | '/banner'
     | '/button'
     | '/checkbox'
+    | '/code'
     | '/command'
     | '/dialog'
+    | '/diff'
+    | '/env'
     | '/input'
     | '/invite'
     | '/menu'
     | '/meter'
+    | '/permission'
+    | '/progress'
     | '/prompt'
+    | '/radio'
     | '/resizable'
     | '/segmented'
     | '/select'
     | '/switch'
+    | '/table'
     | '/tabs'
+    | '/tasks'
+    | '/terminal'
     | '/textarea'
     | '/timeline'
     | '/toast'
@@ -294,20 +404,30 @@ export interface FileRouteTypes {
     | '/alert-dialog'
     | '/avatar'
     | '/badge'
+    | '/banner'
     | '/button'
     | '/checkbox'
+    | '/code'
     | '/command'
     | '/dialog'
+    | '/diff'
+    | '/env'
     | '/input'
     | '/invite'
     | '/menu'
     | '/meter'
+    | '/permission'
+    | '/progress'
     | '/prompt'
+    | '/radio'
     | '/resizable'
     | '/segmented'
     | '/select'
     | '/switch'
+    | '/table'
     | '/tabs'
+    | '/tasks'
+    | '/terminal'
     | '/textarea'
     | '/timeline'
     | '/toast'
@@ -321,20 +441,30 @@ export interface RootRouteChildren {
   AlertDialogRoute: typeof AlertDialogRoute
   AvatarRoute: typeof AvatarRoute
   BadgeRoute: typeof BadgeRoute
+  BannerRoute: typeof BannerRoute
   ButtonRoute: typeof ButtonRoute
   CheckboxRoute: typeof CheckboxRoute
+  CodeRoute: typeof CodeRoute
   CommandRoute: typeof CommandRoute
   DialogRoute: typeof DialogRoute
+  DiffRoute: typeof DiffRoute
+  EnvRoute: typeof EnvRoute
   InputRoute: typeof InputRoute
   InviteRoute: typeof InviteRoute
   MenuRoute: typeof MenuRoute
   MeterRoute: typeof MeterRoute
+  PermissionRoute: typeof PermissionRoute
+  ProgressRoute: typeof ProgressRoute
   PromptRoute: typeof PromptRoute
+  RadioRoute: typeof RadioRoute
   ResizableRoute: typeof ResizableRoute
   SegmentedRoute: typeof SegmentedRoute
   SelectRoute: typeof SelectRoute
   SwitchRoute: typeof SwitchRoute
+  TableRoute: typeof TableRoute
   TabsRoute: typeof TabsRoute
+  TasksRoute: typeof TasksRoute
+  TerminalRoute: typeof TerminalRoute
   TextareaRoute: typeof TextareaRoute
   TimelineRoute: typeof TimelineRoute
   ToastRoute: typeof ToastRoute
@@ -379,6 +509,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BadgeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/banner': {
+      id: '/banner'
+      path: '/banner'
+      fullPath: '/banner'
+      preLoaderRoute: typeof BannerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/button': {
       id: '/button'
       path: '/button'
@@ -393,6 +530,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckboxRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/code': {
+      id: '/code'
+      path: '/code'
+      fullPath: '/code'
+      preLoaderRoute: typeof CodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/command': {
       id: '/command'
       path: '/command'
@@ -405,6 +549,20 @@ declare module '@tanstack/react-router' {
       path: '/dialog'
       fullPath: '/dialog'
       preLoaderRoute: typeof DialogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diff': {
+      id: '/diff'
+      path: '/diff'
+      fullPath: '/diff'
+      preLoaderRoute: typeof DiffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/env': {
+      id: '/env'
+      path: '/env'
+      fullPath: '/env'
+      preLoaderRoute: typeof EnvRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/input': {
@@ -435,11 +593,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MeterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/permission': {
+      id: '/permission'
+      path: '/permission'
+      fullPath: '/permission'
+      preLoaderRoute: typeof PermissionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/progress': {
+      id: '/progress'
+      path: '/progress'
+      fullPath: '/progress'
+      preLoaderRoute: typeof ProgressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/prompt': {
       id: '/prompt'
       path: '/prompt'
       fullPath: '/prompt'
       preLoaderRoute: typeof PromptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/radio': {
+      id: '/radio'
+      path: '/radio'
+      fullPath: '/radio'
+      preLoaderRoute: typeof RadioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/resizable': {
@@ -470,11 +649,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SwitchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/table': {
+      id: '/table'
+      path: '/table'
+      fullPath: '/table'
+      preLoaderRoute: typeof TableRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tabs': {
       id: '/tabs'
       path: '/tabs'
       fullPath: '/tabs'
       preLoaderRoute: typeof TabsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tasks': {
+      id: '/tasks'
+      path: '/tasks'
+      fullPath: '/tasks'
+      preLoaderRoute: typeof TasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terminal': {
+      id: '/terminal'
+      path: '/terminal'
+      fullPath: '/terminal'
+      preLoaderRoute: typeof TerminalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/textarea': {
@@ -521,20 +721,30 @@ const rootRouteChildren: RootRouteChildren = {
   AlertDialogRoute: AlertDialogRoute,
   AvatarRoute: AvatarRoute,
   BadgeRoute: BadgeRoute,
+  BannerRoute: BannerRoute,
   ButtonRoute: ButtonRoute,
   CheckboxRoute: CheckboxRoute,
+  CodeRoute: CodeRoute,
   CommandRoute: CommandRoute,
   DialogRoute: DialogRoute,
+  DiffRoute: DiffRoute,
+  EnvRoute: EnvRoute,
   InputRoute: InputRoute,
   InviteRoute: InviteRoute,
   MenuRoute: MenuRoute,
   MeterRoute: MeterRoute,
+  PermissionRoute: PermissionRoute,
+  ProgressRoute: ProgressRoute,
   PromptRoute: PromptRoute,
+  RadioRoute: RadioRoute,
   ResizableRoute: ResizableRoute,
   SegmentedRoute: SegmentedRoute,
   SelectRoute: SelectRoute,
   SwitchRoute: SwitchRoute,
+  TableRoute: TableRoute,
   TabsRoute: TabsRoute,
+  TasksRoute: TasksRoute,
+  TerminalRoute: TerminalRoute,
   TextareaRoute: TextareaRoute,
   TimelineRoute: TimelineRoute,
   ToastRoute: ToastRoute,

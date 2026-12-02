@@ -33,6 +33,16 @@ const pages = [
   { to: "/accordion", label: "Accordion" },
   { to: "/alert-dialog", label: "Alert dialog" },
   { to: "/segmented", label: "Segmented control" },
+  { to: "/diff", label: "Diff" },
+  { to: "/table", label: "Table" },
+  { to: "/tasks", label: "Task list" },
+  { to: "/terminal", label: "Terminal" },
+  { to: "/permission", label: "Permission request" },
+  { to: "/banner", label: "Banner" },
+  { to: "/code", label: "Code block" },
+  { to: "/radio", label: "Radio group" },
+  { to: "/env", label: "Variables editor" },
+  { to: "/progress", label: "Progress" },
 ] as const;
 
 // The shell stays free of ui-sdk so every page pays only for its own components.

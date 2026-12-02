@@ -25,19 +25,66 @@ const triggers: PromptTrigger[] = [
   },
 ];
 
-type Agent = { name: string; logo: ReactNode };
+type Agent = { name: string; logo: ReactNode; models: [string, ...string[]] };
 
+// Model names are samples for the mockup; check them against the agents' current lists.
 const agents: [Agent, ...Agent[]] = [
-  { name: "Claude Agent", logo: <ClaudeLogo /> },
-  { name: "Codex", logo: <CodexLogo /> },
-  { name: "Junie", logo: <JunieLogo /> },
-  { name: "Gemini CLI", logo: <GeminiLogo /> },
+  { name: "Claude Agent", logo: <ClaudeLogo />, models: ["Opus 5.5", "Sonnet 5.5", "Haiku 5.5"] },
+  { name: "Codex", logo: <CodexLogo />, models: ["GPT-5.1-Codex", "GPT-5.1-Codex-Mini"] },
+  { name: "Junie", logo: <JunieLogo />, models: ["Claude Sonnet 5.5", "GPT-5.1"] },
+  { name: "Gemini CLI", logo: <GeminiLogo />, models: ["Gemini 3 Pro", "Gemini 3 Flash"] },
 ];
+
+const pickerButton = "min-w-0 gap-1 px-1.5 text-muted hover:text-fg";
+
+/** A compact menu button for the prompt footer: current value, then a chevron. */
+function Picker({
+  label,
+  value,
+  icon,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  icon?: ReactNode;
+  options: { value: string; icon?: ReactNode }[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <Menu>
+      <MenuTrigger
+        render={
+          <Button variant="ghost" aria-label={`${label}: ${value}`} className={pickerButton} />
+        }
+      >
+        {icon}
+        {value}
+        <ChevronDownIcon className="-ml-0.5" />
+      </MenuTrigger>
+      <MenuContent side="top" align="start" className="min-w-0">
+        {options.map((o) => (
+          <MenuItem
+            key={o.value}
+            value={o.value}
+            icon={o.icon}
+            selected={o.value === value}
+            onSelect={() => onChange(o.value)}
+          >
+            {o.value}
+          </MenuItem>
+        ))}
+      </MenuContent>
+    </Menu>
+  );
+}
 
 function PromptPage() {
   const [sent, setSent] = useState<string[]>([]);
   const [agentName, setAgent] = useState<string>(agents[0].name);
   const agent = agents.find((a) => a.name === agentName) ?? agents[0];
+  const [modelName, setModel] = useState<string>(agents[0].models[0]);
+  const model = agent.models.includes(modelName) ? modelName : agent.models[0];
   const [running, setRunning] = useState(false);
 
   // The catalog has no agent: a run ends by itself after a few seconds.
@@ -81,34 +128,24 @@ function PromptPage() {
               setRunning(true);
             }}
             start={
-              <Menu>
-                <MenuTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      aria-label={`Agent: ${agent.name}`}
-                      className="min-w-0 gap-1 px-2 text-muted hover:text-fg"
-                    />
-                  }
-                >
-                  {agent.logo}
-                  {agent.name}
-                  <ChevronDownIcon />
-                </MenuTrigger>
-                <MenuContent side="top" align="start">
-                  {agents.map(({ name, logo }) => (
-                    <MenuItem
-                      key={name}
-                      value={name}
-                      icon={logo}
-                      selected={name === agent.name}
-                      onSelect={() => setAgent(name)}
-                    >
-                      {name}
-                    </MenuItem>
-                  ))}
-                </MenuContent>
-              </Menu>
+              <>
+                <Picker
+                  label="Agent"
+                  value={agent.name}
+                  icon={agent.logo}
+                  options={agents.map((a) => ({ value: a.name, icon: a.logo }))}
+                  onChange={(name) => {
+                    setAgent(name);
+                    setModel(agents.find((a) => a.name === name)?.models[0] ?? "");
+                  }}
+                />
+                <Picker
+                  label="Model"
+                  value={model}
+                  options={agent.models.map((m) => ({ value: m }))}
+                  onChange={setModel}
+                />
+              </>
             }
           />
         </div>

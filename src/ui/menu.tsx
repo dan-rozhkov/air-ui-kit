@@ -3,7 +3,6 @@ import {
   MenuContent as SdkMenuContent,
   MenuItem as SdkMenuItem,
   MenuSeparator as SdkMenuSeparator,
-  MenuShortcut,
   MenuTrigger,
 } from "@ui-sdk/react/menu";
 import type { ComponentProps, ReactNode } from "react";
@@ -32,10 +31,20 @@ type MenuItemProps = Omit<ComponentProps<typeof SdkMenuItem>, "className" | "chi
 
 export function MenuItem({ icon, selected, children, shortcut, ...props }: MenuItemProps) {
   return (
-    <SdkMenuItem shortcut={shortcut} className={popupItem} {...props}>
-      <span className="flex w-4 justify-center text-muted">{icon}</span>
+    <SdkMenuItem
+      shortcut={shortcut}
+      // The SDK renders the shortcut hint itself, after the children.
+      className={cn(
+        popupItem,
+        "[&>[data-slot=menu-shortcut]]:ml-6 [&>[data-slot=menu-shortcut]]:shrink-0 [&>[data-slot=menu-shortcut]]:text-xs [&>[data-slot=menu-shortcut]]:text-muted data-disabled:[&>[data-slot=menu-shortcut]]:text-disabled",
+      )}
+      {...props}
+    >
+      {/* Pass icon={null} to keep the column empty but aligned; leave it out to drop it. */}
+      {icon === undefined ? null : (
+        <span className="flex w-4 justify-center text-muted">{icon}</span>
+      )}
       <span className="flex-1 truncate">{children}</span>
-      {shortcut ? <MenuShortcut className="text-xs text-muted" /> : null}
       {selected ? <CheckIcon className="text-fg" /> : null}
     </SdkMenuItem>
   );

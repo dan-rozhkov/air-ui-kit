@@ -3,6 +3,7 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 @import "./ui/tokens.css";
+@import "./ui/editor-tokens.css";
 
 /* Density. Default is the IDE: 28px controls, 24px rows, 13px text.
    Comfortable is roomier for agent and chat screens. */
@@ -93,6 +94,55 @@
   --color-success: var(--success);
   --color-diff-added: var(--diff-added);
   --color-diff-removed: var(--diff-removed);
+  --color-editor-bg: var(--editor-bg);
+  --color-editor-fg: var(--editor-fg);
+  --color-editor-caret-row: var(--editor-caret-row);
+  --color-editor-line-number: var(--editor-line-number);
+  --color-editor-line-number-current: var(--editor-line-number-current);
+  --color-diff-separator: var(--diff-separator);
+  --color-diff-inserted: var(--diff-inserted);
+  --color-diff-inserted-stripe: var(--diff-inserted-stripe);
+  --color-diff-deleted: var(--diff-deleted);
+  --color-diff-deleted-stripe: var(--diff-deleted-stripe);
+  --color-diff-modified: var(--diff-modified);
+  --color-diff-modified-stripe: var(--diff-modified-stripe);
+  --color-console-bg: var(--console-bg);
+  --color-console-fg: var(--console-fg);
+  --color-console-error: var(--console-error);
+  --color-console-system: var(--console-system);
+  --color-table-stripe: var(--table-stripe);
+  --color-table-grid: var(--table-grid);
+  --color-progress-track: var(--progress-track);
+  --color-progress-fill: var(--progress-fill);
+  --color-progress-passed: var(--progress-passed);
+  --color-progress-failed: var(--progress-failed);
+  --color-code-block-bg: var(--code-block-bg);
+  --color-code-block-border: var(--code-block-border);
+  --color-banner-info-bg: var(--banner-info-bg);
+  --color-banner-info-border: var(--banner-info-border);
+  --color-banner-warning-bg: var(--banner-warning-bg);
+  --color-banner-warning-border: var(--banner-warning-border);
+  --color-banner-error-bg: var(--banner-error-bg);
+  --color-banner-error-border: var(--banner-error-border);
+  --color-banner-fg: var(--banner-fg);
+  --color-ansi-red: var(--ansi-red);
+  --color-ansi-green: var(--ansi-green);
+  --color-ansi-yellow: var(--ansi-yellow);
+  --color-ansi-blue: var(--ansi-blue);
+  --color-ansi-magenta: var(--ansi-magenta);
+  --color-ansi-cyan: var(--ansi-cyan);
+  --color-ansi-gray: var(--ansi-gray);
+  --color-syntax-keyword: var(--syntax-keyword);
+  --color-syntax-string: var(--syntax-string);
+  --color-syntax-number: var(--syntax-number);
+  --color-syntax-comment: var(--syntax-comment);
+  --color-syntax-function: var(--syntax-function);
+  --color-syntax-call: var(--syntax-call);
+  --color-syntax-class: var(--syntax-class);
+  --color-syntax-constant: var(--syntax-constant);
+  --color-syntax-field: var(--syntax-field);
+  --color-syntax-metadata: var(--syntax-metadata);
+  --color-syntax-escape: var(--syntax-escape);
 }
 
 @layer base {
@@ -126,4 +176,51 @@
   --avatar-4: var(--orange-4);
   --avatar-5: var(--teal-4);
   --avatar-6: var(--red-4);
+}
+
+/* Int UI keys that have no general token: Table, ProgressBar, Code.Block,
+   Notification.ToolWindow (inline banners). */
+:root,
+[data-theme="dark"] {
+  --table-stripe: var(--gray-2);
+  --table-grid: var(--gray-1);
+  --progress-track: var(--gray-4);
+  --progress-fill: var(--blue-7);
+  --progress-passed: var(--green-6);
+  --progress-failed: var(--red-6);
+  --code-block-bg: var(--editor-bg);
+  --code-block-border: var(--gray-3);
+  --banner-fg: var(--gray-12);
+  --banner-info-bg: var(--gray-3);
+  --banner-info-border: var(--gray-4);
+  --banner-warning-bg: var(--yellow-1);
+  --banner-warning-border: var(--yellow-2);
+  --banner-error-bg: var(--red-3);
+  --banner-error-border: var(--red-4);
+}
+[data-theme="light"] {
+  --table-stripe: var(--gray-13);
+  --table-grid: var(--gray-12);
+  --progress-track: var(--gray-11);
+  --progress-fill: var(--blue-4);
+  --progress-passed: var(--green-6);
+  --progress-failed: var(--red-5);
+  --code-block-bg: color-mix(in srgb, var(--gray-5) 4%, var(--gray-14));
+  --code-block-border: var(--gray-12);
+  --banner-fg: var(--gray-1);
+  --banner-info-bg: var(--gray-14);
+  --banner-info-border: var(--gray-11);
+  --banner-warning-bg: var(--yellow-7);
+  --banner-warning-border: var(--yellow-6);
+  --banner-error-bg: var(--red-9);
+  --banner-error-border: var(--red-8);
+}
+
+@keyframes progress-slide {
+  from {
+    left: -33%;
+  }
+  to {
+    left: 100%;
+  }
 }

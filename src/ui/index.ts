@@ -25,3 +25,25 @@ export { PeoplePicker, type Person } from "./people-picker";
 export { SegmentedControl } from "./segmented";
 export { Switch } from "./switch";
 export { toast, Toaster } from "./toast";
+export { ClaudeLogo, CodexLogo, GeminiLogo, JunieLogo } from "./agent-icons";
+export { Banner, BannerAction } from "./banner";
+export { CodeBlock, type CodeLanguage } from "./code-block";
+export {
+  type ChangedFile,
+  ChangesList,
+  type DiffComment,
+  type DiffHunk,
+  type DiffLine,
+  DiffView,
+  diffStats,
+  parseUnifiedDiff,
+} from "./diff";
+export { KeyValueEditor, type KeyValueRow } from "./key-value";
+export { Pager } from "./pager";
+export { PasswordInput } from "./password";
+export { type PermissionDecision, PermissionRequest } from "./permission";
+export { Progress } from "./progress";
+export { type RadioOption, RadioGroup } from "./radio";
+export { type Column, DataTable, type Sort, sortRows } from "./table";
+export { type Task, TaskList, type TaskStatus } from "./task-list";
+export { parseAnsi, Terminal } from "./terminal";

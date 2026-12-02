@@ -46,6 +46,16 @@ test("sidebar opens every component page", async ({ page }) => {
     "Accordion",
     "Alert dialog",
     "Segmented control",
+    "Diff",
+    "Table",
+    "Task list",
+    "Terminal",
+    "Permission request",
+    "Banner",
+    "Code block",
+    "Radio group",
+    "Variables editor",
+    "Progress",
   ]) {
     await page.getByRole("navigation").getByRole("link", { name, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
@@ -71,9 +81,13 @@ test("menu opens from the keyboard and closes on Escape", async ({ page }) => {
   await page.goto("/menu");
   await page.getByRole("button", { name: "Session actions" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("menuitem", { name: /Rename session/ })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /Rename Session/ })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: /Move Session to Cloud/ })).toBeDisabled();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toBeHidden();
+  await page.getByRole("button", { name: "Session actions" }).click();
+  await page.getByRole("menuitem", { name: /Open in Terminal/ }).click();
+  await expect(page.getByText("Chose Open in Terminal")).toBeVisible();
 });
 
 test("icon button tooltip describes the action", async ({ page }) => {
@@ -232,11 +246,15 @@ test("prompt shows picked files as chips and in the sent message", async ({ page
   await expect(sent.locator('[title="src/orders/Order.kt"]')).toHaveText("@Order.kt");
 });
 
-test("prompt agent picker switches the agent", async ({ page }) => {
+test("prompt agent picker switches the agent and its models", async ({ page }) => {
   await page.goto("/prompt");
+  await page.getByRole("button", { name: "Model: Opus 5.5" }).click();
+  await page.getByRole("menuitem", { name: "Sonnet 5.5" }).click();
+  await expect(page.getByRole("button", { name: "Model: Sonnet 5.5" })).toBeVisible();
   await page.getByRole("button", { name: "Agent: Claude Agent" }).click();
   await page.getByRole("menuitem", { name: "Codex" }).click();
   await expect(page.getByRole("button", { name: "Agent: Codex" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Model: GPT/ })).toBeVisible();
 });
 
 test("timeline shows a failed step and opens its output", async ({ page }) => {
@@ -333,4 +351,114 @@ test("segmented control moves with the arrow keys", async ({ page }) => {
   await page.keyboard.press("ArrowLeft");
   await expect(scope.getByRole("radio", { name: "Personal" })).toBeChecked();
   await expect(page.getByText("Only you can use it")).toBeVisible();
+});
+
+test("diff switches files and views, and takes a line comment", async ({ page }) => {
+  await page.goto("/diff");
+  const diff = page.getByRole("table", { name: /Changes in .*Discount\.kt$/ });
+  await expect(diff).toContainText("Added: import java.math.RoundingMode");
+  await expect(diff).toContainText("Why not keep NONE");
+  await page.getByRole("button", { name: "Comment on line 4" }).click();
+  await page.getByRole("textbox", { name: "Comment" }).fill("Keep imports sorted");
+  await page.getByRole("button", { name: "Add Comment" }).click();
+  await expect(diff).toContainText("Keep imports sorted");
+  await page.getByRole("radio", { name: "Side-by-side" }).click();
+  await expect(diff.locator("td.bg-diff-modified").first()).toBeVisible();
+  await page.getByRole("option", { name: /DiscountTest\.kt/ }).click();
+  await expect(page.getByRole("table", { name: /DiscountTest\.kt$/ })).toBeVisible();
+  await page.keyboard.press("F7");
+  await expect(page.locator("[data-hunk]").first()).toBeFocused();
+});
+
+test("table sorts, selects and pages", async ({ page }) => {
+  await page.goto("/table");
+  const table = page.getByRole("table", { name: "Automation runs" });
+  await expect(table.getByRole("row").nth(1)).toContainText("#230");
+  await page.getByRole("button", { name: "Credits" }).click();
+  await expect(page.getByRole("columnheader", { name: "Credits" })).toHaveAttribute(
+    "aria-sort",
+    "ascending",
+  );
+  await page.getByRole("checkbox", { name: "Select all rows" }).click();
+  await expect(page.getByText("8 selected")).toBeVisible();
+  await page.getByRole("navigation", { name: "Pages" }).getByText("2", { exact: true }).click();
+  await expect(page.getByText("9–16 of 23")).toBeVisible();
+});
+
+test("task list moves the selection with the arrow keys", async ({ page }) => {
+  await page.goto("/tasks");
+  await page.getByRole("option", { name: /Fix discount rounding/ }).click();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByText("Open: Upgrade Ktor to 3.2")).toBeVisible();
+  await expect(page.getByRole("option", { name: /Upgrade Ktor/ })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+});
+
+test("terminal renders ANSI colours without escape codes", async ({ page }) => {
+  await page.goto("/terminal");
+  const log = page.getByRole("log", { name: "Terminal output" });
+  await expect(log).toContainText("BUILD FAILED");
+  await expect(log).not.toContainText("[0m");
+  await expect(log.getByText("FAILED", { exact: true }).first()).toHaveClass(/text-ansi-red/);
+});
+
+test("permission request records the answer", async ({ page }) => {
+  await page.goto("/permission");
+  await page
+    .getByRole("region", { name: "Claude Agent asks for permission" })
+    .getByRole("button", { name: "Allow once" })
+    .click();
+  await expect(page.getByText("Allowed once:")).toBeVisible();
+  await expect(page.getByText("Claude Agent: once")).toBeVisible();
+});
+
+test("banner action resumes and the error banner is an alert", async ({ page }) => {
+  await page.goto("/banner");
+  await expect(page.getByRole("alert")).toContainText("startup script exited with code 1");
+  await page.getByRole("button", { name: "Resume" }).click();
+  await expect(page.getByText("Environment resumed.")).toBeVisible();
+});
+
+test("code block copies its code", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/code");
+  await page.getByRole("button", { name: "Copy startup.sh" }).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("npm ci --no-audit");
+});
+
+test("radio group skips disabled options", async ({ page }) => {
+  await page.goto("/radio");
+  const group = page.getByRole("radiogroup", { name: "What to do with the changes" });
+  await expect(group.getByRole("radio", { name: /Create a PR/ })).toBeDisabled();
+  await group.getByRole("radio", { name: "Push to the source branch" }).click();
+  await expect(group.getByRole("radio", { name: "Push to the source branch" })).toBeChecked();
+});
+
+test("variables editor flags a repeated name and hides secrets", async ({ page }) => {
+  await page.goto("/env");
+  await expect(page.getByText("Duplicate name: NODE_ENV")).toBeVisible();
+  await page.getByRole("button", { name: "Remove row 4" }).click();
+  await expect(page.getByText(/Duplicate name/)).toHaveCount(0);
+  await expect(page.getByLabel("Value, row 2", { exact: true })).toHaveAttribute(
+    "type",
+    "password",
+  );
+  await page.getByRole("button", { name: "Secret, row 1" }).click();
+  await expect(page.getByLabel("Value, row 1", { exact: true })).toHaveAttribute(
+    "type",
+    "password",
+  );
+  await page.getByRole("button", { name: "Add variable" }).click();
+  await expect(page.getByLabel("Name, row 4")).toBeVisible();
+});
+
+test("progress runs from unknown to done", async ({ page }) => {
+  await page.goto("/progress");
+  await page.getByRole("button", { name: "Create environment" }).click();
+  const bar = page.getByRole("progressbar").first();
+  await expect(bar).not.toHaveAttribute("aria-valuenow");
+  await expect(bar).toHaveAttribute("aria-valuenow", "5", { timeout: 8000 });
 });

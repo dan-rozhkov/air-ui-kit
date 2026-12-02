@@ -12,7 +12,7 @@
     "format:check": "oxfmt --check",
     "test": "vitest run",
     "test:e2e": "vite build && playwright test",
-    "tokens": "node scripts/gen-tokens.mjs",
+    "tokens": "node scripts/gen-tokens.mjs && node scripts/gen-editor-tokens.mjs",
     "deploy": "npm run build && wrangler deploy",
     "sizes": "node scripts/report-sizes.mjs"
   },
@@ -25,6 +25,7 @@
     "@ui-sdk/react": "^0.1.0-beta.23",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
