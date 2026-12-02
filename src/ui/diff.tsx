@@ -170,7 +170,9 @@ export function DiffView({
           <div className="grid max-w-xl gap-2.5">
             {list.map((c, i) => (
               <div key={`${i}:${c.body}`} className="flex gap-2 text-sm">
-                <Avatar name={c.author} size="sm" className="mt-px" />
+                <span className="flex h-lh shrink-0 items-center text-xs">
+                  <Avatar name={c.author} size="sm" />
+                </span>
                 <div className="grid gap-0.5">
                   <span className="text-xs font-semibold">{c.author}</span>
                   <p className="whitespace-pre-wrap">{c.body}</p>

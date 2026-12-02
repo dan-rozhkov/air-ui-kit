@@ -50,7 +50,9 @@ export function Avatar({ name, src, size = "md", className }: AvatarProps) {
       )}
     >
       {src ? <AvatarImage src={src} alt={name} className="size-full object-cover" /> : null}
-      <AvatarFallback aria-label={name}>{initials(name)}</AvatarFallback>
+      <AvatarFallback aria-label={name} className="leading-none">
+        {initials(name)}
+      </AvatarFallback>
     </SdkAvatar>
   );
 }
@@ -77,7 +79,7 @@ export function AvatarGroup({
       {rest > 0 ? (
         <li
           className={cn(
-            "relative inline-grid shrink-0 place-items-center rounded-full bg-hover font-medium text-muted ring-2 ring-panel",
+            "relative inline-grid shrink-0 place-items-center rounded-full bg-hover leading-none font-medium text-muted ring-2 ring-panel",
             sizes[size],
           )}
         >

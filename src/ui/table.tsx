@@ -113,7 +113,7 @@ export function DataTable<T>({
                         })
                       }
                       className={cn(
-                        "-mx-1 inline-flex items-center gap-0.5 rounded-sm px-1 hover:text-fg",
+                        "-mx-1 inline-flex items-center gap-0.5 rounded-sm px-1 align-top hover:text-fg",
                         active && "text-fg",
                         c.align === "end" && "flex-row-reverse",
                         focusRing,
