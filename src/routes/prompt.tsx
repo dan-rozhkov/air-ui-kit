@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { fileSuggestions } from "@/catalog/project";
 import { Page, Section } from "@/catalog/section";
 import { Button } from "@/ui/button";
-import { ArrowUpIcon, ChevronDownIcon, PlusIcon, SparkleIcon } from "@/ui/icons";
-import { PromptInput, type PromptTrigger } from "@/ui/prompt";
+import { CheckIcon, ChevronDownIcon, SparkleIcon } from "@/ui/icons";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/ui/menu";
+import { PromptInput, PromptMessage, type PromptTrigger } from "@/ui/prompt";
 
 export const Route = createFileRoute("/prompt")({ component: PromptPage });
 
@@ -22,8 +23,20 @@ const triggers: PromptTrigger[] = [
   },
 ];
 
+const agents = ["Claude Agent", "Codex", "Junie", "Gemini CLI"];
+
 function PromptPage() {
   const [sent, setSent] = useState<string[]>([]);
+  const [agent, setAgent] = useState(agents[0]);
+  const [running, setRunning] = useState(false);
+
+  // The catalog has no agent: a run ends by itself after a few seconds.
+  useEffect(() => {
+    if (!running) return;
+    const timer = setTimeout(() => setRunning(false), 4000);
+    return () => clearTimeout(timer);
+  }, [running]);
+
   return (
     <Page title="Prompt">
       <Section title="Agent input: @ adds a file, / at the start runs a command, Enter sends">
@@ -31,36 +44,60 @@ function PromptPage() {
           {sent.length ? (
             <ul aria-label="Sent messages" className="grid gap-2">
               {sent.map((text, i) => (
-                <li
-                  key={i}
-                  className="justify-self-end rounded-lg bg-hover px-3 py-1.5 whitespace-pre-wrap"
-                >
-                  {text}
+                <li key={i} className="grid justify-items-end">
+                  <PromptMessage triggers={triggers} className="max-w-[85%]">
+                    {text}
+                  </PromptMessage>
                 </li>
               ))}
             </ul>
           ) : null}
+          <output className="flex h-row items-center gap-2 px-1 text-xs text-muted empty:hidden">
+            {running ? (
+              <>
+                <span className="size-3 animate-spin rounded-full border-2 border-accent border-t-transparent motion-reduce:animate-none" />
+                {agent} is working…
+              </>
+            ) : null}
+          </output>
           <PromptInput
             aria-label="Message to the agent"
             placeholder="Ask the agent, @ to add files, / for commands"
             triggers={triggers}
-            onSubmit={(text) => setSent((list) => [...list, text])}
+            running={running}
+            onStop={() => setRunning(false)}
+            onSubmit={(text) => {
+              setSent((list) => [...list, text]);
+              setRunning(true);
+            }}
             start={
-              <>
-                <Button variant="ghost" icon aria-label="Attach">
-                  <PlusIcon />
-                </Button>
-                <Button variant="ghost" className="min-w-0 gap-1 px-2 text-muted">
+              <Menu>
+                <MenuTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      aria-label={`Agent: ${agent}`}
+                      className="min-w-0 gap-1 px-2 text-muted hover:text-fg"
+                    />
+                  }
+                >
                   <SparkleIcon />
-                  Claude Agent
+                  {agent}
                   <ChevronDownIcon />
-                </Button>
-              </>
-            }
-            end={
-              <Button variant="primary" icon aria-label="Send" className="rounded-full">
-                <ArrowUpIcon />
-              </Button>
+                </MenuTrigger>
+                <MenuContent side="top" align="start">
+                  {agents.map((name) => (
+                    <MenuItem
+                      key={name}
+                      value={name}
+                      icon={name === agent ? <CheckIcon /> : null}
+                      onSelect={() => setAgent(name)}
+                    >
+                      {name}
+                    </MenuItem>
+                  ))}
+                </MenuContent>
+              </Menu>
             }
           />
         </div>

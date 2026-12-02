@@ -137,3 +137,21 @@ export const RefreshIcon = (p: IconProps) => (
     <path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3" />
   </Icon>
 );
+export const PencilIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M10.5 2.5 13.5 5.5 6 13H3v-3z" />
+    <path d="m9 4 3 3" />
+  </Icon>
+);
+export const CommitIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="8" cy="8" r="2.5" />
+    <path d="M1.5 8h4M10.5 8h4" />
+  </Icon>
+);
+export const ExclamationIcon = (p: IconProps) => (
+  <Icon strokeWidth="1.6" {...p}>
+    <path d="M8 4v5" />
+    <circle cx="8" cy="11.75" r=".4" fill="currentColor" />
+  </Icon>
+);

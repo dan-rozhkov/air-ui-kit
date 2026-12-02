@@ -37,6 +37,15 @@ test("sidebar opens every component page", async ({ page }) => {
     "Command",
     "Dialog",
     "Timeline",
+    "Avatar",
+    "Badge",
+    "People picker",
+    "Toast",
+    "Switch",
+    "Meter",
+    "Accordion",
+    "Alert dialog",
+    "Segmented control",
   ]) {
     await page.getByRole("navigation").getByRole("link", { name, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
@@ -168,4 +177,145 @@ test("density switch makes controls roomier and survives a reload", async ({ pag
   await expect(run).toHaveCSS("height", "32px");
   await page.reload();
   await expect(run).toHaveCSS("height", "32px");
+});
+
+test("prompt send is off while empty and turns into Stop while the agent runs", async ({
+  page,
+}) => {
+  await page.goto("/prompt");
+  const send = page.getByRole("button", { name: "Send" });
+  await expect(send).toBeDisabled();
+  const field = page.getByRole("textbox", { name: "Message to the agent" });
+  await field.fill("Explain the cart flow");
+  await expect(send).toBeEnabled();
+  await send.click();
+  await expect(page.getByRole("list", { name: "Sent messages" })).toContainText(
+    "Explain the cart flow",
+  );
+  await expect(page.getByRole("status")).toContainText("Claude Agent is working");
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
+  await expect(page.getByText("Claude Agent is working")).toBeHidden();
+});
+
+test("prompt shows picked files as chips and in the sent message", async ({ page }) => {
+  await page.goto("/prompt");
+  await page.getByRole("button", { name: "Add file" }).click();
+  const field = page.getByRole("textbox", { name: "Message to the agent" });
+  await expect(field).toBeFocused();
+  await expect(page.getByRole("option", { name: /CartService\.kt/ })).toBeVisible();
+  await page.keyboard.type("Disc");
+  await page.keyboard.press("Enter");
+  const context = page.getByRole("list", { name: "Files in context" });
+  await expect(context).toContainText("Discount.kt");
+  await page.getByRole("button", { name: "Remove Discount.kt" }).click();
+  await expect(context).toBeHidden();
+  await expect(field).not.toHaveValue(/Discount/);
+  await page.keyboard.type("Check @Order");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  const sent = page.getByRole("list", { name: "Sent messages" });
+  await expect(sent.locator('[title="src/orders/Order.kt"]')).toHaveText("@Order.kt");
+});
+
+test("prompt agent picker switches the agent", async ({ page }) => {
+  await page.goto("/prompt");
+  await page.getByRole("button", { name: "Agent: Claude Agent" }).click();
+  await page.getByRole("menuitem", { name: "Codex" }).click();
+  await expect(page.getByRole("button", { name: "Agent: Codex" })).toBeVisible();
+});
+
+test("timeline shows a failed step and opens its output", async ({ page }) => {
+  await page.goto("/timeline");
+  const steps = page.getByRole("list", { name: "Session steps" });
+  const failed = steps.getByRole("listitem").filter({ hasText: "CartControllerTest failed" });
+  await expect(failed).toHaveAttribute("data-failed", "");
+  await expect(failed.getByText("14 tests completed, 2 failed")).toBeHidden();
+  await failed.getByRole("button", { name: "Show output" }).click();
+  await expect(failed.getByText("14 tests completed, 2 failed")).toBeVisible();
+});
+
+test("avatar group lists everyone and counts the rest", async ({ page }) => {
+  await page.goto("/avatar");
+  const group = page.getByRole("list", { name: /Sam Reed$/ });
+  await expect(group).toContainText("+2");
+  await expect(group.getByText("MH")).toBeVisible();
+});
+
+test("people picker adds by email and Backspace removes the last chip", async ({ page }) => {
+  await page.goto("/invite");
+  const input = page.getByRole("combobox", { name: "People", exact: true });
+  await input.click();
+  await input.fill("lena@");
+  await page.getByRole("option", { name: /Lena Vogt/ }).click();
+  await expect(page.getByRole("button", { name: "Remove Lena Vogt" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await input.press("Backspace");
+  await expect(page.getByRole("button", { name: "Remove Lena Vogt" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Remove Tomás Rey" })).toBeVisible();
+});
+
+test("invite dialog enables Invite once someone is picked", async ({ page }) => {
+  await page.goto("/invite");
+  await page.getByRole("button", { name: "Invite Members…" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("button", { name: "Invite", exact: true })).toBeDisabled();
+  await dialog.getByRole("combobox", { name: "People", exact: true }).fill("Aiko");
+  await page.getByRole("option", { name: /Aiko Sato/ }).click();
+  await page.keyboard.press("Escape");
+  await dialog.getByRole("button", { name: "Invite", exact: true }).click();
+  await expect(page.getByText("Invited 1")).toBeVisible();
+});
+
+test("toast shows a notification that can be dismissed", async ({ page }) => {
+  await page.goto("/toast");
+  await page.getByRole("button", { name: "Task finished" }).click();
+  await expect(page.getByText("Fix discount rounding is ready for review.")).toBeVisible();
+  await page.getByRole("button", { name: "Dismiss" }).click();
+  await expect(page.getByText("Fix discount rounding is ready for review.")).toHaveCount(0);
+});
+
+test("switch toggles and a disabled one stays put", async ({ page }) => {
+  await page.goto("/switch");
+  const emails = page.getByRole("switch", { name: /Failure emails/ });
+  await expect(emails).not.toBeChecked();
+  await emails.click();
+  await expect(emails).toBeChecked();
+  await expect(page.getByRole("switch", { name: /Audit log/ })).toBeDisabled();
+});
+
+test("meter reports its value", async ({ page }) => {
+  await page.goto("/meter");
+  const meter = page.getByRole("meter", { name: "Project credits" });
+  await expect(meter).toHaveAttribute("aria-valuenow", "4200");
+});
+
+test("accordion opens several sections and skips a disabled one", async ({ page }) => {
+  await page.goto("/accordion");
+  await expect(page.getByRole("textbox", { name: "Instructions" })).toBeVisible();
+  await page.getByRole("button", { name: /Triggers/ }).click();
+  await expect(page.getByRole("textbox", { name: "Branch filter" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Instructions" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Notifications/ })).toBeDisabled();
+});
+
+test("alert dialog confirms and Escape keeps the member", async ({ page }) => {
+  await page.goto("/alert-dialog");
+  const trigger = page.getByRole("button", { name: "Remove Tomás Rey…" });
+  await trigger.click();
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("Kept Tomás Rey")).toBeVisible();
+  await trigger.click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(page.getByText("Removed Tomás Rey")).toBeVisible();
+});
+
+test("segmented control moves with the arrow keys", async ({ page }) => {
+  await page.goto("/segmented");
+  const scope = page.getByRole("radiogroup", { name: "Scope" });
+  await scope.getByRole("radio", { name: "Project" }).focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(scope.getByRole("radio", { name: "Personal" })).toBeChecked();
+  await expect(page.getByText("Only you can use it")).toBeVisible();
 });

@@ -1,0 +1,89 @@
+import { Avatar as SdkAvatar, AvatarFallback, AvatarImage } from "@ui-sdk/react/avatar";
+import { cn } from "./cn";
+
+// Int UI avatars: a round photo, or initials on a colour picked from the name.
+const palette = [
+  "bg-(--avatar-1)",
+  "bg-(--avatar-2)",
+  "bg-(--avatar-3)",
+  "bg-(--avatar-4)",
+  "bg-(--avatar-5)",
+  "bg-(--avatar-6)",
+];
+
+function hash(text: string) {
+  let h = 0;
+  for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  return Math.abs(h);
+}
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/);
+  return (
+    (parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "")
+  ).toUpperCase();
+}
+
+const sizes = {
+  sm: "size-5 text-[9px]",
+  md: "size-6 text-[10px]",
+  lg: "size-8 text-xs",
+};
+
+type AvatarProps = {
+  name: string;
+  src?: string;
+  size?: keyof typeof sizes;
+  className?: string;
+};
+
+/** A person or a bot. Without a photo it shows their initials. */
+export function Avatar({ name, src, size = "md", className }: AvatarProps) {
+  return (
+    <SdkAvatar
+      title={name}
+      className={cn(
+        "relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold text-white select-none",
+        sizes[size],
+        palette[hash(name) % palette.length],
+        className,
+      )}
+    >
+      {src ? <AvatarImage src={src} alt={name} className="size-full object-cover" /> : null}
+      <AvatarFallback aria-label={name}>{initials(name)}</AvatarFallback>
+    </SdkAvatar>
+  );
+}
+
+/** Overlapping avatars with a "+N" for the rest, like a task's participants. */
+export function AvatarGroup({
+  names,
+  max = 4,
+  size = "md",
+}: {
+  names: string[];
+  max?: number;
+  size?: keyof typeof sizes;
+}) {
+  const shown = names.slice(0, max);
+  const rest = names.length - shown.length;
+  return (
+    <ul className="flex items-center -space-x-0.5" aria-label={names.join(", ")}>
+      {shown.map((name, index) => (
+        <li key={name} className="relative flex" style={{ zIndex: shown.length - index }}>
+          <Avatar name={name} size={size} className="ring-2 ring-panel" />
+        </li>
+      ))}
+      {rest > 0 ? (
+        <li
+          className={cn(
+            "relative inline-grid shrink-0 place-items-center rounded-full bg-hover font-medium text-muted ring-2 ring-panel",
+            sizes[size],
+          )}
+        >
+          +{rest}
+        </li>
+      ) : null}
+    </ul>
+  );
+}

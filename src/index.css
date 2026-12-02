@@ -108,3 +108,22 @@
     line-height: 20px;
   }
 }
+
+/* Avatar fills: dark uses step 6, the light scale runs the other way so it uses step 4. */
+:root,
+[data-theme="dark"] {
+  --avatar-1: var(--blue-6);
+  --avatar-2: var(--green-6);
+  --avatar-3: var(--purple-6);
+  --avatar-4: var(--orange-6);
+  --avatar-5: var(--teal-6);
+  --avatar-6: var(--red-6);
+}
+[data-theme="light"] {
+  --avatar-1: var(--blue-4);
+  --avatar-2: var(--green-4);
+  --avatar-3: var(--purple-4);
+  --avatar-4: var(--orange-4);
+  --avatar-5: var(--teal-4);
+  --avatar-6: var(--red-4);
+}
