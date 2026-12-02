@@ -1,0 +1,42 @@
+import {
+  Menu as SdkMenu,
+  MenuContent as SdkMenuContent,
+  MenuItem as SdkMenuItem,
+  MenuSeparator as SdkMenuSeparator,
+  MenuShortcut,
+  MenuTrigger,
+} from "@ui-sdk/react/menu";
+import type { ComponentProps, ReactNode } from "react";
+import { cn } from "./cn";
+import { popupContent, popupItem } from "./popup";
+
+export { MenuTrigger };
+export const Menu = SdkMenu;
+
+export function MenuContent({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof SdkMenuContent>, "className"> & { className?: string }) {
+  return (
+    <SdkMenuContent sideOffset={4} className={cn(popupContent, "min-w-48", className)} {...props} />
+  );
+}
+
+type MenuItemProps = Omit<ComponentProps<typeof SdkMenuItem>, "className" | "children"> & {
+  icon?: ReactNode;
+  children: ReactNode;
+};
+
+export function MenuItem({ icon, children, shortcut, ...props }: MenuItemProps) {
+  return (
+    <SdkMenuItem shortcut={shortcut} className={popupItem} {...props}>
+      <span className="flex w-4 justify-center text-muted">{icon}</span>
+      <span className="flex-1 truncate">{children}</span>
+      {shortcut ? <MenuShortcut className="text-xs text-muted" /> : null}
+    </SdkMenuItem>
+  );
+}
+
+export function MenuSeparator() {
+  return <SdkMenuSeparator className="mx-2 my-1 h-px bg-separator" />;
+}

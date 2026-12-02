@@ -1,0 +1,70 @@
+@layer ui-sdk;
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "./ui/tokens.css";
+
+/* Int UI tokens as Tailwind utilities: bg-panel, text-muted, border-border… */
+@theme inline {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* Int UI sizes: 13px body, 12px small, 16px header. */
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 16px;
+  --text-base: 13px;
+  --text-base--line-height: 20px;
+  --text-lg: 16px;
+  --text-lg--line-height: 20px;
+  --text-xl: 20px;
+  --text-xl--line-height: 24px;
+
+  /* Swing "arc" is a diameter: Component.arc 8 = 4px radius. */
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-surface: var(--surface);
+  --color-hover: var(--hover);
+  --color-pressed: var(--pressed);
+  --color-border: var(--border);
+  --color-separator: var(--separator);
+  --color-popup-border: var(--popup-border);
+  --color-checkbox-border: var(--checkbox-border);
+  --color-fg: var(--text);
+  --color-muted: var(--text-muted);
+  --color-disabled: var(--text-disabled);
+  --color-on-accent: var(--text-on-accent);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-focus: var(--focus);
+  --color-selection: var(--selection);
+  --color-selection-inactive: var(--selection-inactive);
+  --color-link: var(--link);
+  --color-tooltip: var(--tooltip-bg);
+  --color-tooltip-border: var(--tooltip-border);
+  --color-tooltip-fg: var(--tooltip-text);
+  --color-tooltip-muted: var(--tooltip-muted);
+  --color-error: var(--error);
+  --color-error-border: var(--error-border);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-diff-added: var(--diff-added);
+  --color-diff-removed: var(--diff-removed);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+}

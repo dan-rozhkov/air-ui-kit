@@ -1,0 +1,21 @@
+import type { ReactNode } from "react";
+
+export function Page({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="mx-auto grid max-w-4xl gap-4">
+      <h1 className="text-lg font-semibold">{title}</h1>
+      {children}
+    </div>
+  );
+}
+
+export function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="rounded-lg border border-separator bg-panel">
+      <h2 className="border-b border-separator px-4 py-2 text-xs font-medium text-muted">
+        {title}
+      </h2>
+      <div className="flex flex-wrap items-center gap-3 p-4">{children}</div>
+    </section>
+  );
+}
