@@ -48,7 +48,7 @@ function Rows({ items }: { items: TreeNode[] }) {
     >
       <TreeItemLabel
         className={cn(
-          "flex h-6 cursor-default items-center gap-1 rounded-sm pr-2 select-none",
+          "flex h-row cursor-default items-center gap-1 rounded-sm pr-2 select-none",
           "pl-[calc((var(--tree-level)-1)*1.25rem+0.25rem)] hover:bg-hover",
           "data-selected:bg-selection-inactive group-focus-within/tree:data-selected:bg-selection",
           "data-disabled:text-disabled [&_svg]:shrink-0",

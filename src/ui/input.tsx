@@ -6,7 +6,7 @@ import { CloseIcon } from "./icons";
 
 // Text field: 28px, Gray5 border, 2px accent ring on focus (Component.focusColor).
 export const fieldBox = cn(
-  "flex h-7 items-center gap-1.5 rounded-md border border-border bg-surface px-2 text-sm",
+  "flex h-control items-center gap-1.5 rounded-md border border-border bg-surface px-2 text-sm",
   "focus-within:border-focus focus-within:outline-1 focus-within:outline-focus",
   "has-[[aria-invalid=true]]:border-error-border has-[[aria-invalid=true]]:outline-error-border",
   "has-data-disabled:opacity-40",

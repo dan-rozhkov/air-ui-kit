@@ -44,7 +44,7 @@ export function DialogContent({
     <>
       <DialogBackdrop className={backdropClass} />
       <SdkDialogContent className={cn(dialogBox, "w-[min(30rem,calc(100vw-2rem))]", className)}>
-        <div className="flex h-10 shrink-0 items-center gap-2 pr-2 pl-5">
+        <div className="flex h-10 shrink-0 items-center gap-2 pr-2 pl-pad-lg">
           <DialogTitle className="flex-1 truncate text-sm font-semibold">{title}</DialogTitle>
           <SdkDialogClose
             aria-label="Close"
@@ -53,13 +53,13 @@ export function DialogContent({
             <CloseIcon />
           </SdkDialogClose>
         </div>
-        <div className="grid gap-4 overflow-y-auto px-5 pt-1 pb-5">
+        <div className="grid gap-4 overflow-y-auto px-pad-lg pt-1 pb-pad-lg">
           {description ? (
             <DialogDescription className="text-muted">{description}</DialogDescription>
           ) : null}
           {children}
         </div>
-        {footer ? <div className="flex justify-end gap-2 px-5 pb-4">{footer}</div> : null}
+        {footer ? <div className="flex justify-end gap-2 px-pad-lg pb-4">{footer}</div> : null}
       </SdkDialogContent>
     </>
   );

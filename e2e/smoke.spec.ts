@@ -155,3 +155,17 @@ test("timeline marks the running step", async ({ page }) => {
   const steps = page.getByRole("list", { name: "Session steps" });
   await expect(steps.locator('[aria-current="step"]')).toContainText("Running CartControllerTest");
 });
+
+test("density switch makes controls roomier and survives a reload", async ({ page }) => {
+  await page.goto("/button");
+  const run = page.getByRole("button", { name: "Run" });
+  await expect(run).toHaveCSS("height", "28px");
+  await page
+    .getByRole("group", { name: "Density" })
+    .getByRole("button", { name: "Comfortable" })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("data-density", "comfortable");
+  await expect(run).toHaveCSS("height", "32px");
+  await page.reload();
+  await expect(run).toHaveCSS("height", "32px");
+});

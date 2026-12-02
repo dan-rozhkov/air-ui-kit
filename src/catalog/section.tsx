@@ -12,10 +12,10 @@ export function Page({ title, children }: { title: string; children: ReactNode }
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="rounded-lg border border-separator bg-panel">
-      <h2 className="border-b border-separator px-4 py-2 text-xs font-medium text-muted">
+      <h2 className="border-b border-separator px-pad py-2 text-xs font-medium text-muted">
         {title}
       </h2>
-      <div className="flex flex-wrap items-center gap-3 p-4">{children}</div>
+      <div className="flex flex-wrap items-center gap-3 p-pad">{children}</div>
     </section>
   );
 }

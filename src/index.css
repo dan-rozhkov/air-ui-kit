@@ -4,17 +4,48 @@
 @import "@fontsource-variable/jetbrains-mono";
 @import "./ui/tokens.css";
 
+/* Density. Default is the IDE: 28px controls, 24px rows, 13px text.
+   Comfortable is roomier for agent and chat screens. */
+:root {
+  --ui-control: 28px;
+  --ui-row: 24px;
+  --ui-text-xs: 12px;
+  --ui-text-xs-lh: 16px;
+  --ui-text-sm: 13px;
+  --ui-text-sm-lh: 16px;
+  --ui-radius-sm: 3px;
+  --ui-radius-md: 4px;
+  --ui-radius-lg: 8px;
+  --ui-pad: 16px;
+  --ui-pad-lg: 20px;
+}
+
+[data-density="comfortable"] {
+  --ui-control: 32px;
+  --ui-row: 30px;
+  --ui-text-xs: 13px;
+  --ui-text-xs-lh: 18px;
+  --ui-text-sm: 14px;
+  --ui-text-sm-lh: 20px;
+  --ui-radius-sm: 4px;
+  --ui-radius-md: 6px;
+  --ui-radius-lg: 10px;
+  --ui-pad: 20px;
+  --ui-pad-lg: 24px;
+}
+
 /* Int UI tokens as Tailwind utilities: bg-panel, text-muted, border-border… */
 @theme inline {
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
-  /* Int UI sizes: 13px body, 12px small, 16px header. */
-  --text-xs: 12px;
-  --text-xs--line-height: 16px;
-  --text-sm: 13px;
-  --text-sm--line-height: 16px;
-  --text-base: 13px;
+  /* Int UI sizes: 13px body, 12px small, 16px header. Density-dependent ones read
+     the --ui-* variables below. */
+  --text-xs: var(--ui-text-xs);
+  --text-xs--line-height: var(--ui-text-xs-lh);
+  --text-sm: var(--ui-text-sm);
+  --text-sm--line-height: var(--ui-text-sm-lh);
+  --text-base: var(--ui-text-sm);
   --text-base--line-height: 20px;
   --text-lg: 16px;
   --text-lg--line-height: 20px;
@@ -22,10 +53,16 @@
   --text-xl--line-height: 24px;
 
   /* Swing "arc" is a diameter: Component.arc 8 = 4px radius. */
-  --radius-sm: 3px;
-  --radius-md: 4px;
-  --radius-lg: 8px;
+  --radius-sm: var(--ui-radius-sm);
+  --radius-md: var(--ui-radius-md);
+  --radius-lg: var(--ui-radius-lg);
   --radius-xl: 12px;
+
+  /* h-control, h-row, p-pad, px-pad-lg: sizes that follow the density. */
+  --spacing-control: var(--ui-control);
+  --spacing-row: var(--ui-row);
+  --spacing-pad: var(--ui-pad);
+  --spacing-pad-lg: var(--ui-pad-lg);
 
   --color-bg: var(--bg);
   --color-panel: var(--panel);
@@ -59,12 +96,15 @@
 }
 
 @layer base {
+  /* Text size goes on body: on html it would shrink every rem-based Tailwind size. */
   html {
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
-    font-size: 13px;
-    line-height: 20px;
     -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-size: var(--ui-text-sm);
+    line-height: 20px;
   }
 }

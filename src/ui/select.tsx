@@ -33,7 +33,7 @@ export function Select({ options, className, "aria-label": ariaLabel, ...props }
       <SelectTrigger
         aria-label={ariaLabel}
         className={cn(
-          "flex h-7 min-w-32 items-center justify-between gap-2 rounded-md border border-border bg-surface pr-1 pl-2 text-sm",
+          "flex h-control min-w-32 items-center justify-between gap-2 rounded-md border border-border bg-surface pr-1 pl-2 text-sm",
           "data-open:border-focus data-disabled:opacity-40",
           focusRing,
           className,
