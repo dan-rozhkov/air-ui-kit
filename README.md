@@ -12,6 +12,6 @@ npm run deploy    # build and publish to Cloudflare Workers
 - `src/ui/`: the components. Each wraps a UI SDK part and styles it with tokens.
 - `src/routes/`: one catalog page per component.
 
-Checks: `npm run lint`, `npm test`, `npm run build`, `npm run budget`, `npm run test:e2e`.
+Checks: `npm run lint`, `npm test`, `npm run build`, `npm run test:e2e`.
 
-Budget (Brotli): cold JS 160 kB, route JS 65 kB, CSS 20 kB. Raised from the stack default of 150/50 because pages with popups (Select, Menu) load the UI SDK popup engine, about 20 kB.
+`npm run sizes` reports what each page loads (Brotli, after a build). The project has no size limits: it is a component catalog, not a product.

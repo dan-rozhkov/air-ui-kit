@@ -1,13 +1,11 @@
-// Fails when a cold entry is too heavy. Brotli bytes, each file counted once across
-// the shell, matched layouts and the route chunk. Lazy chunks behind a click don't count.
+// Reports what each page loads: Brotli bytes, each file counted once across the shell,
+// matched layouts and the route chunk. Lazy chunks behind a click don't count.
+// No limits in this project: the owner removed them on 2026-12-02, it's a catalog.
 // Reads the Vite manifest, so run it after `vite build`.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { brotliCompressSync } from "node:zlib";
 
-// Raised from the stack default (150/50) by the owner on 2026-12-02: popup pages
-// (Select, Menu) carry the UI SDK popup engine, about 20 kB Brotli.
-const LIMITS = { cold: 160_000, route: 65_000, css: 20_000 };
 const dist = process.argv[2] ?? "dist";
 const manifest = JSON.parse(readFileSync(join(dist, ".vite/manifest.json"), "utf8"));
 
@@ -54,16 +52,13 @@ if (entries.length === 0) throw new Error("No entry in the manifest. Is build.ma
 if (routes.length === 0) throw new Error("No split route chunks. Is autoCodeSplitting on?");
 
 const shell = closure(entries);
-let failed = false;
 const row = (name, cold, route, css) => {
-  const over = cold > LIMITS.cold || route > LIMITS.route || css > LIMITS.css;
-  if (over) failed = true;
   const kb = (n) => `${(n / 1000).toFixed(1)} kB`.padStart(10);
-  console.log(`${over ? "FAIL" : "ok  "} ${name.padEnd(28)}${kb(cold)}${kb(route)}${kb(css)}`);
+  console.log(`${name.padEnd(28)}${kb(cold)}${kb(route)}${kb(css)}`);
 };
 
 console.log(
-  `     ${"route".padEnd(28)}${"cold JS".padStart(10)}${"route JS".padStart(10)}${"CSS".padStart(10)}`,
+  `${"route".padEnd(28)}${"cold JS".padStart(10)}${"route JS".padStart(10)}${"CSS".padStart(10)}`,
 );
 row("(shell)", sum(shell.js), 0, sum(shell.css));
 for (const route of routes) {
@@ -72,7 +67,4 @@ for (const route of routes) {
   const extra = [...own.js].filter((file) => !shell.js.has(file));
   row(route.name, sum(shell.js) + sum(extra), sum(extra), sum(new Set([...shell.css, ...own.css])));
 }
-console.log(
-  `limits: cold JS ${LIMITS.cold}, route JS ${LIMITS.route}, CSS ${LIMITS.css} (Brotli bytes)`,
-);
-process.exit(failed ? 1 : 0);
+console.log("Brotli sizes, no limits.");

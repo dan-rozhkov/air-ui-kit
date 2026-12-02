@@ -15,7 +15,7 @@ export default defineConfig({
   ],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: { proxy: { "/api": process.env.API_PROXY_TARGET ?? "http://localhost:3001" } },
-  // scripts/check-budget.mjs reads the manifest.
+  // scripts/report-sizes.mjs reads the manifest.
   build: { manifest: true },
   test: { environment: "happy-dom", include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"] },
 });
