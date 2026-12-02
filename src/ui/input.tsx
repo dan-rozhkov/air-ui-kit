@@ -58,7 +58,10 @@ export function Field({
   return (
     <SdkField
       className={cn(
-        inline ? "grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1" : "grid gap-1",
+        // Inside a FieldGrid the label column is shared, so the controls line up.
+        inline
+          ? "grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 in-data-[slot=field-grid]:col-span-2 in-data-[slot=field-grid]:grid-cols-subgrid"
+          : "grid gap-1",
         className,
       )}
       {...props}
@@ -79,5 +82,17 @@ export function Field({
         </FieldError>
       ) : null}
     </SdkField>
+  );
+}
+
+/** Lines up inline fields: one label column for all of them, as in IDE dialogs. */
+export function FieldGrid({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      data-slot="field-grid"
+      className={cn("grid grid-cols-[auto_1fr] gap-x-2 gap-y-3", className)}
+    >
+      {children}
+    </div>
   );
 }

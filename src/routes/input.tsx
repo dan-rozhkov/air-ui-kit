@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Page, Section } from "@/catalog/section";
 import { SearchIcon } from "@/ui/icons";
-import { Field, Input } from "@/ui/input";
+import { Field, FieldGrid, Input } from "@/ui/input";
 
 export const Route = createFileRoute("/input")({ component: InputPage });
 
@@ -9,7 +9,7 @@ function InputPage() {
   return (
     <Page title="Input">
       <Section title="Dialog fields, label on the left">
-        <div className="grid w-full max-w-md gap-3">
+        <FieldGrid className="w-full max-w-md">
           <Field label="Session name" inline>
             <Input placeholder="Add cart validation tests" />
           </Field>
@@ -22,7 +22,7 @@ function InputPage() {
           <Field label="Worktree" inline disabled>
             <Input defaultValue="~/webshop-api" />
           </Field>
-        </div>
+        </FieldGrid>
       </Section>
     </Page>
   );

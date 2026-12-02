@@ -12,10 +12,18 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ButtonRouteImport } from './routes/button'
 import { Route as CheckboxRouteImport } from './routes/checkbox'
+import { Route as CommandRouteImport } from './routes/command'
+import { Route as DialogRouteImport } from './routes/dialog'
 import { Route as InputRouteImport } from './routes/input'
 import { Route as MenuRouteImport } from './routes/menu'
+import { Route as PromptRouteImport } from './routes/prompt'
+import { Route as ResizableRouteImport } from './routes/resizable'
 import { Route as SelectRouteImport } from './routes/select'
 import { Route as TabsRouteImport } from './routes/tabs'
+import { Route as TextareaRouteImport } from './routes/textarea'
+import { Route as TimelineRouteImport } from './routes/timeline'
+import { Route as ToolbarRouteImport } from './routes/toolbar'
+import { Route as TreeRouteImport } from './routes/tree'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -32,6 +40,16 @@ const CheckboxRoute = CheckboxRouteImport.update({
   path: '/checkbox',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CommandRoute = CommandRouteImport.update({
+  id: '/command',
+  path: '/command',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DialogRoute = DialogRouteImport.update({
+  id: '/dialog',
+  path: '/dialog',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InputRoute = InputRouteImport.update({
   id: '/input',
   path: '/input',
@@ -40,6 +58,16 @@ const InputRoute = InputRouteImport.update({
 const MenuRoute = MenuRouteImport.update({
   id: '/menu',
   path: '/menu',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PromptRoute = PromptRouteImport.update({
+  id: '/prompt',
+  path: '/prompt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResizableRoute = ResizableRouteImport.update({
+  id: '/resizable',
+  path: '/resizable',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SelectRoute = SelectRouteImport.update({
@@ -52,60 +80,149 @@ const TabsRoute = TabsRouteImport.update({
   path: '/tabs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TextareaRoute = TextareaRouteImport.update({
+  id: '/textarea',
+  path: '/textarea',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TimelineRoute = TimelineRouteImport.update({
+  id: '/timeline',
+  path: '/timeline',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolbarRoute = ToolbarRouteImport.update({
+  id: '/toolbar',
+  path: '/toolbar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TreeRoute = TreeRouteImport.update({
+  id: '/tree',
+  path: '/tree',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/button': typeof ButtonRoute
   '/checkbox': typeof CheckboxRoute
+  '/command': typeof CommandRoute
+  '/dialog': typeof DialogRoute
   '/input': typeof InputRoute
   '/menu': typeof MenuRoute
+  '/prompt': typeof PromptRoute
+  '/resizable': typeof ResizableRoute
   '/select': typeof SelectRoute
   '/tabs': typeof TabsRoute
+  '/textarea': typeof TextareaRoute
+  '/timeline': typeof TimelineRoute
+  '/toolbar': typeof ToolbarRoute
+  '/tree': typeof TreeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/button': typeof ButtonRoute
   '/checkbox': typeof CheckboxRoute
+  '/command': typeof CommandRoute
+  '/dialog': typeof DialogRoute
   '/input': typeof InputRoute
   '/menu': typeof MenuRoute
+  '/prompt': typeof PromptRoute
+  '/resizable': typeof ResizableRoute
   '/select': typeof SelectRoute
   '/tabs': typeof TabsRoute
+  '/textarea': typeof TextareaRoute
+  '/timeline': typeof TimelineRoute
+  '/toolbar': typeof ToolbarRoute
+  '/tree': typeof TreeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/button': typeof ButtonRoute
   '/checkbox': typeof CheckboxRoute
+  '/command': typeof CommandRoute
+  '/dialog': typeof DialogRoute
   '/input': typeof InputRoute
   '/menu': typeof MenuRoute
+  '/prompt': typeof PromptRoute
+  '/resizable': typeof ResizableRoute
   '/select': typeof SelectRoute
   '/tabs': typeof TabsRoute
+  '/textarea': typeof TextareaRoute
+  '/timeline': typeof TimelineRoute
+  '/toolbar': typeof ToolbarRoute
+  '/tree': typeof TreeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/button' | '/checkbox' | '/input' | '/menu' | '/select' | '/tabs'
+    | '/'
+    | '/button'
+    | '/checkbox'
+    | '/command'
+    | '/dialog'
+    | '/input'
+    | '/menu'
+    | '/prompt'
+    | '/resizable'
+    | '/select'
+    | '/tabs'
+    | '/textarea'
+    | '/timeline'
+    | '/toolbar'
+    | '/tree'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/button' | '/checkbox' | '/input' | '/menu' | '/select' | '/tabs'
+  to:
+    | '/'
+    | '/button'
+    | '/checkbox'
+    | '/command'
+    | '/dialog'
+    | '/input'
+    | '/menu'
+    | '/prompt'
+    | '/resizable'
+    | '/select'
+    | '/tabs'
+    | '/textarea'
+    | '/timeline'
+    | '/toolbar'
+    | '/tree'
   id:
     | '__root__'
     | '/'
     | '/button'
     | '/checkbox'
+    | '/command'
+    | '/dialog'
     | '/input'
     | '/menu'
+    | '/prompt'
+    | '/resizable'
     | '/select'
     | '/tabs'
+    | '/textarea'
+    | '/timeline'
+    | '/toolbar'
+    | '/tree'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ButtonRoute: typeof ButtonRoute
   CheckboxRoute: typeof CheckboxRoute
+  CommandRoute: typeof CommandRoute
+  DialogRoute: typeof DialogRoute
   InputRoute: typeof InputRoute
   MenuRoute: typeof MenuRoute
+  PromptRoute: typeof PromptRoute
+  ResizableRoute: typeof ResizableRoute
   SelectRoute: typeof SelectRoute
   TabsRoute: typeof TabsRoute
+  TextareaRoute: typeof TextareaRoute
+  TimelineRoute: typeof TimelineRoute
+  ToolbarRoute: typeof ToolbarRoute
+  TreeRoute: typeof TreeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -131,6 +248,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckboxRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/command': {
+      id: '/command'
+      path: '/command'
+      fullPath: '/command'
+      preLoaderRoute: typeof CommandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dialog': {
+      id: '/dialog'
+      path: '/dialog'
+      fullPath: '/dialog'
+      preLoaderRoute: typeof DialogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/input': {
       id: '/input'
       path: '/input'
@@ -143,6 +274,20 @@ declare module '@tanstack/react-router' {
       path: '/menu'
       fullPath: '/menu'
       preLoaderRoute: typeof MenuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prompt': {
+      id: '/prompt'
+      path: '/prompt'
+      fullPath: '/prompt'
+      preLoaderRoute: typeof PromptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resizable': {
+      id: '/resizable'
+      path: '/resizable'
+      fullPath: '/resizable'
+      preLoaderRoute: typeof ResizableRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/select': {
@@ -159,6 +304,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TabsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/textarea': {
+      id: '/textarea'
+      path: '/textarea'
+      fullPath: '/textarea'
+      preLoaderRoute: typeof TextareaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/timeline': {
+      id: '/timeline'
+      path: '/timeline'
+      fullPath: '/timeline'
+      preLoaderRoute: typeof TimelineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/toolbar': {
+      id: '/toolbar'
+      path: '/toolbar'
+      fullPath: '/toolbar'
+      preLoaderRoute: typeof ToolbarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tree': {
+      id: '/tree'
+      path: '/tree'
+      fullPath: '/tree'
+      preLoaderRoute: typeof TreeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -166,10 +339,18 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ButtonRoute: ButtonRoute,
   CheckboxRoute: CheckboxRoute,
+  CommandRoute: CommandRoute,
+  DialogRoute: DialogRoute,
   InputRoute: InputRoute,
   MenuRoute: MenuRoute,
+  PromptRoute: PromptRoute,
+  ResizableRoute: ResizableRoute,
   SelectRoute: SelectRoute,
   TabsRoute: TabsRoute,
+  TextareaRoute: TextareaRoute,
+  TimelineRoute: TimelineRoute,
+  ToolbarRoute: ToolbarRoute,
+  TreeRoute: TreeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
