@@ -179,6 +179,20 @@ test("density switch makes controls roomier and survives a reload", async ({ pag
   await expect(run).toHaveCSS("height", "32px");
 });
 
+test('a density saved as the old "default" opens as Compact', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "air-ui-theme",
+      JSON.stringify({ state: { theme: "dark", density: "default" }, version: 0 }),
+    ),
+  );
+  await page.goto("/button");
+  await expect(page.locator("html")).toHaveAttribute("data-density", "compact");
+  await expect(
+    page.getByRole("group", { name: "Density" }).getByRole("button", { name: "Compact" }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
 test("prompt send is off while empty and turns into Stop while the agent runs", async ({
   page,
 }) => {
@@ -270,9 +284,10 @@ test("invite dialog enables Invite once someone is picked", async ({ page }) => 
 test("toast shows a notification that can be dismissed", async ({ page }) => {
   await page.goto("/toast");
   await page.getByRole("button", { name: "Task finished" }).click();
-  await expect(page.getByText("Fix discount rounding is ready for review.")).toBeVisible();
-  await page.getByRole("button", { name: "Dismiss" }).click();
-  await expect(page.getByText("Fix discount rounding is ready for review.")).toHaveCount(0);
+  const toast = page.locator('[data-slot="toast"]');
+  await expect(toast).toContainText("Fix discount rounding is ready for review.");
+  await toast.getByRole("button", { name: "Dismiss" }).click();
+  await expect(toast).toHaveCount(0);
 });
 
 test("switch toggles and a disabled one stays put", async ({ page }) => {

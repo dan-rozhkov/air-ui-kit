@@ -8,6 +8,7 @@ import {
 } from "@ui-sdk/react/menu";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "./cn";
+import { CheckIcon } from "./icons";
 import { popupContent, popupItem } from "./popup";
 
 export { MenuTrigger };
@@ -24,15 +25,18 @@ export function MenuContent({
 
 type MenuItemProps = Omit<ComponentProps<typeof SdkMenuItem>, "className" | "children"> & {
   icon?: ReactNode;
+  /** Shows a check at the end, for a menu that picks one of several. */
+  selected?: boolean;
   children: ReactNode;
 };
 
-export function MenuItem({ icon, children, shortcut, ...props }: MenuItemProps) {
+export function MenuItem({ icon, selected, children, shortcut, ...props }: MenuItemProps) {
   return (
     <SdkMenuItem shortcut={shortcut} className={popupItem} {...props}>
       <span className="flex w-4 justify-center text-muted">{icon}</span>
       <span className="flex-1 truncate">{children}</span>
       {shortcut ? <MenuShortcut className="text-xs text-muted" /> : null}
+      {selected ? <CheckIcon className="text-fg" /> : null}
     </SdkMenuItem>
   );
 }

@@ -47,7 +47,7 @@ function Layout() {
         </span>
         <fieldset className="ml-auto flex h-7 min-w-0 items-center rounded-md border border-border p-0.5">
           <legend className="sr-only">Density</legend>
-          {(["default", "comfortable"] as Density[]).map((value) => (
+          {(["compact", "comfortable"] as Density[]).map((value) => (
             <button
               key={value}
               type="button"
@@ -58,7 +58,7 @@ function Layout() {
                 focusRing,
               )}
             >
-              {value === "default" ? "Default" : "Comfortable"}
+              {value === "compact" ? "Compact" : "Comfortable"}
             </button>
           ))}
         </fieldset>

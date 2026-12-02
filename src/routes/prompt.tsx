@@ -1,9 +1,11 @@
+import type { ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { fileSuggestions } from "@/catalog/project";
 import { Page, Section } from "@/catalog/section";
 import { Button } from "@/ui/button";
-import { CheckIcon, ChevronDownIcon, SparkleIcon } from "@/ui/icons";
+import { ClaudeLogo, CodexLogo, GeminiLogo, JunieLogo } from "@/ui/agent-icons";
+import { ChevronDownIcon } from "@/ui/icons";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/ui/menu";
 import { PromptInput, PromptMessage, type PromptTrigger } from "@/ui/prompt";
 
@@ -23,11 +25,19 @@ const triggers: PromptTrigger[] = [
   },
 ];
 
-const agents = ["Claude Agent", "Codex", "Junie", "Gemini CLI"];
+type Agent = { name: string; logo: ReactNode };
+
+const agents: [Agent, ...Agent[]] = [
+  { name: "Claude Agent", logo: <ClaudeLogo /> },
+  { name: "Codex", logo: <CodexLogo /> },
+  { name: "Junie", logo: <JunieLogo /> },
+  { name: "Gemini CLI", logo: <GeminiLogo /> },
+];
 
 function PromptPage() {
   const [sent, setSent] = useState<string[]>([]);
-  const [agent, setAgent] = useState(agents[0]);
+  const [agentName, setAgent] = useState<string>(agents[0].name);
+  const agent = agents.find((a) => a.name === agentName) ?? agents[0];
   const [running, setRunning] = useState(false);
 
   // The catalog has no agent: a run ends by itself after a few seconds.
@@ -56,7 +66,7 @@ function PromptPage() {
             {running ? (
               <>
                 <span className="size-3 animate-spin rounded-full border-2 border-accent border-t-transparent motion-reduce:animate-none" />
-                {agent} is working…
+                {agent.name} is working…
               </>
             ) : null}
           </output>
@@ -76,21 +86,22 @@ function PromptPage() {
                   render={
                     <Button
                       variant="ghost"
-                      aria-label={`Agent: ${agent}`}
+                      aria-label={`Agent: ${agent.name}`}
                       className="min-w-0 gap-1 px-2 text-muted hover:text-fg"
                     />
                   }
                 >
-                  <SparkleIcon />
-                  {agent}
+                  {agent.logo}
+                  {agent.name}
                   <ChevronDownIcon />
                 </MenuTrigger>
                 <MenuContent side="top" align="start">
-                  {agents.map((name) => (
+                  {agents.map(({ name, logo }) => (
                     <MenuItem
                       key={name}
                       value={name}
-                      icon={name === agent ? <CheckIcon /> : null}
+                      icon={logo}
+                      selected={name === agent.name}
                       onSelect={() => setAgent(name)}
                     >
                       {name}

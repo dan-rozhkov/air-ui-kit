@@ -8,6 +8,6 @@ export const popupContent = cn(
 );
 
 export const popupItem = cn(
-  "flex h-row cursor-default items-center gap-2 rounded-sm px-2 outline-none select-none",
+  "flex h-row cursor-default items-center gap-2 rounded-sm px-2.5 outline-none select-none",
   "data-highlighted:bg-selection data-disabled:text-disabled",
 );

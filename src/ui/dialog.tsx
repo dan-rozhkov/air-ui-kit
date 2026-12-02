@@ -44,22 +44,22 @@ export function DialogContent({
     <>
       <DialogBackdrop className={backdropClass} />
       <SdkDialogContent className={cn(dialogBox, "w-[min(30rem,calc(100vw-2rem))]", className)}>
-        <div className="flex h-10 shrink-0 items-center gap-2 pr-2 pl-pad-lg">
+        <div className="flex h-control shrink-0 items-center gap-2 px-pad-lg mt-[calc(var(--spacing-pad-lg)-6px)]">
           <DialogTitle className="flex-1 truncate text-sm font-semibold">{title}</DialogTitle>
           <SdkDialogClose
             aria-label="Close"
-            className={buttonClass({ variant: "ghost", icon: true })}
+            className={cn(buttonClass({ variant: "ghost", icon: true }), "-mr-1.5")}
           >
             <CloseIcon />
           </SdkDialogClose>
         </div>
-        <div className="grid gap-4 overflow-y-auto px-pad-lg pt-1 pb-pad-lg">
+        <div className="grid gap-4 overflow-y-auto px-pad-lg pt-2 pb-pad-lg">
           {description ? (
             <DialogDescription className="text-muted">{description}</DialogDescription>
           ) : null}
           {children}
         </div>
-        {footer ? <div className="flex justify-end gap-2 px-pad-lg pb-4">{footer}</div> : null}
+        {footer ? <div className="flex justify-end gap-2 px-pad-lg pb-pad-lg">{footer}</div> : null}
       </SdkDialogContent>
     </>
   );

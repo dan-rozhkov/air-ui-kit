@@ -48,7 +48,7 @@ export function Select({ options, className, "aria-label": ariaLabel, ...props }
             key={o.value}
             value={o.value}
             disabled={o.disabled}
-            className={cn(popupItem, "pr-1")}
+            className={cn(popupItem, "pr-1.5")}
           >
             <SelectItemText className="flex-1 truncate">{o.label}</SelectItemText>
             <SelectItemIndicator className="flex text-fg">

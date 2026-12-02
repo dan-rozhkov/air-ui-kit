@@ -49,7 +49,11 @@ export function PeoplePicker({
       {...props}
     >
       <ComboboxChips
-        className={cn(fieldBox, "h-auto min-h-control flex-wrap gap-1 py-[3px]", className)}
+        className={cn(
+          fieldBox,
+          "h-auto min-h-control flex-wrap gap-1 py-[3px] has-data-[slot=combobox-chip]:pl-[3px]",
+          className,
+        )}
       >
         <ComboboxValue>
           {(state) =>
@@ -57,7 +61,7 @@ export function PeoplePicker({
               <ComboboxChip
                 key={value}
                 value={value}
-                className="inline-flex h-5 items-center gap-1 rounded-sm bg-hover pr-0.5 pl-0.5 text-sm outline-none data-highlighted:bg-selection"
+                className="inline-flex h-5 items-center gap-1.5 rounded-sm bg-hover pr-0.5 pl-0.5 text-sm outline-none data-highlighted:bg-selection"
               >
                 <Avatar
                   name={state.labels[index] ?? value}
@@ -82,7 +86,9 @@ export function PeoplePicker({
         />
       </ComboboxChips>
       <ComboboxContent sideOffset={4} className={cn(popupContent, "w-(--anchor-width)")}>
-        <ComboboxEmpty className="px-2 py-1 text-muted">No one found</ComboboxEmpty>
+        <ComboboxEmpty className="px-2.5 py-1.5 text-muted empty:hidden">
+          No one found
+        </ComboboxEmpty>
         <ComboboxList>
           {people.map((person) => (
             <ComboboxItem
@@ -90,7 +96,7 @@ export function PeoplePicker({
               value={person.value}
               label={person.name}
               keywords={[person.email]}
-              className={cn(popupItem, "h-auto min-h-row py-1")}
+              className={cn(popupItem, "h-auto min-h-row gap-2.5 py-1.5")}
             >
               <Avatar name={person.name} size="sm" />
               <span className="truncate">{person.name}</span>

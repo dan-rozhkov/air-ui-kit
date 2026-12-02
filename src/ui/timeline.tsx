@@ -129,7 +129,7 @@ export function TimelineItem({
             {detailsLabel}
           </CollapsibleTrigger>
           <CollapsiblePanel className="w-full">
-            <pre className="max-h-48 overflow-auto rounded-md border border-separator bg-bg px-2 py-1.5 font-mono text-xs whitespace-pre">
+            <pre className="max-h-48 overflow-auto rounded-md border border-separator bg-bg p-2.5 font-mono text-xs whitespace-pre">
               {details}
             </pre>
           </CollapsiblePanel>

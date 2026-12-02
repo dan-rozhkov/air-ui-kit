@@ -42,7 +42,7 @@ export function AlertDialogContent({
       >
         <AlertDialogTitle className="text-sm font-semibold">{title}</AlertDialogTitle>
         <AlertDialogDescription className="text-muted">{description}</AlertDialogDescription>
-        <div className="mt-3 flex justify-end gap-2">
+        <div className="mt-[calc(var(--spacing-pad-lg)-0.5rem)] flex justify-end gap-2">
           <AlertDialogClose className={buttonClass({})}>{cancelLabel}</AlertDialogClose>
           <AlertDialogClose
             value="confirm"

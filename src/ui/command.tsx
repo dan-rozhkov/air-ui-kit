@@ -77,7 +77,7 @@ export function CommandPalette({
             onAction(value);
           }}
         >
-          <div className="flex h-10 items-center gap-2 border-b border-separator px-3">
+          <div className="flex h-10 items-center gap-2 border-b border-separator px-3.5">
             <SearchIcon className="text-muted" />
             <CommandInput
               aria-label={title}
@@ -91,7 +91,7 @@ export function CommandPalette({
           <CommandList className="max-h-80 overflow-y-auto p-1 empty:hidden">
             {sections.map((section) => (
               <CommandGroup key={section.label} className="not-first:mt-1">
-                <CommandGroupLabel className="px-2 pt-1 pb-0.5 text-xs text-muted">
+                <CommandGroupLabel className="px-2.5 pt-1.5 pb-1 text-xs text-muted">
                   {section.label}
                 </CommandGroupLabel>
                 {section.items.map((item) => (

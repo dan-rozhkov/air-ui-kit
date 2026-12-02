@@ -2,8 +2,8 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 type Theme = "dark" | "light";
-/** default: the IDE's 28px controls. comfortable: roomier, for agent and chat screens. */
-export type Density = "default" | "comfortable";
+/** compact: the IDE's 28px controls. comfortable: roomier, for agent and chat screens. */
+export type Density = "compact" | "comfortable";
 
 type ThemeState = {
   theme: Theme;
@@ -17,11 +17,20 @@ export const useTheme = create<ThemeState>()(
   persist(
     (set, get) => ({
       theme: "dark",
-      density: "default",
+      density: "compact",
       toggle: () => set({ theme: get().theme === "dark" ? "light" : "dark" }),
       setDensity: (density) => set({ density }),
     }),
-    { name: "air-ui-theme" },
+    {
+      name: "air-ui-theme",
+      version: 1,
+      // Version 0 called the 28px density "default".
+      migrate: (saved, version) => {
+        const state = saved as Omit<Partial<ThemeState>, "density"> & { density?: string };
+        if (version < 1 && state.density === "default") state.density = "compact";
+        return state as ThemeState;
+      },
+    },
   ),
 );
 

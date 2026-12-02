@@ -35,7 +35,7 @@ export function Toaster() {
             "data-ending-style:opacity-0 data-swiping:transition-none motion-reduce:transition-opacity",
           )}
         >
-          <div className="flex items-start gap-2 p-3 pr-9">
+          <div className="flex items-start gap-2.5 p-4 pr-10">
             <span
               className="mt-0.5 flex size-4 shrink-0 items-center justify-center"
               aria-hidden="true"
@@ -54,7 +54,7 @@ export function Toaster() {
           </div>
           <ToastClose
             aria-label="Dismiss"
-            className="absolute top-2.5 right-2.5 grid size-5 place-items-center rounded-sm text-muted hover:bg-hover hover:text-fg"
+            className="absolute top-3.5 right-3.5 grid size-5 place-items-center rounded-sm text-muted hover:bg-hover hover:text-fg"
           >
             <CloseIcon className="size-3.5" />
           </ToastClose>
