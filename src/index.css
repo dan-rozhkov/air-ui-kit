@@ -143,6 +143,12 @@
   --color-syntax-field: var(--syntax-field);
   --color-syntax-metadata: var(--syntax-metadata);
   --color-syntax-escape: var(--syntax-escape);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-grid: var(--chart-grid);
 }
 
 @layer base {
@@ -214,6 +220,28 @@
   --banner-warning-border: var(--yellow-6);
   --banner-error-bg: var(--red-9);
   --banner-error-border: var(--red-8);
+}
+
+/* Chart series, in fixed order: blue, orange, teal, purple, green. Each theme takes
+   its own steps from the Int UI ramps; both pass the dataviz palette checks
+   (lightness band, chroma, colour-blind separation, 3:1 against the panel).
+   Status colours (error, warning, success) stay out of series. */
+:root,
+[data-theme="dark"] {
+  --chart-1: var(--blue-8);
+  --chart-2: var(--orange-5);
+  --chart-3: var(--teal-7);
+  --chart-4: var(--purple-8);
+  --chart-5: var(--green-7);
+  --chart-grid: var(--gray-3);
+}
+[data-theme="light"] {
+  --chart-1: var(--blue-4);
+  --chart-2: var(--orange-4);
+  --chart-3: var(--teal-4);
+  --chart-4: var(--purple-4);
+  --chart-5: var(--green-5);
+  --chart-grid: var(--gray-12);
 }
 
 @keyframes progress-slide {

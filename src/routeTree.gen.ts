@@ -16,6 +16,7 @@ import { Route as AvatarRouteImport } from './routes/avatar'
 import { Route as BadgeRouteImport } from './routes/badge'
 import { Route as BannerRouteImport } from './routes/banner'
 import { Route as ButtonRouteImport } from './routes/button'
+import { Route as ChartRouteImport } from './routes/chart'
 import { Route as CheckboxRouteImport } from './routes/checkbox'
 import { Route as CodeRouteImport } from './routes/code'
 import { Route as CommandRouteImport } from './routes/command'
@@ -77,6 +78,11 @@ const BannerRoute = BannerRouteImport.update({
 const ButtonRoute = ButtonRouteImport.update({
   id: '/button',
   path: '/button',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChartRoute = ChartRouteImport.update({
+  id: '/chart',
+  path: '/chart',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckboxRoute = CheckboxRouteImport.update({
@@ -223,6 +229,7 @@ export interface FileRoutesByFullPath {
   '/badge': typeof BadgeRoute
   '/banner': typeof BannerRoute
   '/button': typeof ButtonRoute
+  '/chart': typeof ChartRoute
   '/checkbox': typeof CheckboxRoute
   '/code': typeof CodeRoute
   '/command': typeof CommandRoute
@@ -259,6 +266,7 @@ export interface FileRoutesByTo {
   '/badge': typeof BadgeRoute
   '/banner': typeof BannerRoute
   '/button': typeof ButtonRoute
+  '/chart': typeof ChartRoute
   '/checkbox': typeof CheckboxRoute
   '/code': typeof CodeRoute
   '/command': typeof CommandRoute
@@ -296,6 +304,7 @@ export interface FileRoutesById {
   '/badge': typeof BadgeRoute
   '/banner': typeof BannerRoute
   '/button': typeof ButtonRoute
+  '/chart': typeof ChartRoute
   '/checkbox': typeof CheckboxRoute
   '/code': typeof CodeRoute
   '/command': typeof CommandRoute
@@ -334,6 +343,7 @@ export interface FileRouteTypes {
     | '/badge'
     | '/banner'
     | '/button'
+    | '/chart'
     | '/checkbox'
     | '/code'
     | '/command'
@@ -370,6 +380,7 @@ export interface FileRouteTypes {
     | '/badge'
     | '/banner'
     | '/button'
+    | '/chart'
     | '/checkbox'
     | '/code'
     | '/command'
@@ -406,6 +417,7 @@ export interface FileRouteTypes {
     | '/badge'
     | '/banner'
     | '/button'
+    | '/chart'
     | '/checkbox'
     | '/code'
     | '/command'
@@ -443,6 +455,7 @@ export interface RootRouteChildren {
   BadgeRoute: typeof BadgeRoute
   BannerRoute: typeof BannerRoute
   ButtonRoute: typeof ButtonRoute
+  ChartRoute: typeof ChartRoute
   CheckboxRoute: typeof CheckboxRoute
   CodeRoute: typeof CodeRoute
   CommandRoute: typeof CommandRoute
@@ -521,6 +534,13 @@ declare module '@tanstack/react-router' {
       path: '/button'
       fullPath: '/button'
       preLoaderRoute: typeof ButtonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chart': {
+      id: '/chart'
+      path: '/chart'
+      fullPath: '/chart'
+      preLoaderRoute: typeof ChartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkbox': {
@@ -723,6 +743,7 @@ const rootRouteChildren: RootRouteChildren = {
   BadgeRoute: BadgeRoute,
   BannerRoute: BannerRoute,
   ButtonRoute: ButtonRoute,
+  ChartRoute: ChartRoute,
   CheckboxRoute: CheckboxRoute,
   CodeRoute: CodeRoute,
   CommandRoute: CommandRoute,

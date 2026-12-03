@@ -47,3 +47,20 @@ export { type RadioOption, RadioGroup } from "./radio";
 export { type Column, DataTable, type Sort, sortRows } from "./table";
 export { type Task, TaskList, type TaskStatus } from "./task-list";
 export { parseAnsi, Terminal } from "./terminal";
+export {
+  BreakdownBar,
+  type BreakdownPart,
+  type ChartConfig,
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+  chartAxis,
+  chartBarRadius,
+  chartGap,
+  SeriesLegend,
+  Sparkline,
+  StatTile,
+  useChartAnimation,
+} from "./chart";

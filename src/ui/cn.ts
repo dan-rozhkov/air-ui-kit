@@ -80,6 +80,12 @@ export const themeColors = [
   "syntax-field",
   "syntax-metadata",
   "syntax-escape",
+  "chart-1",
+  "chart-2",
+  "chart-3",
+  "chart-4",
+  "chart-5",
+  "chart-grid",
 ];
 
 // tailwind-merge has to know the theme's names: otherwise text-muted (a colour)

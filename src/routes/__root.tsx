@@ -43,6 +43,7 @@ const pages = [
   { to: "/radio", label: "Radio group" },
   { to: "/env", label: "Variables editor" },
   { to: "/progress", label: "Progress" },
+  { to: "/chart", label: "Chart" },
 ] as const;
 
 // The shell stays free of ui-sdk so every page pays only for its own components.

@@ -56,6 +56,7 @@ test("sidebar opens every component page", async ({ page }) => {
     "Radio group",
     "Variables editor",
     "Progress",
+    "Chart",
   ]) {
     await page.getByRole("navigation").getByRole("link", { name, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
@@ -461,4 +462,26 @@ test("progress runs from unknown to done", async ({ page }) => {
   const bar = page.getByRole("progressbar").first();
   await expect(bar).not.toHaveAttribute("aria-valuenow");
   await expect(bar).toHaveAttribute("aria-valuenow", "5", { timeout: 8000 });
+});
+
+test("charts render, filter by range and show a tooltip", async ({ page }) => {
+  await page.goto("/chart");
+  const credits = page.getByRole("figure", { name: "AI credits by agent per day" });
+  await expect(credits.locator(".recharts-bar-rectangle").first()).toBeVisible();
+  await expect(page.getByRole("figure", { name: "AI credits by model" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "AI contribution rate" })).toContainText("38%");
+
+  const bars = credits.locator(".recharts-bar-rectangle");
+  const fourteen = await bars.count();
+  await page.getByRole("radio", { name: "7 days" }).click();
+  await expect(bars).not.toHaveCount(fourteen);
+
+  await credits.locator(".recharts-bar-rectangle").first().hover();
+  const tooltip = credits.locator("[data-slot=chart-tooltip]");
+  await expect(tooltip).toContainText("Junie");
+  await expect(tooltip).toContainText("Total");
+
+  await expect(
+    page.getByRole("img", { name: /^Mira Holm's AI credits: Junie 1,840 \(52%\)/ }),
+  ).toBeVisible();
 });
