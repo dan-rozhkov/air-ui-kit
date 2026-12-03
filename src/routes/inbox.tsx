@@ -388,7 +388,7 @@ function InboxRow({
         aria-current={selected || undefined}
         onClick={onSelect}
         className={cn(
-          "grid h-11 w-full grid-cols-[16px_minmax(0,232px)_minmax(0,1fr)_auto] items-center gap-x-3 rounded-md pr-3 pl-7 text-left text-sm",
+          "grid h-[calc(var(--ui-control)+4px)] w-full grid-cols-[16px_minmax(0,232px)_minmax(0,1fr)_auto] items-center gap-x-3 rounded-md pr-3 pl-7 text-left text-sm",
           "hover:bg-hover aria-current:bg-selection-inactive",
           focusRing,
           "focus-visible:-outline-offset-2",
@@ -437,7 +437,7 @@ function InboxGroup({
         aria-controls={group.rows.length ? listId : undefined}
         onClick={() => setOpen(!open)}
         className={cn(
-          "group flex h-11 w-full items-center gap-2 rounded-md px-1.5 text-left text-sm hover:bg-hover",
+          "group flex h-[calc(var(--ui-control)+4px)] w-full items-center gap-2 rounded-md px-1.5 text-left text-sm hover:bg-hover",
           focusRing,
           "focus-visible:-outline-offset-2",
         )}
