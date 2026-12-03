@@ -13,7 +13,7 @@ function ToolbarPage() {
     <Page title="Toolbar">
       <Section title="Tool window header: Tab enters once, arrow keys move inside">
         <div className="grid w-full gap-2">
-          <div className="flex h-10 w-96 items-center rounded-md border border-separator bg-panel pr-1 pl-3">
+          <div className="flex h-10 w-96 items-center rounded-md border border-separator bg-card pr-1 pl-3">
             <span className="text-sm font-semibold">Sessions</span>
             <Toolbar aria-label="Sessions actions" className="ml-auto">
               <Tooltip content="New session" shortcut="mod+n">

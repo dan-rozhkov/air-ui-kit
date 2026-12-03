@@ -59,7 +59,7 @@ export function PermissionRequest({
   return (
     <section
       aria-label={`${typeof agent === "string" ? agent : "Agent"} asks for permission`}
-      className={cn("grid gap-3 rounded-lg border border-warning/40 bg-surface p-4", className)}
+      className={cn("grid gap-3 rounded-lg border border-warning/40 bg-card p-4", className)}
     >
       <header className="flex items-center gap-2 text-sm">
         <span className="flex text-muted">{agentIcon ?? <ShieldIcon />}</span>

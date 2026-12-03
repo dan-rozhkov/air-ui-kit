@@ -100,7 +100,10 @@ function Card({
   return (
     <section
       aria-label={typeof title === "string" ? title : undefined}
-      className={cn("flex min-h-0 flex-col rounded-lg border border-separator p-pad-lg", className)}
+      className={cn(
+        "flex min-h-0 flex-col rounded-lg border border-separator bg-card p-pad-lg",
+        className,
+      )}
     >
       <div className="-mt-1 mb-4 flex shrink-0 items-center gap-3">
         <h2 className="text-sm font-medium">{title}</h2>
@@ -124,7 +127,7 @@ function TaskStats() {
   return (
     <section
       aria-label="Tasks this week"
-      className="flex min-h-0 flex-col rounded-lg border border-separator p-pad-lg"
+      className="flex min-h-0 flex-col rounded-lg border border-separator bg-card p-pad-lg"
     >
       <div className="flex items-start gap-3">
         <p className="flex items-baseline gap-2">
@@ -274,7 +277,7 @@ function OverviewPanel() {
           </div>
         </Card>
         <ReviewCard
-          className="min-h-0 bg-transparent"
+          className="min-h-0"
           source={{ icon: <PullRequestIcon />, label: "Ship the cart API timeout fix" }}
           kind="Merge approval"
           kindIcon={<Badge tone="error">Today</Badge>}

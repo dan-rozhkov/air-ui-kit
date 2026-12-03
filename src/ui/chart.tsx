@@ -320,7 +320,7 @@ export function StatTile({
       aria-label={label}
       data-slot="stat-tile"
       className={cn(
-        "grid min-w-0 grid-rows-[auto_1fr] gap-4 overflow-hidden rounded-lg bg-panel p-pad",
+        "grid min-w-0 grid-rows-[auto_1fr] gap-4 overflow-hidden rounded-lg bg-card p-pad",
         className,
       )}
     >

@@ -70,6 +70,9 @@
 
   --color-bg: var(--bg);
   --color-panel: var(--panel);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-popup: var(--popup);
   --color-surface: var(--surface);
   --color-hover: var(--hover);
   --color-pressed: var(--pressed);

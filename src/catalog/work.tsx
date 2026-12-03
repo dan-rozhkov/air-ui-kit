@@ -42,7 +42,7 @@ export function Property({
 /** Keycap for an answer's shortcut, or an icon in its place. */
 export function Keycap({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-grid size-6 shrink-0 place-items-center rounded-md border border-border bg-panel font-sans text-xs text-muted [&_svg]:size-3.5">
+    <kbd className="inline-grid size-6 shrink-0 place-items-center rounded-md border border-border bg-raised font-sans text-xs text-muted [&_svg]:size-3.5">
       {children}
     </kbd>
   );
@@ -132,7 +132,7 @@ export function AskCard({
   return (
     <article
       aria-label={`${agent} asked you`}
-      className="grid gap-3 rounded-lg border border-separator bg-bg p-3"
+      className="grid gap-3 rounded-lg border border-separator bg-card p-3"
     >
       <header className="-my-1 flex items-center gap-2 text-sm">
         <AgentMark name={agent} />

@@ -37,6 +37,24 @@ Vite, React 19 with the React Compiler, strict TypeScript, Tailwind 4, TanStack 
 3. Add the catalog page with realistic Air or Air Teams data. Add a nav entry and an e2e test that finds elements by role and accessible name.
 4. Export it from `src/ui/index.ts`.
 
+## Layers
+
+The higher a surface sits in the stack, the lighter it is. A card inside a card inside a layout is lighter than its parent card, never darker. The steps live in `LAYERS` in `scripts/gen-tokens.mjs`:
+
+| Layer    | Token       | What sits there                                                | Dark        | Light  |
+| -------- | ----------- | -------------------------------------------------------------- | ----------- | ------ |
+| 0        | `bg-bg`     | the window, the page, the screen frame                         | Gray1       | Gray13 |
+| 1        | `bg-panel`  | a panel in the window: list, chat, side panel, catalog section | Gray2       | white  |
+| 2        | `bg-card`   | a card in a panel: ask, review, step, tile, gantt bar          | Gray2–Gray3 | white  |
+| 3        | `bg-raised` | a card or a key inside a card                                  | Gray3       | white  |
+| over all | `bg-popup`  | menus, selects, dialogs, toasts, floating buttons              | Gray3       | white  |
+
+- Pick the token by where the surface sits, not by what it is: a stat tile on a page section is a card, the same tile inside a card is raised.
+- Light can't go past white, so from the panel up a card shows by its `border-separator`. Keep that border on every card.
+- `bg-hover` and `bg-pressed` are overlays (white in dark, black in light), so a hover, a chip or a quiet tile reads one step up from whatever it sits on. Don't use them as a layer.
+- `bg-surface` is for controls: inputs, secondary buttons, checkboxes. It has no fill in dark and is white in light, so a control takes the layer it sits on.
+- Wells that show content (editor, diff, terminal, code blocks) keep their editor colours and are not layers.
+
 ## Spacing
 
 - A dialog, toast or popup has the same padding on every side.

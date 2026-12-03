@@ -67,7 +67,7 @@ export function Step({ icon, title, label, end, selected, onSelect, children }: 
     >
       <div
         data-selected={selected ? "" : undefined}
-        className="relative rounded-lg border border-border bg-surface transition-colors duration-100 hover:border-checkbox-border data-selected:border-focus data-selected:shadow-[0_0_0_1px_var(--color-focus)] motion-reduce:transition-none"
+        className="relative rounded-lg border border-border bg-card transition-colors duration-100 hover:border-checkbox-border data-selected:border-focus data-selected:shadow-[0_0_0_1px_var(--color-focus)] motion-reduce:transition-none"
       >
         <div className="flex h-[calc(var(--spacing-control)+10px)] items-center gap-2.5 px-2.5">
           <StepIcon>{icon}</StepIcon>

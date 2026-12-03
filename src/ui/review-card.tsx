@@ -38,7 +38,7 @@ export function ReviewCard({
       aria-label={title}
       data-slot="review-card"
       className={cn(
-        "flex flex-col overflow-hidden rounded-lg border border-separator bg-bg",
+        "flex flex-col overflow-hidden rounded-lg border border-separator bg-card",
         className,
       )}
     >

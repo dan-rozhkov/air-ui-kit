@@ -49,7 +49,7 @@ function RoutineDraft() {
   return (
     <article
       aria-label="Daily bug sweep"
-      className="grid max-w-md gap-3 rounded-lg border border-separator bg-bg p-3"
+      className="grid max-w-md gap-3 rounded-lg border border-separator bg-card p-3"
     >
       <header className="-my-0.5 flex items-center gap-2">
         <h3 className="text-sm font-medium">Daily bug sweep</h3>

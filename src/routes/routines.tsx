@@ -271,7 +271,7 @@ function RoutineFlow({ routine }: { routine: Routine }) {
 /** A number on a quiet tile: total runs, average time. */
 function Figure({ label, value, unit }: { label: string; value: string; unit?: string }) {
   return (
-    <section aria-label={label} className="grid gap-3 rounded-lg bg-hover p-pad">
+    <section aria-label={label} className="grid gap-3 rounded-lg bg-card p-pad">
       <h3 className="text-xs text-muted">{label}</h3>
       <p className="flex items-baseline gap-1.5">
         <span className="text-[28px] leading-8 tracking-tight tabular-nums">{value}</span>
@@ -317,7 +317,7 @@ function RoutineRuns({ routine }: { routine: Routine }) {
         <Figure label="Total runs" value={String(routine.totalRuns)} unit="runs" />
         <Figure label="Average time" value={minutes} unit={seconds} />
       </div>
-      <div className="flex h-11 items-center gap-2 rounded-lg bg-hover pr-1.5 pl-pad text-sm">
+      <div className="flex h-11 items-center gap-2 rounded-lg bg-card pr-1.5 pl-pad text-sm">
         <span className="text-muted">Credits</span>
         <Select
           aria-label="Credits"

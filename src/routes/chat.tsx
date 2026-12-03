@@ -261,7 +261,7 @@ function Plan({ phase }: { phase: Phase }) {
   return (
     <section
       aria-label="Plan"
-      className="grid gap-2.5 rounded-lg border border-separator bg-panel p-3"
+      className="grid gap-2.5 rounded-lg border border-separator bg-card p-3"
     >
       <header className="flex items-baseline gap-2 text-sm">
         <span className="font-medium">Plan</span>
@@ -664,7 +664,7 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
                   </span>
                   <section
                     aria-label="Changed since last turn"
-                    className="grid gap-1 rounded-lg border border-separator p-3"
+                    className="grid gap-1 rounded-lg border border-separator bg-card p-3"
                   >
                     <p className="text-sm">
                       {changedFiles.length} files changed{" "}

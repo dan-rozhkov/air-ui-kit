@@ -4,6 +4,9 @@ import { extendTailwindMerge } from "tailwind-merge";
 export const themeColors = [
   "bg",
   "panel",
+  "card",
+  "raised",
+  "popup",
   "surface",
   "hover",
   "pressed",

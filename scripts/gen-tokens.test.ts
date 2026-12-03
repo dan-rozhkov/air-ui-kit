@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 // @ts-expect-error plain ESM script without types
-import { buildCss, palette, readTheme, SEMANTIC } from "./gen-tokens.mjs";
+import { buildCss, LAYERS, palette, readTheme, SEMANTIC } from "./gen-tokens.mjs";
 
 const dark = readTheme("design/themes/expUI_dark.json");
 const light = readTheme("design/themes/expUI_light.json");
@@ -17,6 +17,17 @@ describe("tokens", () => {
       const names = new Set(palette(theme).map(([k]: [string]) => k));
       for (const refs of Object.values(SEMANTIC) as string[][]) {
         expect([...names]).toContain(`--${refs[i]}`);
+      }
+    }
+  });
+
+  test("layers name only steps that exist in both themes", () => {
+    for (const [i, theme] of [dark, light].entries()) {
+      const names = new Set(palette(theme).map(([k]: [string]) => k));
+      for (const values of Object.values(LAYERS) as string[][]) {
+        for (const [, step] of values[i]!.matchAll(/var\((--[a-z]+-\d+)\)/g)) {
+          expect([...names]).toContain(step);
+        }
       }
     }
   });

@@ -2,7 +2,7 @@ import { cn } from "./cn";
 
 // Popup list shared by Select and Menu: Popup.borderColor, 8px radius, 24px rows.
 export const popupContent = cn(
-  "z-50 min-w-(--anchor-width) max-h-(--available-height) overflow-y-auto rounded-lg border border-popup-border bg-surface p-1 text-sm text-fg shadow-lg outline-none",
+  "z-50 min-w-(--anchor-width) max-h-(--available-height) overflow-y-auto rounded-lg border border-popup-border bg-popup p-1 text-sm text-fg shadow-lg outline-none",
   "origin-(--transform-origin) transition-[opacity,scale] duration-100",
   "data-starting-style:scale-98 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none",
 );

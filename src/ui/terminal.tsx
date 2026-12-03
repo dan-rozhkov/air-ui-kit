@@ -111,7 +111,7 @@ export function Terminal({ "aria-label": label, lines, prompt, className }: Term
       </ScrollAreaScrollbar>
       <ScrollAreaScrollToEnd
         aria-label="Scroll to the latest output"
-        className="absolute right-3 bottom-3 grid size-7 place-items-center rounded-full border border-popup-border bg-surface text-muted shadow-md transition-opacity not-data-visible:pointer-events-none not-data-visible:opacity-0 hover:text-fg"
+        className="absolute right-3 bottom-3 grid size-7 place-items-center rounded-full border border-popup-border bg-popup text-muted shadow-md transition-opacity not-data-visible:pointer-events-none not-data-visible:opacity-0 hover:text-fg"
       >
         <ArrowDownIcon />
       </ScrollAreaScrollToEnd>
