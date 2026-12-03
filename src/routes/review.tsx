@@ -12,6 +12,7 @@ import { type Column, DataTable } from "@/ui/table";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/ui/tabs";
 import { ToolbarButton } from "@/ui/toolbar";
 import { Tooltip } from "@/ui/tooltip";
+import { DisplayText } from "@/ui/display-text";
 
 export const Route = createFileRoute("/review")({ component: ReviewPage });
 
@@ -71,7 +72,9 @@ function TaskPanel() {
       <TaskBar path="shop-api / Emails" className="h-12 shrink-0 px-2" />
       <div className="min-h-0 flex-1 overflow-auto">
         <div className="mx-auto max-w-[760px] px-pad pt-10 pb-pad">
-          <h2 className="text-xl font-semibold">Email buyers when an order is delayed</h2>
+          <h2 className="text-xl font-semibold">
+            <DisplayText>Email buyers when an order is delayed</DisplayText>
+          </h2>
           <p className="mt-1 flex gap-3 text-xs text-muted">
             <span>Created Nov 28</span>
             <span>Updated 12 min ago</span>
@@ -261,7 +264,9 @@ function ReviewPage() {
   const [notices, setNotices] = useState(true);
   return (
     <div className="grid gap-4">
-      <h1 className="font-display text-lg font-semibold">Review screen</h1>
+      <h1 className="text-lg font-semibold">
+        <DisplayText>Review screen</DisplayText>
+      </h1>
       <div className="overflow-x-auto">
         <div
           data-testid="review-screen"

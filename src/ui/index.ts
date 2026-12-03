@@ -73,3 +73,6 @@ export { formatClock, Gantt, type GanttStep } from "./gantt";
 export { ReviewCard } from "./review-card";
 export { StatusIcon, statusColors, statusLabels, type WorkStatus } from "./status-icon";
 export { NotchPanel, type NotchItem } from "./notch";
+export { Chip, ChipButton, chipButtonClass, chipClass } from "./chip";
+export { type ChipOption, type ChipOptionGroup, ChipPicker } from "./chip-picker";
+export { AddStep, Step, StepFlow, StepList, StepOutcome, StepToken } from "./step-flow";

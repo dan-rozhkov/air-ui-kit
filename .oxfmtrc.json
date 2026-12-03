@@ -1,1 +1,8 @@
-{ "ignorePatterns": ["dist", "src/routeTree.gen.ts", "package-lock.json"] }
+{
+  "ignorePatterns": [
+    "dist",
+    "src/routeTree.gen.ts",
+    "src/ui/display-text.gen.ts",
+    "package-lock.json"
+  ]
+}

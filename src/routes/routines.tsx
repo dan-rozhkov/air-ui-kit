@@ -1,0 +1,445 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { type ReactNode, useState } from "react";
+import { AirRail, SideToolbar } from "@/catalog/air-shell";
+import {
+  type Routine,
+  type RoutineState,
+  type RoutineStep,
+  type Run,
+  type Runner,
+  routines,
+  runnerGroups,
+  runOutcome,
+  stepIcons,
+  triageRuns,
+} from "@/catalog/routines";
+import { Avatar } from "@/ui/avatar";
+import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
+import { Chip, ChipButton } from "@/ui/chip";
+import { ChipPicker } from "@/ui/chip-picker";
+import { cn, focusRing } from "@/ui/cn";
+import {
+  ClockIcon,
+  DocumentIcon,
+  FolderIcon,
+  IssueIcon,
+  MoreIcon,
+  PencilIcon,
+  PlusIcon,
+  SearchIcon,
+} from "@/ui/icons";
+import { Select } from "@/ui/select";
+import { StatusIcon } from "@/ui/status-icon";
+import { AddStep, Step, StepFlow, StepOutcome, StepToken } from "@/ui/step-flow";
+import { Switch } from "@/ui/switch";
+import { Tabs, TabsList, TabsTab } from "@/ui/tabs";
+import { Tooltip } from "@/ui/tooltip";
+import { DisplayText } from "@/ui/display-text";
+
+export const Route = createFileRoute("/routines")({ component: RoutinesPage });
+
+const stateBadge: Record<RoutineState, ReactNode> = {
+  on: null,
+  paused: <Badge>Paused</Badge>,
+  draft: <Badge tone="info">Draft</Badge>,
+};
+
+/** The routines on the left: name, what starts it, and a badge when it isn't on. */
+function RoutineList({
+  value,
+  onValueChange,
+}: {
+  value: string;
+  onValueChange: (id: string) => void;
+}) {
+  return (
+    <section
+      aria-label="Routines"
+      className="flex w-72 shrink-0 flex-col border-r border-separator"
+    >
+      <header className="flex h-12 shrink-0 items-center gap-2 pr-2 pl-pad">
+        <h2 className="text-sm font-semibold">Routines</h2>
+        <span className="text-sm text-muted">{routines.length}</span>
+        <Tooltip content="Search routines">
+          <Button variant="ghost" icon aria-label="Search routines" className="ml-auto">
+            <SearchIcon />
+          </Button>
+        </Tooltip>
+        <Tooltip content="New routine">
+          <Button variant="ghost" icon aria-label="New routine">
+            <PlusIcon />
+          </Button>
+        </Tooltip>
+      </header>
+      <ul className="grid content-start gap-0.5 overflow-y-auto px-2 pb-2">
+        {routines.map((routine) => (
+          <li key={routine.id}>
+            <button
+              type="button"
+              aria-current={routine.id === value ? "true" : undefined}
+              onClick={() => onValueChange(routine.id)}
+              className={cn(
+                "grid w-full gap-0.5 rounded-md px-2.5 py-2 text-left hover:bg-hover aria-[current=true]:bg-selection",
+                focusRing,
+              )}
+            >
+              <span className="flex items-center gap-2 text-sm">
+                <span className="min-w-0 flex-1 truncate">{routine.name}</span>
+                {stateBadge[routine.state]}
+              </span>
+              <span className="truncate text-xs text-muted">
+                {routine.starts}
+                {routine.totalRuns ? ` · ${routine.totalRuns} runs` : ""}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** One step of the flow, drawn by its kind. */
+function FlowStep({
+  step,
+  selected,
+  onSelect,
+  runners,
+  onRunner,
+}: {
+  step: RoutineStep;
+  selected: boolean;
+  onSelect: () => void;
+  runners: Record<string, Runner>;
+  onRunner: (key: string, runner: Runner) => void;
+}) {
+  const picker = (key: string, fallback: Runner, label: string) => (
+    <ChipPicker
+      aria-label={label}
+      groups={runnerGroups}
+      value={runners[key] ?? fallback}
+      onValueChange={(value) => onRunner(key, value as Runner)}
+      searchLabel="Search members"
+      searchPlaceholder="Search members…"
+    />
+  );
+  const common = { icon: stepIcons[step.kind], selected, onSelect };
+  switch (step.kind) {
+    case "trigger":
+      return (
+        <Step
+          {...common}
+          label={`An issue in ${step.app} ${step.event}`}
+          title={
+            <>
+              An issue in <StepToken>{step.app}</StepToken>
+              <StepToken>{step.event}</StepToken>
+            </>
+          }
+        />
+      );
+    case "schedule":
+      return <Step {...common} title={step.when} />;
+    case "read":
+      return (
+        <Step
+          {...common}
+          title={step.title}
+          end={<ChipButton icon={<DocumentIcon />}>{step.doc}</ChipButton>}
+        />
+      );
+    case "act":
+      return (
+        <Step
+          {...common}
+          title={step.title}
+          end={picker(step.id, step.runner, `Who does ${step.title}`)}
+        />
+      );
+    case "choose":
+      return (
+        <Step
+          {...common}
+          title={step.title}
+          end={picker(step.id, step.runner, `Who does ${step.title}`)}
+        >
+          {step.outcomes.map((o) => (
+            <StepOutcome
+              key={o.outcome}
+              outcome={o.outcome}
+              action={o.action}
+              end={picker(
+                `${step.id}:${o.outcome}`,
+                o.runner,
+                `Who does ${o.action} after ${o.outcome}`,
+              )}
+            />
+          ))}
+        </Step>
+      );
+    case "notify":
+      return (
+        <Step
+          {...common}
+          title="Notify a person"
+          end={picker(step.id, step.person, "Who to notify")}
+        />
+      );
+    case "post":
+      return <Step {...common} title="Post the result" end={<Chip>{step.channel}</Chip>} />;
+  }
+}
+
+/** The routine: name, owner, then its steps. */
+function RoutineFlow({ routine }: { routine: Routine }) {
+  const [selected, setSelected] = useState<string | null>(routine.steps[1]?.id ?? null);
+  const [runners, setRunners] = useState<Record<string, Runner>>({});
+  const [on, setOn] = useState(routine.state === "on");
+  return (
+    <div className="min-w-0 flex-1 overflow-y-auto px-8 pt-7 pb-8">
+      <header className="grid gap-1">
+        <div className="flex items-center gap-3">
+          <h2 className="text-xl font-semibold">
+            <DisplayText>{routine.name}</DisplayText>
+          </h2>
+          <Button variant="ghost" icon aria-label="Routine actions" className="-mr-1.5 ml-auto">
+            <MoreIcon />
+          </Button>
+        </div>
+        <p className="text-sm text-muted">{routine.description}</p>
+      </header>
+      <dl className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <div className="flex items-center gap-2">
+          <dt className="sr-only">State</dt>
+          <dd className="flex items-center gap-2">
+            <Switch
+              aria-label="Routine on"
+              checked={on}
+              onCheckedChange={setOn}
+              disabled={routine.state === "draft"}
+            />
+            <span className={on ? "text-fg" : "text-muted"}>
+              {routine.state === "draft" ? "Draft" : on ? "On" : "Paused"}
+            </span>
+          </dd>
+        </div>
+        <div className="flex items-center gap-1.5 text-muted">
+          <dt className="sr-only">Owner</dt>
+          <dd className="flex items-center gap-1.5">
+            <Avatar name={routine.owner} size="sm" />
+            {routine.owner}
+          </dd>
+        </div>
+        <div className="flex items-center gap-1.5 text-muted">
+          <dt className="sr-only">Project</dt>
+          <dd className="flex items-center gap-1.5">
+            <FolderIcon />
+            Project <span className="text-fg">shop-api</span>
+          </dd>
+        </div>
+        <div className="flex items-center gap-1.5 text-muted">
+          <dt className="sr-only">Last edit</dt>
+          <dd className="flex items-center gap-1.5">
+            <ClockIcon />
+            {routine.edited}
+          </dd>
+        </div>
+      </dl>
+      <h3 className="mt-7 mb-2 text-sm font-medium">Actions</h3>
+      <StepFlow aria-label="Actions">
+        {routine.steps.map((step) => (
+          <FlowStep
+            key={step.id}
+            step={step}
+            selected={selected === step.id}
+            onSelect={() => setSelected(selected === step.id ? null : step.id)}
+            runners={runners}
+            onRunner={(key, runner) => setRunners((all) => ({ ...all, [key]: runner }))}
+          />
+        ))}
+        <AddStep />
+      </StepFlow>
+      <Button variant="ghost" className="mt-4 -ml-2.5 min-w-0 gap-2 px-2.5 text-muted">
+        <PencilIcon />
+        Edit the request
+      </Button>
+    </div>
+  );
+}
+
+/** A number on a quiet tile: total runs, average time. */
+function Figure({ label, value, unit }: { label: string; value: string; unit?: string }) {
+  return (
+    <section aria-label={label} className="grid gap-3 rounded-lg bg-hover p-pad">
+      <h3 className="text-xs text-muted">{label}</h3>
+      <p className="flex items-baseline gap-1.5">
+        <span className="text-[28px] leading-8 tracking-tight tabular-nums">{value}</span>
+        {unit ? <span className="text-sm text-muted">{unit}</span> : null}
+      </p>
+    </section>
+  );
+}
+
+type RunFilter = "all" | "attention" | "stopped";
+
+/** Who it runs as, how often and for how much, then the runs. */
+function RoutineRuns({ routine }: { routine: Routine }) {
+  const [runsAs, setRunsAs] = useState<Runner>(routine.runsAs);
+  const [filter, setFilter] = useState<RunFilter>("all");
+  const runs = routine.id === "triage" ? triageRuns : [];
+  const shown = runs.filter((run) =>
+    filter === "attention"
+      ? run.outcome === "waiting"
+      : filter === "stopped"
+        ? run.outcome === "stopped"
+        : true,
+  );
+  const attention = runs.filter((run) => run.outcome === "waiting").length;
+  const [minutes = "", seconds = ""] = routine.averageTime.split(" ");
+  return (
+    <aside
+      aria-label="Runs"
+      className="flex w-[480px] shrink-0 flex-col gap-3 overflow-y-auto border-l border-separator px-pad pt-6 pb-pad"
+    >
+      <div className="flex items-center gap-2 text-sm">
+        <span className="text-muted">Runs as</span>
+        <ChipPicker
+          aria-label="Runs as"
+          groups={runnerGroups.slice(0, 1)}
+          value={runsAs}
+          onValueChange={(value) => setRunsAs(value as Runner)}
+          searchLabel="Search agents"
+          searchPlaceholder="Search agents…"
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <Figure label="Total runs" value={String(routine.totalRuns)} unit="runs" />
+        <Figure label="Average time" value={minutes} unit={seconds} />
+      </div>
+      <div className="flex h-11 items-center gap-2 rounded-lg bg-hover pr-1.5 pl-pad text-sm">
+        <span className="text-muted">Credits</span>
+        <Select
+          aria-label="Credits"
+          defaultValue="run"
+          className="ml-auto min-w-0 border-transparent bg-transparent hover:bg-pressed"
+          options={[
+            { value: "run", label: `${routine.credits} credits per run` },
+            { value: "week", label: `${routine.credits * 31} credits this week` },
+            { value: "month", label: `${routine.credits * 130} credits this month` },
+          ]}
+        />
+      </div>
+      <Tabs
+        value={filter}
+        onValueChange={(value) => setFilter(value as RunFilter)}
+        className="mt-2"
+      >
+        <div className="flex items-center gap-2">
+          <TabsList variant="pill" aria-label="Show runs">
+            <TabsTab value="all">All</TabsTab>
+            <TabsTab value="attention" className="gap-1.5">
+              Needs attention
+              {attention ? <Badge>{attention}</Badge> : null}
+            </TabsTab>
+            <TabsTab value="stopped">Stopped</TabsTab>
+          </TabsList>
+          <Select
+            aria-label="Period"
+            defaultValue="all"
+            className="ml-auto min-w-0"
+            options={[
+              { value: "all", label: "All time" },
+              { value: "week", label: "This week" },
+              { value: "today", label: "Today" },
+            ]}
+          />
+        </div>
+      </Tabs>
+      <RunTable runs={shown} />
+    </aside>
+  );
+}
+
+function RunTable({ runs }: { runs: Run[] }) {
+  return (
+    <table aria-label="Latest runs" className="w-full table-fixed border-collapse text-sm">
+      <colgroup>
+        <col />
+        <col className="w-30" />
+      </colgroup>
+      <thead>
+        <tr className="border-b border-separator text-left text-xs text-muted">
+          <th scope="col" className="h-row pl-8 font-medium">
+            Run
+          </th>
+          <th scope="col" className="h-row font-medium">
+            Outcome
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {runs.length === 0 ? (
+          <tr>
+            <td colSpan={2} className="py-8 text-center text-muted">
+              No runs here
+            </td>
+          </tr>
+        ) : (
+          runs.map((run) => {
+            const outcome = runOutcome[run.outcome];
+            return (
+              <tr key={run.id} className="border-b border-separator hover:bg-hover">
+                <td className="h-[calc(var(--spacing-row)+12px)] pr-2">
+                  <span className="flex min-w-0 items-center gap-2.5 pl-1.5">
+                    <StatusIcon status={outcome.status} label={outcome.label} />
+                    <span className="truncate">{run.title}</span>
+                    <Chip icon={<IssueIcon />} className="text-muted">
+                      {run.source}
+                    </Chip>
+                  </span>
+                </td>
+                <td
+                  className={cn("truncate", run.outcome === "waiting" ? "text-fg" : "text-muted")}
+                >
+                  {outcome.label}
+                </td>
+              </tr>
+            );
+          })
+        )}
+      </tbody>
+    </table>
+  );
+}
+
+function RoutinesPage() {
+  const [current, setCurrent] = useState("triage");
+  const routine = routines.find((r) => r.id === current) ?? (routines[0] as Routine);
+  return (
+    <div className="grid gap-4">
+      <h1 className="text-lg font-semibold">
+        <DisplayText>Routine screen</DisplayText>
+      </h1>
+      <div className="overflow-x-auto">
+        <div
+          data-testid="routine-screen"
+          className="flex h-[860px] w-[1480px] gap-2 rounded-lg bg-bg p-2"
+        >
+          <AirRail active="routines" />
+          <section
+            aria-label="Routine"
+            className="flex min-w-0 flex-1 overflow-hidden rounded-lg border border-separator bg-panel"
+          >
+            <RoutineList value={current} onValueChange={setCurrent} />
+            <div key={routine.id} className="flex min-w-0 flex-1">
+              <RoutineFlow routine={routine} />
+              <RoutineRuns routine={routine} />
+            </div>
+          </section>
+          <SideToolbar panel={{ label: "Details", shown: false, onShownChange: () => {} }} />
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -39,6 +39,7 @@ import { Timeline, TimelineItem } from "@/ui/timeline";
 import { Toolbar, ToolbarButton } from "@/ui/toolbar";
 import { Tooltip } from "@/ui/tooltip";
 import { Tree } from "@/ui/tree";
+import { DisplayText } from "@/ui/display-text";
 
 export const Route = createFileRoute("/chat")({ component: ChatPage });
 
@@ -852,7 +853,9 @@ function ChatPage() {
   const [tool, setTool] = useState<ToolName>("changes");
   return (
     <div className="grid gap-4">
-      <h1 className="font-display text-lg font-semibold">Agent chat screen</h1>
+      <h1 className="text-lg font-semibold">
+        <DisplayText>Agent chat screen</DisplayText>
+      </h1>
       <div className="overflow-x-auto">
         <div
           data-testid="chat-screen"

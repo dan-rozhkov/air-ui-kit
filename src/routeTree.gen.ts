@@ -19,6 +19,8 @@ import { Route as ButtonRouteImport } from './routes/button'
 import { Route as ChartRouteImport } from './routes/chart'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as CheckboxRouteImport } from './routes/checkbox'
+import { Route as ChipRouteImport } from './routes/chip'
+import { Route as ChipPickerRouteImport } from './routes/chip-picker'
 import { Route as CodeRouteImport } from './routes/code'
 import { Route as CommandRouteImport } from './routes/command'
 import { Route as DialogRouteImport } from './routes/dialog'
@@ -39,10 +41,13 @@ import { Route as RadioRouteImport } from './routes/radio'
 import { Route as ResizableRouteImport } from './routes/resizable'
 import { Route as ReviewRouteImport } from './routes/review'
 import { Route as ReviewCardRouteImport } from './routes/review-card'
+import { Route as RoutineDraftRouteImport } from './routes/routine-draft'
+import { Route as RoutinesRouteImport } from './routes/routines'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as SegmentedRouteImport } from './routes/segmented'
 import { Route as SelectRouteImport } from './routes/select'
 import { Route as StatusRouteImport } from './routes/status'
+import { Route as StepFlowRouteImport } from './routes/step-flow'
 import { Route as SwitchRouteImport } from './routes/switch'
 import { Route as TableRouteImport } from './routes/table'
 import { Route as TabsRouteImport } from './routes/tabs'
@@ -102,6 +107,16 @@ const ChatRoute = ChatRouteImport.update({
 const CheckboxRoute = CheckboxRouteImport.update({
   id: '/checkbox',
   path: '/checkbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChipRoute = ChipRouteImport.update({
+  id: '/chip',
+  path: '/chip',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChipPickerRoute = ChipPickerRouteImport.update({
+  id: '/chip-picker',
+  path: '/chip-picker',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CodeRoute = CodeRouteImport.update({
@@ -204,6 +219,16 @@ const ReviewCardRoute = ReviewCardRouteImport.update({
   path: '/review-card',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RoutineDraftRoute = RoutineDraftRouteImport.update({
+  id: '/routine-draft',
+  path: '/routine-draft',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoutinesRoute = RoutinesRouteImport.update({
+  id: '/routines',
+  path: '/routines',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ScheduleRoute = ScheduleRouteImport.update({
   id: '/schedule',
   path: '/schedule',
@@ -222,6 +247,11 @@ const SelectRoute = SelectRouteImport.update({
 const StatusRoute = StatusRouteImport.update({
   id: '/status',
   path: '/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StepFlowRoute = StepFlowRouteImport.update({
+  id: '/step-flow',
+  path: '/step-flow',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SwitchRoute = SwitchRouteImport.update({
@@ -286,6 +316,8 @@ export interface FileRoutesByFullPath {
   '/chart': typeof ChartRoute
   '/chat': typeof ChatRoute
   '/checkbox': typeof CheckboxRoute
+  '/chip': typeof ChipRoute
+  '/chip-picker': typeof ChipPickerRoute
   '/code': typeof CodeRoute
   '/command': typeof CommandRoute
   '/dialog': typeof DialogRoute
@@ -306,10 +338,13 @@ export interface FileRoutesByFullPath {
   '/resizable': typeof ResizableRoute
   '/review': typeof ReviewRoute
   '/review-card': typeof ReviewCardRoute
+  '/routine-draft': typeof RoutineDraftRoute
+  '/routines': typeof RoutinesRoute
   '/schedule': typeof ScheduleRoute
   '/segmented': typeof SegmentedRoute
   '/select': typeof SelectRoute
   '/status': typeof StatusRoute
+  '/step-flow': typeof StepFlowRoute
   '/switch': typeof SwitchRoute
   '/table': typeof TableRoute
   '/tabs': typeof TabsRoute
@@ -332,6 +367,8 @@ export interface FileRoutesByTo {
   '/chart': typeof ChartRoute
   '/chat': typeof ChatRoute
   '/checkbox': typeof CheckboxRoute
+  '/chip': typeof ChipRoute
+  '/chip-picker': typeof ChipPickerRoute
   '/code': typeof CodeRoute
   '/command': typeof CommandRoute
   '/dialog': typeof DialogRoute
@@ -352,10 +389,13 @@ export interface FileRoutesByTo {
   '/resizable': typeof ResizableRoute
   '/review': typeof ReviewRoute
   '/review-card': typeof ReviewCardRoute
+  '/routine-draft': typeof RoutineDraftRoute
+  '/routines': typeof RoutinesRoute
   '/schedule': typeof ScheduleRoute
   '/segmented': typeof SegmentedRoute
   '/select': typeof SelectRoute
   '/status': typeof StatusRoute
+  '/step-flow': typeof StepFlowRoute
   '/switch': typeof SwitchRoute
   '/table': typeof TableRoute
   '/tabs': typeof TabsRoute
@@ -379,6 +419,8 @@ export interface FileRoutesById {
   '/chart': typeof ChartRoute
   '/chat': typeof ChatRoute
   '/checkbox': typeof CheckboxRoute
+  '/chip': typeof ChipRoute
+  '/chip-picker': typeof ChipPickerRoute
   '/code': typeof CodeRoute
   '/command': typeof CommandRoute
   '/dialog': typeof DialogRoute
@@ -399,10 +441,13 @@ export interface FileRoutesById {
   '/resizable': typeof ResizableRoute
   '/review': typeof ReviewRoute
   '/review-card': typeof ReviewCardRoute
+  '/routine-draft': typeof RoutineDraftRoute
+  '/routines': typeof RoutinesRoute
   '/schedule': typeof ScheduleRoute
   '/segmented': typeof SegmentedRoute
   '/select': typeof SelectRoute
   '/status': typeof StatusRoute
+  '/step-flow': typeof StepFlowRoute
   '/switch': typeof SwitchRoute
   '/table': typeof TableRoute
   '/tabs': typeof TabsRoute
@@ -427,6 +472,8 @@ export interface FileRouteTypes {
     | '/chart'
     | '/chat'
     | '/checkbox'
+    | '/chip'
+    | '/chip-picker'
     | '/code'
     | '/command'
     | '/dialog'
@@ -447,10 +494,13 @@ export interface FileRouteTypes {
     | '/resizable'
     | '/review'
     | '/review-card'
+    | '/routine-draft'
+    | '/routines'
     | '/schedule'
     | '/segmented'
     | '/select'
     | '/status'
+    | '/step-flow'
     | '/switch'
     | '/table'
     | '/tabs'
@@ -473,6 +523,8 @@ export interface FileRouteTypes {
     | '/chart'
     | '/chat'
     | '/checkbox'
+    | '/chip'
+    | '/chip-picker'
     | '/code'
     | '/command'
     | '/dialog'
@@ -493,10 +545,13 @@ export interface FileRouteTypes {
     | '/resizable'
     | '/review'
     | '/review-card'
+    | '/routine-draft'
+    | '/routines'
     | '/schedule'
     | '/segmented'
     | '/select'
     | '/status'
+    | '/step-flow'
     | '/switch'
     | '/table'
     | '/tabs'
@@ -519,6 +574,8 @@ export interface FileRouteTypes {
     | '/chart'
     | '/chat'
     | '/checkbox'
+    | '/chip'
+    | '/chip-picker'
     | '/code'
     | '/command'
     | '/dialog'
@@ -539,10 +596,13 @@ export interface FileRouteTypes {
     | '/resizable'
     | '/review'
     | '/review-card'
+    | '/routine-draft'
+    | '/routines'
     | '/schedule'
     | '/segmented'
     | '/select'
     | '/status'
+    | '/step-flow'
     | '/switch'
     | '/table'
     | '/tabs'
@@ -566,6 +626,8 @@ export interface RootRouteChildren {
   ChartRoute: typeof ChartRoute
   ChatRoute: typeof ChatRoute
   CheckboxRoute: typeof CheckboxRoute
+  ChipRoute: typeof ChipRoute
+  ChipPickerRoute: typeof ChipPickerRoute
   CodeRoute: typeof CodeRoute
   CommandRoute: typeof CommandRoute
   DialogRoute: typeof DialogRoute
@@ -586,10 +648,13 @@ export interface RootRouteChildren {
   ResizableRoute: typeof ResizableRoute
   ReviewRoute: typeof ReviewRoute
   ReviewCardRoute: typeof ReviewCardRoute
+  RoutineDraftRoute: typeof RoutineDraftRoute
+  RoutinesRoute: typeof RoutinesRoute
   ScheduleRoute: typeof ScheduleRoute
   SegmentedRoute: typeof SegmentedRoute
   SelectRoute: typeof SelectRoute
   StatusRoute: typeof StatusRoute
+  StepFlowRoute: typeof StepFlowRoute
   SwitchRoute: typeof SwitchRoute
   TableRoute: typeof TableRoute
   TabsRoute: typeof TabsRoute
@@ -672,6 +737,20 @@ declare module '@tanstack/react-router' {
       path: '/checkbox'
       fullPath: '/checkbox'
       preLoaderRoute: typeof CheckboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chip': {
+      id: '/chip'
+      path: '/chip'
+      fullPath: '/chip'
+      preLoaderRoute: typeof ChipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chip-picker': {
+      id: '/chip-picker'
+      path: '/chip-picker'
+      fullPath: '/chip-picker'
+      preLoaderRoute: typeof ChipPickerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/code': {
@@ -814,6 +893,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReviewCardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/routine-draft': {
+      id: '/routine-draft'
+      path: '/routine-draft'
+      fullPath: '/routine-draft'
+      preLoaderRoute: typeof RoutineDraftRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/routines': {
+      id: '/routines'
+      path: '/routines'
+      fullPath: '/routines'
+      preLoaderRoute: typeof RoutinesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/schedule': {
       id: '/schedule'
       path: '/schedule'
@@ -840,6 +933,13 @@ declare module '@tanstack/react-router' {
       path: '/status'
       fullPath: '/status'
       preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/step-flow': {
+      id: '/step-flow'
+      path: '/step-flow'
+      fullPath: '/step-flow'
+      preLoaderRoute: typeof StepFlowRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/switch': {
@@ -926,6 +1026,8 @@ const rootRouteChildren: RootRouteChildren = {
   ChartRoute: ChartRoute,
   ChatRoute: ChatRoute,
   CheckboxRoute: CheckboxRoute,
+  ChipRoute: ChipRoute,
+  ChipPickerRoute: ChipPickerRoute,
   CodeRoute: CodeRoute,
   CommandRoute: CommandRoute,
   DialogRoute: DialogRoute,
@@ -946,10 +1048,13 @@ const rootRouteChildren: RootRouteChildren = {
   ResizableRoute: ResizableRoute,
   ReviewRoute: ReviewRoute,
   ReviewCardRoute: ReviewCardRoute,
+  RoutineDraftRoute: RoutineDraftRoute,
+  RoutinesRoute: RoutinesRoute,
   ScheduleRoute: ScheduleRoute,
   SegmentedRoute: SegmentedRoute,
   SelectRoute: SelectRoute,
   StatusRoute: StatusRoute,
+  StepFlowRoute: StepFlowRoute,
   SwitchRoute: SwitchRoute,
   TableRoute: TableRoute,
   TabsRoute: TabsRoute,

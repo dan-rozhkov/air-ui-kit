@@ -23,6 +23,7 @@ import { StatusIcon, statusLabels, type WorkStatus } from "@/ui/status-icon";
 import { Timeline, TimelineItem } from "@/ui/timeline";
 import { Toolbar, ToolbarButton } from "@/ui/toolbar";
 import { Tooltip } from "@/ui/tooltip";
+import { DisplayText } from "@/ui/display-text";
 
 export const Route = createFileRoute("/schedule")({ component: SchedulePage });
 
@@ -125,7 +126,9 @@ function StepPanel({ step, onClose }: { step: Step; onClose: () => void }) {
     >
       <div className="min-h-0 flex-1 overflow-auto px-pad pt-3 pb-pad">
         <TaskBar path={`shop-api / ${step.task}`} onClose={onClose} className="-mx-2" />
-        <h2 className="mt-2 text-xl font-semibold text-balance">{step.title}</h2>
+        <h2 className="mt-2 text-xl font-semibold text-balance">
+          <DisplayText>{step.title}</DisplayText>
+        </h2>
         <dl className="mt-3 grid grid-cols-[128px_minmax(0,1fr)] text-sm">
           <Property label="Status" icon={<StatusIcon status={step.status} />}>
             {statusLabels[step.status as WorkStatus]}
@@ -192,7 +195,9 @@ function SchedulePage() {
   const step = steps.find((s) => s.id === selected) ?? (steps[0] as Step);
   return (
     <div className="grid gap-4">
-      <h1 className="font-display text-lg font-semibold">Task timeline screen</h1>
+      <h1 className="text-lg font-semibold">
+        <DisplayText>Task timeline screen</DisplayText>
+      </h1>
       <div className="overflow-x-auto">
         <div
           data-testid="schedule-screen"

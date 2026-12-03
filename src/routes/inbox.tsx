@@ -29,6 +29,7 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from "@/ui/tabs";
 import { StatusIcon, type WorkStatus } from "@/ui/status-icon";
 import { Toolbar, ToolbarButton } from "@/ui/toolbar";
 import { Tooltip } from "@/ui/tooltip";
+import { DisplayText } from "@/ui/display-text";
 
 export const Route = createFileRoute("/inbox")({ component: InboxPage });
 
@@ -442,7 +443,9 @@ function DetailsPanel({ onClose }: { onClose: () => void }) {
     >
       <div className="min-h-0 flex-1 overflow-auto px-pad pt-3">
         <TaskBar path="shop-api / Checkout" onClose={onClose} className="-mx-2" />
-        <h2 className="mt-2 text-xl font-semibold">Fix discount rounding at checkout</h2>
+        <h2 className="mt-2 text-xl font-semibold">
+          <DisplayText>Fix discount rounding at checkout</DisplayText>
+        </h2>
         <p className="mt-1 flex gap-3 text-xs text-muted">
           <span>Created Dec 1</span>
           <span>Updated 25 min ago</span>
@@ -535,7 +538,9 @@ function InboxPage() {
   const [details, setDetails] = useState(true);
   return (
     <div className="grid gap-4">
-      <h1 className="font-display text-lg font-semibold">Inbox screen</h1>
+      <h1 className="text-lg font-semibold">
+        <DisplayText>Inbox screen</DisplayText>
+      </h1>
       <div className="overflow-x-auto">
         <div
           data-testid="inbox-screen"

@@ -398,3 +398,42 @@ export const MailIcon = (p: IconProps) => (
     <path d="m2 4 6 5 6-5" />
   </Icon>
 );
+/** An arrow pointing right: one thing leads to the next. */
+export const ArrowRightIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 8h10M9 4l4 4-4 4" />
+  </Icon>
+);
+/** One line that splits in two: a step that picks one of several outcomes. */
+export const SplitIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M8 14V9.5M8 9.5 4 5.5V2.5M8 9.5l4-4V2.5" />
+    <path d="M2.5 4 4 2.5 5.5 4M10.5 4 12 2.5 13.5 4" />
+  </Icon>
+);
+/** Two arrows chasing each other: work that runs again and again. */
+export const RepeatIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2.5 7.5v-1a2 2 0 0 1 2-2h9M11 2l2.5 2.5L11 7" />
+    <path d="M13.5 8.5v1a2 2 0 0 1-2 2h-9M5 14l-2.5-2.5L5 9" />
+  </Icon>
+);
+/** A lightning bolt: the event that starts a routine. */
+export const BoltIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z" />
+  </Icon>
+);
+/** An open issue: a ring with a dot. */
+export const IssueIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="8" cy="8" r="6" />
+    <circle cx="8" cy="8" r="1" fill="currentColor" />
+  </Icon>
+);
+/** A channel: the hash sign. */
+export const HashIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6.5 2 5 14M11 2 9.5 14M2.5 5.5h11M2 10.5h11" />
+  </Icon>
+);

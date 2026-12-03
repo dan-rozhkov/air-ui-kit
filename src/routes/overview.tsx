@@ -25,6 +25,7 @@ import { ArrowUpRightIcon, CheckIcon, FolderIcon, PullRequestIcon } from "@/ui/i
 import { ReviewCard } from "@/ui/review-card";
 import { StatusIcon, statusLabels, type WorkStatus } from "@/ui/status-icon";
 import { SegmentedControl } from "@/ui/segmented";
+import { DisplayText } from "@/ui/display-text";
 
 export const Route = createFileRoute("/overview")({ component: OverviewPage });
 
@@ -309,7 +310,9 @@ function OverviewPanel() {
 function OverviewPage() {
   return (
     <div className="grid gap-4">
-      <h1 className="font-display text-lg font-semibold">Project overview screen</h1>
+      <h1 className="text-lg font-semibold">
+        <DisplayText>Project overview screen</DisplayText>
+      </h1>
       <div className="overflow-x-auto">
         <div
           data-testid="overview-screen"

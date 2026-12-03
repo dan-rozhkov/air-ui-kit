@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "./cn";
+import { DisplayText } from "./display-text";
 
 type ReviewCardProps = {
   /** What the work belongs to: an icon and a task or project name. */
@@ -53,7 +54,9 @@ export function ReviewCard({
       </header>
       <div className="flex flex-1 flex-col gap-pad p-pad-lg">
         <div className="grid gap-1.5">
-          <h3 className="text-xl font-semibold text-balance">{title}</h3>
+          <h3 className="text-xl font-semibold text-balance">
+            <DisplayText>{title}</DisplayText>
+          </h3>
           {description ? <p className="text-sm text-muted text-pretty">{description}</p> : null}
         </div>
         {children}

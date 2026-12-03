@@ -61,11 +61,16 @@ test("sidebar opens every component page", async ({ page }) => {
     "Gantt",
     "Review card",
     "Notch panel",
+    "Chip",
+    "Chip picker",
+    "Step flow",
     "Inbox screen",
     "Agent chat screen",
     "Task timeline screen",
     "Review screen",
     "Project overview screen",
+    "Routine screen",
+    "Routine draft screen",
   ]) {
     await page.getByRole("navigation").getByRole("link", { name, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
@@ -645,4 +650,51 @@ test("overview screen counts tasks by status", async ({ page }) => {
   await page.goto("/overview");
   await expect(page.getByRole("table", { name: "Tasks by status" })).toContainText("Done");
   await expect(page.getByRole("region", { name: "Steps today" })).toBeVisible();
+});
+
+test("chips name what a step uses", async ({ page }) => {
+  await page.goto("/chip");
+  await expect(page.getByText("shop-api-bugs")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Triage runbook" })).toBeVisible();
+});
+
+test("chip picker searches and picks who runs a step", async ({ page }) => {
+  await page.goto("/chip-picker");
+  await page.getByRole("button", { name: "Who reproduces the issue" }).click();
+  await page.getByRole("combobox", { name: "Search members" }).fill("jun");
+  await page.getByRole("option", { name: "Junie" }).click();
+  await expect(page.getByText("Runs as Junie")).toBeVisible();
+});
+
+test("step flow selects a step and lists outcomes", async ({ page }) => {
+  await page.goto("/step-flow");
+  const flow = page.getByRole("list", { name: "Actions" });
+  const notify = flow.getByRole("button", { name: "Notify a person" });
+  await notify.click();
+  await expect(notify).toHaveAttribute("aria-pressed", "true");
+  await expect(flow.getByRole("list", { name: "Outcomes" }).getByRole("listitem")).toHaveCount(2);
+});
+
+test("routine screen changes a step's agent and filters runs", async ({ page }) => {
+  await page.goto("/routines");
+  await page.getByRole("button", { name: "Who does Draft a PR after Clear fix" }).click();
+  await page.getByRole("option", { name: "Gemini" }).click();
+  await expect(
+    page.getByRole("button", { name: "Who does Draft a PR after Clear fix" }),
+  ).toContainText("Gemini");
+  const runs = page.getByRole("table", { name: "Latest runs" });
+  await expect(runs.getByRole("row")).toHaveCount(9);
+  await page.getByRole("tab", { name: /Needs attention/ }).click();
+  await expect(runs.getByRole("row")).toHaveCount(2);
+  await expect(runs).toContainText("Refund rounding question");
+});
+
+test("routine draft screen saves the sketched routine", async ({ page }) => {
+  await page.goto("/routine-draft");
+  const draft = page.getByRole("article", { name: "Daily bug sweep" });
+  await expect(
+    draft.getByRole("list", { name: "Routine steps" }).getByRole("listitem"),
+  ).toHaveCount(4);
+  await draft.getByRole("button", { name: "Save routine" }).click();
+  await expect(draft).toContainText("Saved as a draft");
 });

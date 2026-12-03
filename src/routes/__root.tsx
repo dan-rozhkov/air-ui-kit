@@ -3,6 +3,7 @@ import { createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router
 import { type Density, useTheme } from "@/theme";
 import { cn, focusRing } from "@/ui/cn";
 import { MoonIcon, SidebarIcon, SunIcon } from "@/ui/icons";
+import { DisplayText } from "@/ui/display-text";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: Layout,
@@ -48,6 +49,9 @@ const pages = [
   { to: "/gantt", label: "Gantt" },
   { to: "/review-card", label: "Review card" },
   { to: "/notch", label: "Notch panel" },
+  { to: "/chip", label: "Chip" },
+  { to: "/chip-picker", label: "Chip picker" },
+  { to: "/step-flow", label: "Step flow" },
 ] as const;
 
 // Whole screens put together from the components.
@@ -57,6 +61,8 @@ const screens = [
   { to: "/schedule", label: "Task timeline screen" },
   { to: "/review", label: "Review screen" },
   { to: "/overview", label: "Project overview screen" },
+  { to: "/routines", label: "Routine screen" },
+  { to: "/routine-draft", label: "Routine draft screen" },
 ] as const;
 
 const navGroups = [
@@ -91,7 +97,7 @@ function Layout() {
         >
           <SidebarIcon />
         </button>
-        <span className="font-display text-sm font-semibold">Air UI Kit</span>
+        <DisplayText className="text-sm font-semibold">Air UI Kit</DisplayText>
         <span className="text-xs text-muted">
           Int UI tokens · Vercel UI SDK · concept, not affiliated with JetBrains
         </span>

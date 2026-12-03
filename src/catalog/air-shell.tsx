@@ -8,6 +8,7 @@ import {
   FolderIcon,
   InboxIcon,
   PanelRightIcon,
+  RepeatIcon,
 } from "@/ui/icons";
 import { Toolbar, ToolbarButton, ToolbarSeparator, ToolbarToggle } from "@/ui/toolbar";
 import { Tooltip } from "@/ui/tooltip";
@@ -18,13 +19,14 @@ import { Tooltip } from "@/ui/tooltip";
 /** The signed-in person in every screen mockup. */
 export const currentUser = "Lena Vogt";
 
-export type AirView = "inbox" | "tasks" | "recent" | "projects" | "usage";
+export type AirView = "inbox" | "tasks" | "recent" | "projects" | "routines" | "usage";
 
 const views: { value: AirView; label: string; icon: ReactNode }[] = [
   { value: "inbox", label: "Inbox", icon: <InboxIcon /> },
   { value: "tasks", label: "Tasks", icon: <ChecklistIcon /> },
   { value: "recent", label: "Recent", icon: <ClockIcon /> },
   { value: "projects", label: "Projects", icon: <FolderIcon /> },
+  { value: "routines", label: "Routines", icon: <RepeatIcon /> },
   { value: "usage", label: "Usage", icon: <BarChartIcon /> },
 ];
 
