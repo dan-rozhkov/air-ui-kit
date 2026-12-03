@@ -14,7 +14,8 @@ import {
   Tooltip,
   type TooltipPayloadEntry,
 } from "recharts";
-import { cn } from "./cn";
+import { cn, focusRing } from "./cn";
+import { ArrowDownIcon, ArrowUpIcon, ArrowUpRightIcon } from "./icons";
 import { Tooltip as HoverTooltip } from "./tooltip";
 
 /**
@@ -280,52 +281,143 @@ export function ChartLegendContent({
 }
 
 type Delta = {
-  /** Signed text, like "+4.2%". */
-  value: string;
   direction: "up" | "down";
   /** Whether this direction is good news: credits up is not, acceptance up is. */
   good: boolean;
-  /** The period it compares to, like "vs last week". */
-  period: string;
+  /** Read out with the arrow, like "up 4.2% on last week". */
+  label: string;
 };
 
 type StatTileProps = {
   label: string;
   value: ReactNode;
   delta?: Delta;
-  /** A dozen points or so; the last one is the current period. */
+  /** The line under the value: the amount behind it, like "+1,240 AI lines". */
+  detail?: ReactNode;
+  /** A dozen points or so, oldest first, drawn as columns of dots. */
   trend?: number[];
+  /** The dots' colour: a series token, like "var(--color-chart-4)". */
+  color?: string;
+  /** Where the corner arrow goes. Without it and onOpen there is no arrow. */
+  href?: string;
+  onOpen?: () => void;
   className?: string;
 };
 
-/** A KPI: label, the number, change against a named period and a sparkline. */
-export function StatTile({ label, value, delta, trend, className }: StatTileProps) {
+const cornerButton = cn(
+  "grid size-10 shrink-0 place-items-center rounded-full bg-hover text-fg transition-colors hover:bg-pressed motion-reduce:transition-none -mt-1.5 -mr-1.5",
+  focusRing,
+);
+
+/**
+ * A KPI card: the name and an open arrow on top, the number with its change
+ * arrow and a detail line at the bottom, and the trend as columns of dots.
+ */
+export function StatTile({
+  label,
+  value,
+  delta,
+  detail,
+  trend,
+  color = "var(--color-chart-1)",
+  href,
+  onOpen,
+  className,
+}: StatTileProps) {
+  const open = `Open ${label}`;
   return (
     <section
       aria-label={label}
       data-slot="stat-tile"
       className={cn(
-        "grid min-w-0 content-start gap-1 rounded-lg border border-separator bg-panel p-pad",
+        "grid min-w-0 grid-rows-[auto_1fr] gap-8 rounded-xl bg-panel p-pad-lg",
         className,
       )}
     >
-      <span className="text-xs text-muted">{label}</span>
-      <div className="flex items-end justify-between gap-3">
-        <span className="text-xl font-semibold">{value}</span>
-        {trend ? <Sparkline values={trend} /> : null}
+      <div className="flex items-start justify-between gap-3">
+        <span className="text-base font-medium">{label}</span>
+        {href ? (
+          <a href={href} aria-label={open} className={cornerButton}>
+            <ArrowUpRightIcon />
+          </a>
+        ) : onOpen ? (
+          <button type="button" aria-label={open} onClick={onOpen} className={cornerButton}>
+            <ArrowUpRightIcon />
+          </button>
+        ) : null}
       </div>
-      {delta ? (
-        <span className="flex items-baseline gap-1 text-xs">
-          <span
-            className={cn("font-medium tabular-nums", delta.good ? "text-success" : "text-error")}
-          >
-            <span aria-hidden>{delta.direction === "up" ? "↑ " : "↓ "}</span>
-            {delta.value}
+      <div className="flex items-end justify-between gap-4">
+        <div className="grid min-w-0 gap-1">
+          <span className="flex items-center gap-2">
+            <span className="text-[40px] leading-none tracking-tight">{value}</span>
+            {delta ? (
+              <span
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+                role="img"
+                aria-label={delta.label}
+                className={cn("flex", delta.good ? "text-success" : "text-error")}
+              >
+                {delta.direction === "up" ? (
+                  <ArrowUpIcon width={20} height={20} />
+                ) : (
+                  <ArrowDownIcon width={20} height={20} />
+                )}
+              </span>
+            ) : null}
           </span>
-          <span className="text-muted">{delta.period}</span>
-        </span>
-      ) : null}
+          {detail ? <span className="truncate text-sm tabular-nums">{detail}</span> : null}
+        </div>
+        {trend ? <DotColumns values={trend} color={color} /> : null}
+      </div>
     </section>
+  );
+}
+
+type DotColumnsProps = {
+  values: number[];
+  color?: string;
+  /** The tallest column, in dots. */
+  rows?: number;
+  className?: string;
+};
+
+/**
+ * A trend as columns of dots, bottom up: each column one period, its height
+ * relative to the others. The lowest column keeps two dots so the shape reads.
+ * Decorative: the number beside it carries the meaning.
+ */
+export function DotColumns({
+  values,
+  color = "var(--color-chart-1)",
+  rows = 6,
+  className,
+}: DotColumnsProps) {
+  const pitch = 10;
+  const radius = 3.25;
+  const min = Math.min(...values);
+  const span = Math.max(...values) - min || 1;
+  const heights = values.map((v) => 2 + Math.round(((v - min) / span) * (rows - 2)));
+  return (
+    <svg
+      aria-hidden
+      data-slot="dot-columns"
+      width={values.length * pitch}
+      height={rows * pitch}
+      viewBox={`0 0 ${values.length * pitch} ${rows * pitch}`}
+      className={cn("shrink-0", className)}
+      style={{ fill: color }}
+    >
+      {heights.flatMap((height, col) =>
+        Array.from({ length: height }, (_, row) => (
+          <circle
+            key={`${col}-${row}`}
+            cx={col * pitch + pitch / 2}
+            cy={(rows - row) * pitch - pitch / 2}
+            r={radius}
+          />
+        )),
+      )}
+    </svg>
   );
 }
 

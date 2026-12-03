@@ -59,6 +59,7 @@ export {
   chartAxis,
   chartBarRadius,
   chartGap,
+  DotColumns,
   SeriesLegend,
   Sparkline,
   StatTile,

@@ -61,30 +61,42 @@ const r = chartBarRadius;
 function ChartPage() {
   return (
     <Page title="Chart">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <StatTile
+          label="AI contribution rate"
+          value="38.4%"
+          delta={{ direction: "up", good: true, label: "Up 2.1 points on last week" }}
+          detail="+1,240 AI lines this week"
+          trend={[31, 33, 32, 33, 31, 31, 32, 31, 33, 35, 36, 38, 37]}
+          color="var(--color-chart-4)"
+          href="#code-origin"
+        />
+        <StatTile
+          label="Code acceptance"
+          value="71.2%"
+          delta={{ direction: "up", good: true, label: "Up 3.4 points on last week" }}
+          detail="4,812 of 6,760 lines kept"
+          trend={[64, 62, 66, 62, 64, 62, 62, 62, 64, 66, 64, 68, 70]}
+          color="var(--color-chart-1)"
+          href="#acceptance"
+        />
+        <StatTile
+          label="Agent sessions"
+          value="1,284"
+          delta={{ direction: "up", good: true, label: "Up 212 on last week" }}
+          detail="+212 vs last week"
+          trend={[18, 22, 30, 26, 30, 22, 26, 30, 22, 26, 30, 28, 34]}
+          color="var(--color-chart-5)"
+          href="#top-consumers"
+        />
         <StatTile
           label="AI credits used"
           value="25,390"
-          delta={{ value: "+18%", direction: "up", good: false, period: "vs November" }}
-          trend={[14, 15, 13, 17, 16, 18, 17, 19, 21, 20, 23, 25]}
-        />
-        <StatTile
-          label="Active AI consumers"
-          value="42"
-          delta={{ value: "−4", direction: "down", good: false, period: "vs November" }}
-          trend={[21, 26, 31, 37, 46, 42]}
-        />
-        <StatTile
-          label="AI contribution rate"
-          value="38%"
-          delta={{ value: "+5 pt", direction: "up", good: true, period: "vs last quarter" }}
-          trend={[24, 27, 29, 31, 33, 32, 35, 36, 38]}
-        />
-        <StatTile
-          label="AI code acceptance"
-          value="71%"
-          delta={{ value: "−3 pt", direction: "down", good: false, period: "vs last week" }}
-          trend={[58, 61, 60, 64, 66, 65, 69, 70, 68, 72, 74, 71]}
+          delta={{ direction: "up", good: false, label: "Up 18% on November" }}
+          detail="of 40,000 this month"
+          trend={[20, 21, 22, 21, 23, 21, 23, 21, 23, 24, 23, 24, 26]}
+          color="var(--color-chart-2)"
+          href="#credits"
         />
       </div>
       <CreditsByAgent />
@@ -112,7 +124,7 @@ function CreditsByAgent() {
   const data = dailyCredits.slice(-Number(range));
   const total = data.reduce((sum, d) => sum + agentKeys.reduce((s, k) => s + d[k], 0), 0);
   return (
-    <Section title="Stacked bars · AI credit consumption by agent">
+    <Section id="credits" title="Stacked bars · AI credit consumption by agent">
       <div className="grid w-full gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SegmentedControl
@@ -240,7 +252,7 @@ function CreditsByModel() {
 function CodeOrigin() {
   const animate = useChartAnimation();
   return (
-    <Section title="Stacked area · Committed lines by origin, weekly">
+    <Section id="code-origin" title="Stacked area · Committed lines by origin, weekly">
       <ChartContainer
         config={originConfig}
         aria-label="Committed lines, AI and human, per week"
@@ -276,7 +288,7 @@ function Acceptance() {
   const animate = useChartAnimation();
   const last = weeklyAcceptance.length - 1;
   return (
-    <Section title="Lines · Code acceptance rate, weekly">
+    <Section id="acceptance" title="Lines · Code acceptance rate, weekly">
       <ChartContainer
         config={acceptanceConfig}
         aria-label="Code acceptance rate per week"
@@ -336,7 +348,7 @@ function TopConsumers() {
     .map((c) => ({ name: c.name, credits: consumerTotal(c) }))
     .toSorted((a, b) => b.credits - a.credits);
   return (
-    <Section title="Horizontal bars · Top AI consumers this month">
+    <Section id="top-consumers" title="Horizontal bars · Top AI consumers this month">
       <ChartContainer
         config={{ credits: { label: "AI credits", color: "var(--color-chart-1)" } }}
         aria-label="Top AI consumers by credits"

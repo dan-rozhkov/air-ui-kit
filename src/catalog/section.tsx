@@ -9,9 +9,17 @@ export function Page({ title, children }: { title: string; children: ReactNode }
   );
 }
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({
+  title,
+  id,
+  children,
+}: {
+  title: string;
+  id?: string;
+  children: ReactNode;
+}) {
   return (
-    <section className="rounded-lg border border-separator bg-panel">
+    <section id={id} className="scroll-mt-6 rounded-lg border border-separator bg-panel">
       <h2 className="border-b border-separator px-pad py-2 text-xs font-medium text-muted">
         {title}
       </h2>

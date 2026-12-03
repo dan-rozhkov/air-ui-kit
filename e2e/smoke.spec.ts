@@ -469,7 +469,8 @@ test("charts render, filter by range and show a tooltip", async ({ page }) => {
   const credits = page.getByRole("figure", { name: "AI credits by agent per day" });
   await expect(credits.locator(".recharts-bar-rectangle").first()).toBeVisible();
   await expect(page.getByRole("figure", { name: "AI credits by model" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "AI contribution rate" })).toContainText("38%");
+  await expect(page.getByRole("region", { name: "AI contribution rate" })).toContainText("38.4%");
+  await expect(page.getByRole("link", { name: "Open AI contribution rate" })).toBeVisible();
 
   const bars = credits.locator(".recharts-bar-rectangle");
   const fourteen = await bars.count();
