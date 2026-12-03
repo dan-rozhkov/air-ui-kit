@@ -280,9 +280,13 @@ export function ChartLegendContent({
   );
 }
 
+/**
+ * The change since the last period. The arrow shows which way the number moved;
+ * its colour says whether that is good news: green when good, red when not.
+ * Acceptance down is red, credits spent down is green.
+ */
 type Delta = {
   direction: "up" | "down";
-  /** Whether this direction is good news: credits up is not, acceptance up is. */
   good: boolean;
   /** Read out with the arrow, like "up 4.2% on last week". */
   label: string;
@@ -305,7 +309,7 @@ type StatTileProps = {
 };
 
 const cornerButton = cn(
-  "grid size-10 shrink-0 place-items-center rounded-full bg-hover text-fg transition-colors hover:bg-pressed motion-reduce:transition-none -mt-1.5 -mr-1.5",
+  "grid size-control shrink-0 place-items-center rounded-full bg-hover text-fg transition-colors hover:bg-pressed motion-reduce:transition-none -my-1.5 -mr-1.5",
   focusRing,
 );
 
@@ -330,12 +334,12 @@ export function StatTile({
       aria-label={label}
       data-slot="stat-tile"
       className={cn(
-        "grid min-w-0 grid-rows-[auto_1fr] gap-8 rounded-xl bg-panel p-pad-lg",
+        "grid min-w-0 grid-rows-[auto_1fr] gap-4 overflow-hidden rounded-lg bg-panel p-pad",
         className,
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="text-base font-medium">{label}</span>
+        <span className="text-sm font-medium">{label}</span>
         {href ? (
           <a href={href} aria-label={open} className={cornerButton}>
             <ArrowUpRightIcon />
@@ -347,9 +351,9 @@ export function StatTile({
         ) : null}
       </div>
       <div className="flex items-end justify-between gap-4">
-        <div className="grid min-w-0 gap-1">
-          <span className="flex items-center gap-2">
-            <span className="text-[40px] leading-none tracking-tight">{value}</span>
+        <div className="grid min-w-0 gap-0.5">
+          <span className="flex items-center gap-1.5">
+            <span className="text-[28px] leading-8 tracking-tight">{value}</span>
             {delta ? (
               <span
                 // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
@@ -357,15 +361,13 @@ export function StatTile({
                 aria-label={delta.label}
                 className={cn("flex", delta.good ? "text-success" : "text-error")}
               >
-                {delta.direction === "up" ? (
-                  <ArrowUpIcon width={20} height={20} />
-                ) : (
-                  <ArrowDownIcon width={20} height={20} />
-                )}
+                {delta.direction === "up" ? <ArrowUpIcon /> : <ArrowDownIcon />}
               </span>
             ) : null}
           </span>
-          {detail ? <span className="truncate text-sm tabular-nums">{detail}</span> : null}
+          {detail ? (
+            <span className="truncate text-xs text-muted tabular-nums">{detail}</span>
+          ) : null}
         </div>
         {trend ? <DotColumns values={trend} color={color} /> : null}
       </div>
@@ -389,11 +391,11 @@ type DotColumnsProps = {
 export function DotColumns({
   values,
   color = "var(--color-chart-1)",
-  rows = 6,
+  rows = 5,
   className,
 }: DotColumnsProps) {
-  const pitch = 10;
-  const radius = 3.25;
+  const pitch = 8;
+  const radius = 2.6;
   const min = Math.min(...values);
   const span = Math.max(...values) - min || 1;
   const heights = values.map((v) => 2 + Math.round(((v - min) / span) * (rows - 2)));
