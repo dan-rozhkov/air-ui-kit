@@ -195,16 +195,20 @@ function NoticeList({ label, items }: { label: string; items: Notice[] }) {
             <button
               type="button"
               className={cn(
-                "grid w-full grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-md px-2 py-2 text-left hover:bg-hover",
+                "grid w-full grid-cols-[16px_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-0.5 rounded-md px-2 py-2 text-left hover:bg-hover",
                 focusRing,
               )}
             >
-              <StatusIcon status={item.status} className="row-span-2" />
+              {/* The icon and the time sit on the title's line, one text line tall. */}
+              <span className="row-span-2 flex h-lh items-center text-sm">
+                <StatusIcon status={item.status} />
+              </span>
               <span className="truncate text-sm">{item.title}</span>
-              <span className="text-xs text-muted tabular-nums">{item.time}</span>
-              <span className="col-span-2 flex min-w-0 items-center gap-1.5 text-xs text-muted">
-                <AgentMark name={item.agent} className="size-4 [&_svg]:size-2.5" />
-                <span className="truncate">{item.detail}</span>
+              <span className="flex h-lh items-center text-sm">
+                <span className="text-xs text-muted tabular-nums">{item.time}</span>
+              </span>
+              <span className="col-span-2 truncate text-xs text-muted">
+                {item.agent} · {item.detail}
               </span>
             </button>
           </li>

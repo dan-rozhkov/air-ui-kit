@@ -46,7 +46,7 @@ export function formatClock(minutes: number, period = true) {
 
 /**
  * Steps on a time axis: the step list on the left, and on the right each step as a
- * pill that starts at its time. Grid lines mark the labels, an accent line marks now.
+ * bar that starts at its time. Grid lines mark the labels, an accent line marks now.
  * Each row is one button, read out as the step, its status and its start.
  */
 export function Gantt({
@@ -170,20 +170,22 @@ export function Gantt({
                   <span className="sr-only">
                     {`${step.title}, ${statusLabels[step.status]}, ${formatClock(step.start)}${step.end ? ` to ${formatClock(step.end)}` : ""}`}
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "flex min-w-0 items-center gap-2.5 border-r border-b border-separator px-pad",
-                      "group-hover/step:bg-hover group-aria-current/step:bg-selection-inactive",
-                    )}
-                  >
-                    <StatusIcon status={step.status} />
-                    <span className={cn("truncate", quiet && "text-muted")}>{step.title}</span>
+                  {/* A task row as on My Work: a rounded highlight inset from the column. */}
+                  <span aria-hidden="true" className="flex min-w-0 items-center px-2">
+                    <span
+                      className={cn(
+                        "flex h-[calc(var(--ui-control)+4px)] min-w-0 flex-1 items-center gap-3 rounded-md px-2",
+                        "group-hover/step:bg-hover group-aria-current/step:bg-selection-inactive",
+                      )}
+                    >
+                      <StatusIcon status={step.status} />
+                      <span className={cn("truncate", quiet && "text-muted")}>{step.title}</span>
+                    </span>
                   </span>
                   <span aria-hidden="true" className="relative min-w-0 overflow-hidden">
                     <span
                       className={cn(
-                        "absolute top-1/2 z-20 inline-flex h-7 min-w-max -translate-y-1/2 items-center gap-2 rounded-full border border-separator bg-panel pr-3 pl-2 whitespace-nowrap shadow-xs",
+                        "absolute top-1/2 z-20 inline-flex h-7 min-w-max -translate-y-1/2 items-center gap-2 rounded-md border border-separator bg-panel pr-3 pl-2 whitespace-nowrap shadow-xs",
                         "transition-colors duration-100 group-hover/step:bg-hover motion-reduce:transition-none",
                         "group-aria-current/step:border-accent",
                         quiet && "text-muted",

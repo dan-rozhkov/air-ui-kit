@@ -46,8 +46,9 @@ type TimelineItemProps = {
 const marker: Record<StepStatus | "none", string> = {
   complete: "mt-0.5 size-4 border-success bg-success text-bg",
   failed: "mt-0.5 size-4 border-error bg-error text-bg",
+  // 12px with a 1.5px ring: a full 16px ring reads larger than the filled markers.
   current:
-    "mt-0.5 size-4 animate-spin border-2 border-fg border-t-transparent motion-reduce:animate-none motion-reduce:border-t-fg/40",
+    "mx-0.5 mt-1 size-3 animate-spin border-[1.5px] border-fg border-t-transparent motion-reduce:animate-none motion-reduce:border-t-fg/40",
   upcoming: "mt-0.5 size-4 border-checkbox-border",
   // 8px dot, centred on the 20px title line like the 16px markers.
   none: "mx-1 mt-1.5 size-2 border-muted",
