@@ -338,7 +338,7 @@ export function StatTile({
       </div>
       <div className="flex items-end justify-between gap-4">
         <div className="grid min-w-0 gap-0.5">
-          <span className="text-[28px] leading-8 tracking-tight">{value}</span>
+          <span className="text-[28px] leading-8">{value}</span>
           {detail ? (
             <span className="truncate text-xs text-muted tabular-nums">{detail}</span>
           ) : null}
