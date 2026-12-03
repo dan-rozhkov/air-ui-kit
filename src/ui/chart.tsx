@@ -15,7 +15,7 @@ import {
   type TooltipPayloadEntry,
 } from "recharts";
 import { cn, focusRing } from "./cn";
-import { ArrowDownIcon, ArrowUpIcon, ArrowUpRightIcon } from "./icons";
+import { ArrowUpRightIcon } from "./icons";
 import { Tooltip as HoverTooltip } from "./tooltip";
 
 /**
@@ -280,23 +280,10 @@ export function ChartLegendContent({
   );
 }
 
-/**
- * The change since the last period. The arrow shows which way the number moved;
- * its colour says whether that is good news: green when good, red when not.
- * Acceptance down is red, credits spent down is green.
- */
-type Delta = {
-  direction: "up" | "down";
-  good: boolean;
-  /** Read out with the arrow, like "up 4.2% on last week". */
-  label: string;
-};
-
 type StatTileProps = {
   label: string;
   value: ReactNode;
-  delta?: Delta;
-  /** The line under the value: the amount behind it, like "+1,240 AI lines". */
+  /** The line under the value: the change or the amount behind it, like "+212 vs last week". */
   detail?: ReactNode;
   /** A dozen points or so, oldest first, drawn as columns of dots. */
   trend?: number[];
@@ -314,13 +301,12 @@ const cornerButton = cn(
 );
 
 /**
- * A KPI card: the name and an open arrow on top, the number with its change
- * arrow and a detail line at the bottom, and the trend as columns of dots.
+ * A KPI card: the name and an open arrow on top, the number and a detail line
+ * at the bottom, and the trend as columns of dots.
  */
 export function StatTile({
   label,
   value,
-  delta,
   detail,
   trend,
   color = "var(--color-chart-1)",
@@ -352,19 +338,7 @@ export function StatTile({
       </div>
       <div className="flex items-end justify-between gap-4">
         <div className="grid min-w-0 gap-0.5">
-          <span className="flex items-center gap-1.5">
-            <span className="text-[28px] leading-8 tracking-tight">{value}</span>
-            {delta ? (
-              <span
-                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-                role="img"
-                aria-label={delta.label}
-                className={cn("flex", delta.good ? "text-success" : "text-error")}
-              >
-                {delta.direction === "up" ? <ArrowUpIcon /> : <ArrowDownIcon />}
-              </span>
-            ) : null}
-          </span>
+          <span className="text-[28px] leading-8 tracking-tight">{value}</span>
           {detail ? (
             <span className="truncate text-xs text-muted tabular-nums">{detail}</span>
           ) : null}

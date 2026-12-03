@@ -65,7 +65,6 @@ function ChartPage() {
         <StatTile
           label="AI contribution rate"
           value="38.4%"
-          delta={{ direction: "up", good: true, label: "Up 2.1 points on last week" }}
           detail="+2.1 pt, 1,240 AI lines this week"
           trend={[31, 33, 32, 33, 31, 31, 32, 31, 33, 35, 36, 38, 37]}
           color="var(--color-chart-4)"
@@ -74,7 +73,6 @@ function ChartPage() {
         <StatTile
           label="Code acceptance"
           value="71.2%"
-          delta={{ direction: "down", good: false, label: "Down 3.4 points on last week" }}
           detail="−3.4 pt vs last week"
           trend={[70, 72, 74, 73, 75, 74, 76, 75, 74, 73, 72, 72, 71]}
           color="var(--color-chart-1)"
@@ -83,7 +81,6 @@ function ChartPage() {
         <StatTile
           label="Agent sessions"
           value="1,284"
-          delta={{ direction: "up", good: true, label: "Up 212 on last week" }}
           detail="+212 vs last week"
           trend={[18, 22, 30, 26, 30, 22, 26, 30, 22, 26, 30, 28, 34]}
           color="var(--color-chart-5)"
@@ -92,7 +89,6 @@ function ChartPage() {
         <StatTile
           label="AI credits used"
           value="25,390"
-          delta={{ direction: "down", good: true, label: "Down 12% on November" }}
           detail="−12% vs November, of 40,000"
           trend={[30, 31, 29, 30, 28, 29, 27, 28, 27, 26, 27, 26, 25]}
           color="var(--color-chart-2)"
