@@ -1,6 +1,6 @@
 @layer ui-sdk;
 @import "tailwindcss";
-@import "allo-font";
+@import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 @import "./ui/tokens.css";
 @import "./ui/editor-tokens.css";
@@ -37,7 +37,7 @@
 
 /* Int UI tokens as Tailwind utilities: bg-panel, text-muted, border-border… */
 @theme inline {
-  --font-sans: "Allo", system-ui, sans-serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
   /* Int UI sizes: 13px body, 12px small, 16px header. Density-dependent ones read
@@ -157,9 +157,6 @@
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
-    /* Allo at roundness 0 (sharp): closest to the Inter the IDE uses. Weights
-       and spacing match Inter's, and optical size follows the font size. */
-    font-variation-settings: "ROND" 0;
     -webkit-font-smoothing: antialiased;
   }
   body {
