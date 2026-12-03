@@ -1,25 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type { ReactNode } from "react";
-import { AgentMark } from "@/catalog/agents";
-import { AirMark, AirRail, currentUser, SideToolbar } from "@/catalog/air-shell";
+import { useId, useState } from "react";
+import { AgentMark, type AgentName } from "@/catalog/agents";
+import { AirRail, currentUser, SideToolbar } from "@/catalog/air-shell";
+import { AnswerList, AskActions, PanelHeader, Property, TaskBar } from "@/catalog/work";
 import { Avatar } from "@/ui/avatar";
-import { Button } from "@/ui/button";
-import {
-  ArrowUpRightIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-  CloseIcon,
-  DocumentIcon,
-  FolderIcon,
-  MailIcon,
-  SettingsIcon,
-  UserPlusIcon,
-} from "@/ui/icons";
-import { NotchPanel } from "@/ui/notch";
+import { cn, focusRing } from "@/ui/cn";
+import { DocumentIcon, MailIcon, SettingsIcon } from "@/ui/icons";
 import { ReviewCard } from "@/ui/review-card";
-import { StatusIcon } from "@/ui/status-icon";
+import { StatusIcon, type WorkStatus } from "@/ui/status-icon";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/ui/tabs";
-import { Toolbar, ToolbarButton } from "@/ui/toolbar";
+import { ToolbarButton } from "@/ui/toolbar";
 import { Tooltip } from "@/ui/tooltip";
 
 export const Route = createFileRoute("/review")({ component: ReviewPage });
@@ -37,15 +27,6 @@ const emails = [
   },
   { n: 3, subject: "Sorry for the wait. Want a refund?", when: "5 days late" },
 ];
-
-function Property({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="contents">
-      <dt className="flex h-8 items-center text-muted">{label}</dt>
-      <dd className="flex h-8 min-w-0 items-center gap-2">{children}</dd>
-    </div>
-  );
-}
 
 function EmailList() {
   return (
@@ -67,39 +48,15 @@ function EmailList() {
 }
 
 function TaskPanel() {
+  const [verdict, setVerdict] = useState<number | null>(null);
   return (
     <section
       aria-label="Task"
       className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
     >
-      <header className="flex h-12 shrink-0 items-center gap-1 px-2">
-        <Toolbar aria-label="Navigate tasks">
-          <ToolbarButton aria-label="Previous task">
-            <ChevronUpIcon />
-          </ToolbarButton>
-          <ToolbarButton aria-label="Next task">
-            <ChevronDownIcon />
-          </ToolbarButton>
-        </Toolbar>
-        <span className="flex items-center gap-1.5 text-sm text-muted">
-          <FolderIcon />
-          shop-api / Emails
-        </span>
-        <Toolbar aria-label="Task actions" className="ml-auto">
-          <Tooltip content="Add followers">
-            <ToolbarButton aria-label="Add followers">
-              <UserPlusIcon />
-            </ToolbarButton>
-          </Tooltip>
-          <Tooltip content="Close">
-            <ToolbarButton aria-label="Close">
-              <CloseIcon />
-            </ToolbarButton>
-          </Tooltip>
-        </Toolbar>
-      </header>
+      <TaskBar path="shop-api / Emails" className="h-12 shrink-0 px-2" />
       <div className="min-h-0 flex-1 overflow-auto">
-        <div className="mx-auto max-w-[760px] px-pad pt-[136px] pb-pad">
+        <div className="mx-auto max-w-[760px] px-pad pt-10 pb-pad">
           <h2 className="text-xl font-semibold">Email buyers when an order is delayed</h2>
           <p className="mt-1 flex gap-3 text-xs text-muted">
             <span>Created Nov 28</span>
@@ -110,51 +67,53 @@ function TaskPanel() {
             from the order service as soon as the carrier misses the date.
           </p>
           <dl className="mt-4 grid grid-cols-[128px_minmax(0,1fr)] text-sm">
-            <Property label="Status">
-              <StatusIcon status="review" />
+            <Property label="Status" icon={<StatusIcon status="review" />}>
               For review
             </Property>
-            <Property label="Assignee">
-              <AgentMark name="Claude" />
+            <Property label="Assignee" icon={<AgentMark name="Claude" />}>
               Claude
             </Property>
-            <Property label="Reviewer">
-              <Avatar name={currentUser} size="sm" />
+            <Property label="Reviewer" icon={<Avatar name={currentUser} size="sm" />}>
               You
             </Property>
           </dl>
-          <Tabs defaultValue="asks" className="mt-6">
-            <TabsList variant="pill" aria-label="Task sections">
+          <Tabs defaultValue="asks" className="mt-4">
+            <TabsList>
               <TabsTab value="asks">
-                Asks <span className="ml-1.5 text-muted">1</span>
+                Asks <span className="ml-1 text-muted">1</span>
               </TabsTab>
               <TabsTab value="activity">Activity</TabsTab>
               <TabsTab value="outcomes">
-                Outcomes <span className="ml-1.5 text-muted">3</span>
+                Outcomes <span className="ml-1 text-muted">3</span>
               </TabsTab>
+              <TabsTab value="workflow">Workflow</TabsTab>
             </TabsList>
-            <TabsPanel value="asks" className="pt-3 outline-none">
+            <TabsPanel value="asks" className="py-3 outline-none">
               <ReviewCard
                 source={{ icon: <MailIcon />, label: "Order delay email sequence" }}
                 kind="Deliverable review"
                 kindIcon={<DocumentIcon />}
                 title="Review: Order delay emails, 3-email sequence"
                 description="Three emails for buyers whose order slips, from the first heads-up to the refund offer, in the voice guide's tone."
-                actions={
-                  <>
-                    <Button>Request changes</Button>
-                    <Button variant="primary">Approve</Button>
-                  </>
-                }
+                actions={<AskActions ready={verdict !== null} />}
               >
                 <EmailList />
+                <AnswerList
+                  answers={["Approve and send", "Request changes"]}
+                  value={verdict}
+                  onValueChange={setVerdict}
+                  other="What should change?"
+                />
               </ReviewCard>
             </TabsPanel>
-            <TabsPanel value="activity" className="pt-3 text-sm text-muted">
+            <TabsPanel value="activity" className="py-3 text-sm text-muted">
               Claude wrote 3 emails · 12 min ago
             </TabsPanel>
-            <TabsPanel value="outcomes" className="pt-3 text-sm text-muted">
+            <TabsPanel value="outcomes" className="py-3 text-sm text-muted">
               3 email drafts
+            </TabsPanel>
+            <TabsPanel value="workflow" className="py-3 text-sm text-muted">
+              Draft → Review → Send
             </TabsPanel>
           </Tabs>
         </div>
@@ -163,69 +122,140 @@ function TaskPanel() {
   );
 }
 
-const needsAction = [
+type Notice = {
+  id: string;
+  title: string;
+  detail: string;
+  status: WorkStatus;
+  agent: AgentName;
+  time: string;
+};
+
+const needsAction: Notice[] = [
   {
     id: "emails",
     title: "Check the delay email copy",
     detail: "Your review",
-    status: "review" as const,
+    status: "review",
+    agent: "Claude",
+    time: "12 min",
   },
   {
     id: "rule",
     title: "Pick a rounding rule for refunds",
     detail: "Your input",
-    status: "needs" as const,
+    status: "needs",
+    agent: "Claude",
+    time: "36 min",
   },
 ];
 
-/** The Mac menu bar with the notch and the panel that drops from it. */
-function MenuBar() {
+const earlier: Notice[] = [
+  {
+    id: "suite",
+    title: "Checkout test suite is running",
+    detail: "38 of 52 passed so far",
+    status: "progress",
+    agent: "Codex",
+    time: "1 h",
+  },
+  {
+    id: "timeout",
+    title: "Cart API timeout fix is ready to merge",
+    detail: "Mira Holm approved",
+    status: "done",
+    agent: "Claude",
+    time: "2 h",
+  },
+  {
+    id: "ktor",
+    title: "Ktor 3.2 upgrade is queued",
+    detail: "Starts at 4:10 PM",
+    status: "queued",
+    agent: "Junie",
+    time: "3 h",
+  },
+];
+
+/** A list of notifications under a small heading with its count. */
+function NoticeList({ label, items }: { label: string; items: Notice[] }) {
+  const headingId = useId();
   return (
-    <div
-      data-theme="dark"
-      className="relative flex h-8 shrink-0 items-center gap-5 bg-black px-4 text-xs text-fg"
+    <section aria-labelledby={headingId} className="grid gap-1">
+      <h3
+        id={headingId}
+        className="flex h-8 items-center gap-2 px-2 text-xs font-medium text-muted"
+      >
+        {label}
+        <span className="tabular-nums">{items.length}</span>
+      </h3>
+      <ul className="grid gap-1">
+        {items.map((item) => (
+          <li key={item.id}>
+            <button
+              type="button"
+              className={cn(
+                "grid w-full grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-md px-2 py-2 text-left hover:bg-hover",
+                focusRing,
+              )}
+            >
+              <StatusIcon status={item.status} className="row-span-2" />
+              <span className="truncate text-sm">{item.title}</span>
+              <span className="text-xs text-muted tabular-nums">{item.time}</span>
+              <span className="col-span-2 flex min-w-0 items-center gap-1.5 text-xs text-muted">
+                <AgentMark name={item.agent} className="size-4 [&_svg]:size-2.5" />
+                <span className="truncate">{item.detail}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The right sidebar: what waits on you first, then what the agents did. */
+function NotificationsPanel() {
+  return (
+    <section
+      aria-label="Notifications"
+      className="flex w-[340px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
     >
-      <span className="font-semibold">Air</span>
-      {["File", "Edit", "View", "Window", "Help"].map((item) => (
-        <span key={item}>{item}</span>
-      ))}
-      <span className="ml-auto tabular-nums">Thu Dec 3 2:20 PM</span>
-      <div className="absolute top-0 left-1/2 z-30 -translate-x-1/2">
-        <NotchPanel
-          title="Needs action"
-          items={needsAction}
-          start={<AirMark className="size-4.5 text-fg" />}
-          end={
-            <>
-              <Button variant="ghost" icon aria-label="Open Air" className="text-muted">
-                <ArrowUpRightIcon />
-              </Button>
-              <Button variant="ghost" icon aria-label="Settings" className="text-muted">
-                <SettingsIcon />
-              </Button>
-            </>
-          }
-        />
+      <PanelHeader
+        title="Notifications"
+        actions={
+          <Tooltip content="Notification settings">
+            <ToolbarButton aria-label="Notification settings">
+              <SettingsIcon />
+            </ToolbarButton>
+          </Tooltip>
+        }
+      />
+      <div className="grid min-h-0 flex-1 content-start gap-3 overflow-auto px-2 pb-2">
+        <NoticeList label="Needs action" items={needsAction} />
+        <NoticeList label="Earlier today" items={earlier} />
       </div>
-    </div>
+    </section>
   );
 }
 
 function ReviewPage() {
+  const [notices, setNotices] = useState(true);
   return (
     <div className="grid gap-4">
       <h1 className="font-display text-lg font-semibold">Review screen</h1>
       <div className="overflow-x-auto">
         <div
           data-testid="review-screen"
-          className="flex h-[920px] w-[1480px] flex-col overflow-hidden rounded-lg bg-bg"
+          className="flex h-[920px] w-[1480px] gap-2 rounded-lg bg-bg p-2"
         >
-          <MenuBar />
-          <div className="flex min-h-0 flex-1 gap-2 p-2">
-            <AirRail active="inbox" />
-            <TaskPanel />
-            <SideToolbar panel={{ label: "Task details", shown: false, onShownChange: () => {} }} />
-          </div>
+          <AirRail active="inbox" />
+          <TaskPanel />
+          {notices ? <NotificationsPanel /> : null}
+          <SideToolbar
+            panel={{ label: "Task details", shown: false, onShownChange: () => {} }}
+            notifications={{ shown: notices, onShownChange: setNotices }}
+          />
         </div>
       </div>
     </div>

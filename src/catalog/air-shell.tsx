@@ -78,6 +78,7 @@ export function SideToolbar<T extends string>({
   tools = [],
   open,
   onToggle,
+  notifications,
 }: {
   /** The side panel's name and whether it is showing. */
   panel: { label: string; shown: boolean; onShownChange: (shown: boolean) => void };
@@ -85,6 +86,8 @@ export function SideToolbar<T extends string>({
   /** The tool whose panel is showing, or null when none is. */
   open?: T | null;
   onToggle?: (tool: T) => void;
+  /** Where the screen shows a notifications panel: the bell turns it on and off. */
+  notifications?: { shown: boolean; onShownChange: (shown: boolean) => void };
 }) {
   return (
     <Toolbar aria-label="Tools" orientation="vertical" className="w-10 shrink-0 justify-start py-1">
@@ -111,9 +114,19 @@ export function SideToolbar<T extends string>({
       ))}
       <span className="mt-auto" />
       <Tooltip content="Notifications" side="left">
-        <ToolbarButton aria-label="Notifications">
-          <BellIcon />
-        </ToolbarButton>
+        {notifications ? (
+          <ToolbarToggle
+            aria-label="Notifications"
+            pressed={notifications.shown}
+            onPressedChange={notifications.onShownChange}
+          >
+            <BellIcon />
+          </ToolbarToggle>
+        ) : (
+          <ToolbarButton aria-label="Notifications">
+            <BellIcon />
+          </ToolbarButton>
+        )}
       </Tooltip>
     </Toolbar>
   );

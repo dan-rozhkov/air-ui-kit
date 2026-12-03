@@ -19,8 +19,8 @@ type ReviewCardProps = {
 
 /**
  * An ask for a human decision on finished work: where it comes from, what it is, a look
- * at it, and the buttons that answer. Same padding on every side; the top line and the
- * buttons sit on hairlines. Stretched taller, the buttons stay at the bottom.
+ * at it, and the buttons that answer. Same padding on every side; the top line sits on a
+ * hairline. Stretched taller, the buttons stay at the bottom.
  */
 export function ReviewCard({
   source,
@@ -57,7 +57,7 @@ export function ReviewCard({
           {description ? <p className="text-sm text-muted text-pretty">{description}</p> : null}
         </div>
         {children}
-        <footer className="mt-auto flex flex-wrap items-center justify-end gap-2 border-t border-separator pt-pad">
+        <footer className="mt-auto flex flex-wrap items-center justify-end gap-2 pt-1">
           {actions}
         </footer>
       </div>

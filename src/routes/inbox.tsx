@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { type AgentName, AgentMark } from "@/catalog/agents";
 import { AirRail, currentUser, SideToolbar } from "@/catalog/air-shell";
+import { AskCard, HeaderDivider, Property, TaskBar } from "@/catalog/work";
 import { Avatar } from "@/ui/avatar";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
@@ -9,27 +10,19 @@ import { cn, focusRing } from "@/ui/cn";
 import {
   BranchIcon,
   BulbIcon,
-  ChevronDownIcon,
   ChevronRightIcon,
-  ChevronUpIcon,
   ClockIcon,
-  CloseIcon,
   DocumentIcon,
   FileIcon,
   FilterIcon,
-  FolderIcon,
   InboxIcon,
   LockIcon,
   MonitorIcon,
-  PencilIcon,
   PlusIcon,
   PullRequestIcon,
-  ReturnIcon,
   SlidersIcon,
   TagIcon,
-  UserPlusIcon,
 } from "@/ui/icons";
-import { Input } from "@/ui/input";
 import { PromptInput } from "@/ui/prompt";
 import { SegmentedControl } from "@/ui/segmented";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/ui/tabs";
@@ -387,7 +380,7 @@ function InboxPanel() {
           <InboxIcon className="text-muted" />
           Inbox <span className="text-muted">5</span>
         </Button>
-        <span aria-hidden="true" className="mx-1 h-5 w-px bg-separator" />
+        <HeaderDivider />
         <SegmentedControl
           aria-label="Scope"
           value={scope}
@@ -435,100 +428,11 @@ function InboxPanel() {
 
 // ---------- Task details ----------
 
-/** A task property. Every value starts with a 20px icon box, so the text lines up. */
-function Property({
-  label,
-  icon,
-  children,
-}: {
-  label: string;
-  icon: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div className="contents">
-      <dt className="flex h-8 items-center text-muted">{label}</dt>
-      <dd className="flex h-8 min-w-0 items-center gap-2">
-        <span className="inline-grid size-5 shrink-0 place-items-center text-muted">{icon}</span>
-        {children}
-      </dd>
-    </div>
-  );
-}
-
 const answers = [
   "Once, on the order total",
   "On each line item, as today",
   "Follow the payment provider's rule",
 ];
-
-/** Keycap for an answer's shortcut, or an icon in its place. */
-function Keycap({ children }: { children: ReactNode }) {
-  return (
-    <kbd className="inline-grid size-6 shrink-0 place-items-center rounded-md border border-border bg-panel font-sans text-xs text-muted [&_svg]:size-3.5">
-      {children}
-    </kbd>
-  );
-}
-
-function AskCard() {
-  const [answer, setAnswer] = useState<number | null>(null);
-  return (
-    <article
-      aria-label="Claude asked you"
-      className="grid gap-3 rounded-lg border border-separator bg-bg p-3"
-    >
-      <header className="-my-1 flex items-center gap-2 text-sm">
-        <AgentMark name="Claude" />
-        <span>Claude asked you</span>
-        <span className="ml-auto text-xs text-muted">1 of 2</span>
-        <Button variant="ghost" icon aria-label="Collapse question" className="-mr-1.5 text-muted">
-          <ChevronDownIcon />
-        </Button>
-      </header>
-      <h3 className="text-base font-medium text-pretty">
-        Where should the percentage discount be rounded?
-      </h3>
-      <ul aria-label="Answers" className="grid gap-0.5">
-        {answers.map((text, i) => (
-          <li key={text}>
-            <button
-              type="button"
-              aria-pressed={answer === i}
-              onClick={() => setAnswer(i)}
-              className={cn(
-                "flex h-control w-full items-center gap-3 rounded-md px-1 text-left text-sm hover:bg-hover aria-pressed:bg-selection",
-                focusRing,
-              )}
-            >
-              <Keycap>{i + 1}</Keycap>
-              {text}
-            </button>
-          </li>
-        ))}
-        <li className="flex items-center gap-3 px-1 pt-1 text-sm">
-          <Keycap>
-            <PencilIcon />
-          </Keycap>
-          <span>Other</span>
-          <Input aria-label="Other answer" placeholder="Type your answer" className="flex-1" />
-        </li>
-      </ul>
-      <footer className="flex items-center gap-1 pt-1">
-        <Button variant="ghost" className="-ml-2.5 min-w-0 px-2.5">
-          Skip
-        </Button>
-        <Button variant="ghost" className="ml-auto min-w-0 px-2.5">
-          Reassign
-        </Button>
-        <Button variant="primary" disabled={answer === null}>
-          Submit
-          <ReturnIcon className="size-3.5 opacity-70" />
-        </Button>
-      </footer>
-    </article>
-  );
-}
 
 function DetailsPanel({ onClose }: { onClose: () => void }) {
   return (
@@ -537,32 +441,7 @@ function DetailsPanel({ onClose }: { onClose: () => void }) {
       className="flex w-[460px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
     >
       <div className="min-h-0 flex-1 overflow-auto px-pad pt-3">
-        <header className="-mx-2 flex items-center gap-1">
-          <Toolbar aria-label="Navigate tasks">
-            <ToolbarButton aria-label="Previous task">
-              <ChevronUpIcon />
-            </ToolbarButton>
-            <ToolbarButton aria-label="Next task">
-              <ChevronDownIcon />
-            </ToolbarButton>
-          </Toolbar>
-          <span className="flex items-center gap-1.5 text-sm text-muted">
-            <FolderIcon />
-            shop-api / Checkout
-          </span>
-          <Toolbar aria-label="Task actions" className="ml-auto">
-            <Tooltip content="Add followers">
-              <ToolbarButton aria-label="Add followers">
-                <UserPlusIcon />
-              </ToolbarButton>
-            </Tooltip>
-            <Tooltip content="Close">
-              <ToolbarButton aria-label="Close" onClick={onClose}>
-                <CloseIcon />
-              </ToolbarButton>
-            </Tooltip>
-          </Toolbar>
-        </header>
+        <TaskBar path="shop-api / Checkout" onClose={onClose} className="-mx-2" />
         <h2 className="mt-2 text-xl font-semibold">Fix discount rounding at checkout</h2>
         <p className="mt-1 flex gap-3 text-xs text-muted">
           <span>Created Dec 1</span>
@@ -582,10 +461,7 @@ function DetailsPanel({ onClose }: { onClose: () => void }) {
           <Property label="Status" icon={<StatusIcon status="needs" />}>
             Needs you
           </Property>
-          <Property
-            label="Assignee"
-            icon={<AgentMark name="Claude" className="bg-hover text-fg" />}
-          >
+          <Property label="Assignee" icon={<AgentMark name="Claude" />}>
             Claude
           </Property>
           <Property label="Labels" icon={<TagIcon />}>
@@ -617,7 +493,12 @@ function DetailsPanel({ onClose }: { onClose: () => void }) {
             <TabsTab value="workflow">Workflow</TabsTab>
           </TabsList>
           <TabsPanel value="asks" className="py-3 outline-none">
-            <AskCard />
+            <AskCard
+              agent="Claude"
+              count="1 of 2"
+              question="Where should the percentage discount be rounded?"
+              answers={answers}
+            />
           </TabsPanel>
           <TabsPanel value="activity" className="py-3 text-sm text-muted">
             Claude edited Discount.kt · 25 min ago

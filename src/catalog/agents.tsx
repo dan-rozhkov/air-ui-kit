@@ -1,12 +1,13 @@
 import { ClaudeLogo, CodexLogo, GeminiLogo, JunieLogo } from "@/ui/agent-icons";
 import { cn } from "@/ui/cn";
 
-// Agents are the kit's coding agents; logos stay one colour on a tinted square.
+// Agents are the kit's coding agents: each logo in the text colour on a quiet circle,
+// white in dark and dark in light, so no agent reads as a status.
 export const agents = {
-  Claude: { icon: <ClaudeLogo />, hue: "text-chart-2 bg-chart-2/15" },
+  Claude: { icon: <ClaudeLogo />, hue: "text-fg bg-hover" },
   Codex: { icon: <CodexLogo />, hue: "text-fg bg-hover" },
-  Junie: { icon: <JunieLogo />, hue: "text-chart-5 bg-chart-5/15" },
-  Gemini: { icon: <GeminiLogo />, hue: "text-chart-1 bg-chart-1/15" },
+  Junie: { icon: <JunieLogo />, hue: "text-fg bg-hover" },
+  Gemini: { icon: <GeminiLogo />, hue: "text-fg bg-hover" },
 } as const;
 export type AgentName = keyof typeof agents;
 

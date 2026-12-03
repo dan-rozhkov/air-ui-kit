@@ -625,9 +625,14 @@ test("timeline screen opens the step you click", async ({ page }) => {
   ).toHaveText("Update the Ktor client to 3.2");
 });
 
-test("review screen shows the ask under the notch", async ({ page }) => {
+test("review screen lists notifications in the right sidebar", async ({ page }) => {
   await page.goto("/review");
-  await expect(page.getByRole("region", { name: /Needs action/ })).toBeVisible();
+  const notices = page.getByRole("region", { name: "Notifications" });
+  await expect(notices.getByRole("region", { name: /Needs action/ })).toContainText(
+    "Pick a rounding rule for refunds",
+  );
+  await page.getByRole("button", { name: "Notifications", pressed: true }).click();
+  await expect(notices).toBeHidden();
   await expect(
     page.getByRole("article", { name: "Review: Order delay emails, 3-email sequence" }),
   ).toBeVisible();

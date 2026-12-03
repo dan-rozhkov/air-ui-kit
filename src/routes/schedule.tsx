@@ -1,20 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
-import { AgentMark } from "@/catalog/agents";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
+import { AskCard, HeaderDivider, Property, TaskBar } from "@/catalog/work";
 import { NOW, OwnerMark, ownerName, type Step, steps, t } from "@/catalog/schedule";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { formatClock, Gantt } from "@/ui/gantt";
 import {
   BoardIcon,
-  ChevronRightIcon,
-  CloseIcon,
+  ChecklistIcon,
+  ClockIcon,
   FileIcon,
-  FolderIcon,
+  FilterIcon,
   GanttIcon,
   ListIcon,
   PullRequestIcon,
+  SlidersIcon,
 } from "@/ui/icons";
 import { PromptInput } from "@/ui/prompt";
 import { SegmentedControl } from "@/ui/segmented";
@@ -25,13 +26,13 @@ import { Tooltip } from "@/ui/tooltip";
 
 export const Route = createFileRoute("/schedule")({ component: SchedulePage });
 
-/** View switch: one icon per view, named for screen readers. */
+/** View switch: an icon and the view's name, like the scope switch on My Work. */
 function ViewLabel({ icon, label }: { icon: ReactNode; label: string }) {
   return (
-    <span title={label} className="flex">
-      {icon}
-      <span className="sr-only">{label}</span>
-    </span>
+    <>
+      <span className="flex [&_svg]:size-3.5">{icon}</span>
+      {label}
+    </>
   );
 }
 
@@ -48,29 +49,38 @@ function TimelinePanel({
       aria-label="Tasks"
       className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
     >
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-separator px-pad">
-        <nav aria-label="Breadcrumbs" className="flex min-w-0 items-center gap-2 text-sm">
-          <FolderIcon className="text-muted" />
-          <span className="text-muted">shop-api</span>
-          <ChevronRightIcon className="size-3.5 text-muted" />
-          <span aria-current="page" className="font-medium">
-            Tasks
-          </span>
-        </nav>
-        <time dateTime="2026-12-03" className="ml-auto text-sm text-muted">
-          Thu, Dec 3
-        </time>
+      <header className="flex items-center gap-2 px-3 pt-3 pb-2">
+        <Button variant="ghost" className="min-w-0 gap-2 px-2.5">
+          <ChecklistIcon className="text-muted" />
+          Tasks <span className="text-muted">{steps.length}</span>
+        </Button>
+        <HeaderDivider />
         <SegmentedControl
           aria-label="View"
           value={view}
           onValueChange={setView}
-          className="ml-2"
           options={[
             { value: "list", label: <ViewLabel icon={<ListIcon />} label="List" /> },
             { value: "board", label: <ViewLabel icon={<BoardIcon />} label="Board" /> },
             { value: "timeline", label: <ViewLabel icon={<GanttIcon />} label="Timeline" /> },
           ]}
         />
+        <time dateTime="2026-12-03" className="ml-auto text-sm text-muted">
+          Thu, Dec 3
+        </time>
+        <Toolbar aria-label="Display" className="ml-1">
+          <Tooltip content="Filter">
+            <ToolbarButton aria-label="Filter">
+              <FilterIcon />
+            </ToolbarButton>
+          </Tooltip>
+          <Tooltip content="Display options">
+            <ToolbarButton aria-label="Display options">
+              <SlidersIcon />
+            </ToolbarButton>
+          </Tooltip>
+        </Toolbar>
+        <Button>New task</Button>
       </header>
       <div className="min-h-0 flex-1 overflow-hidden">
         <Gantt
@@ -100,15 +110,6 @@ const actions: Record<
   ],
 };
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="contents">
-      <dt className="flex h-8 items-center text-muted">{label}</dt>
-      <dd className="flex h-8 min-w-0 items-center gap-2">{children}</dd>
-    </div>
-  );
-}
-
 function StepPanel({ step, onClose }: { step: Step; onClose: () => void }) {
   const list = actions[step.id] ?? [
     {
@@ -120,30 +121,19 @@ function StepPanel({ step, onClose }: { step: Step; onClose: () => void }) {
   return (
     <section
       aria-label="Step details"
-      className="flex w-[400px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
+      className="flex w-[460px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
     >
-      <div className="min-h-0 flex-1 overflow-auto p-pad">
-        <header className="flex items-center gap-2 text-sm text-muted">
-          <span className="min-w-0 truncate">{step.task}</span>
-          <Toolbar aria-label="Step actions" className="-my-1 -mr-1.5 ml-auto">
-            <Tooltip content="Close">
-              <ToolbarButton aria-label="Close" onClick={onClose}>
-                <CloseIcon />
-              </ToolbarButton>
-            </Tooltip>
-          </Toolbar>
-        </header>
+      <div className="min-h-0 flex-1 overflow-auto px-pad pt-3 pb-pad">
+        <TaskBar path={`shop-api / ${step.task}`} onClose={onClose} className="-mx-2" />
         <h2 className="mt-2 text-xl font-semibold text-balance">{step.title}</h2>
-        <dl className="mt-3 grid grid-cols-[112px_minmax(0,1fr)] text-sm">
-          <Field label="Status">
-            <StatusIcon status={step.status} />
+        <dl className="mt-3 grid grid-cols-[128px_minmax(0,1fr)] text-sm">
+          <Property label="Status" icon={<StatusIcon status={step.status} />}>
             {statusLabels[step.status as WorkStatus]}
-          </Field>
-          <Field label="Owner">
-            <OwnerMark owner={step.owner} />
+          </Property>
+          <Property label="Owner" icon={<OwnerMark owner={step.owner} />}>
             {ownerName(step.owner)}
-          </Field>
-          <Field label="Time">
+          </Property>
+          <Property label="Time" icon={<ClockIcon />}>
             <span className="tabular-nums">
               {formatClock(step.start)}
               {step.end ? ` – ${formatClock(step.end)}` : ""}
@@ -151,24 +141,20 @@ function StepPanel({ step, onClose }: { step: Step; onClose: () => void }) {
             {step.end ? (
               <span className="text-muted tabular-nums">· {step.end - step.start} min</span>
             ) : null}
-          </Field>
-          <Field label="Linked">
-            <Badge className="[&_b]:text-fg [&_svg]:size-3">
-              <PullRequestIcon />
+          </Property>
+          <Property label="Linked" icon={<PullRequestIcon />}>
+            <Badge className="[&_b]:text-fg">
               shop-api <b className="font-medium">#318</b>
             </Badge>
-          </Field>
+          </Property>
         </dl>
         {step.status === "needs" ? (
-          <div className="mt-4 grid gap-3 rounded-lg border border-separator bg-bg p-3">
-            <p className="text-sm">
-              <AgentMark name="Claude" className="mr-2 inline-grid align-[-5px]" />
-              Should a refund round each line item, or the order total once?
-            </p>
-            <div className="flex justify-end gap-2">
-              <Button>Line items</Button>
-              <Button variant="primary">Order total</Button>
-            </div>
+          <div className="mt-4">
+            <AskCard
+              agent="Claude"
+              question="Should a refund round each line item, or the order total once?"
+              answers={["Once, on the order total", "On each line item"]}
+            />
           </div>
         ) : null}
         <h3 className="mt-5 mb-2 text-xs font-medium text-muted">Activity</h3>

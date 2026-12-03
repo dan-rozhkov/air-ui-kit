@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
 import { NOW, OwnerMark, steps, t } from "@/catalog/schedule";
+import { AnswerList, AskActions, HeaderDivider } from "@/catalog/work";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import {
@@ -20,17 +21,10 @@ import {
 } from "@/ui/chart";
 import { cn, focusRing } from "@/ui/cn";
 import { Gantt } from "@/ui/gantt";
-import {
-  ArrowUpRightIcon,
-  CheckIcon,
-  ChevronRightIcon,
-  FileIcon,
-  FolderIcon,
-  PullRequestIcon,
-} from "@/ui/icons";
+import { ArrowUpRightIcon, CheckIcon, FolderIcon, PullRequestIcon } from "@/ui/icons";
 import { ReviewCard } from "@/ui/review-card";
 import { StatusIcon, statusLabels, type WorkStatus } from "@/ui/status-icon";
-import { Tabs, TabsList, TabsTab } from "@/ui/tabs";
+import { SegmentedControl } from "@/ui/segmented";
 
 export const Route = createFileRoute("/overview")({ component: OverviewPage });
 
@@ -83,11 +77,6 @@ const checks = [
   { name: "Unit tests", detail: "412 passed" },
   { name: "Checkout e2e", detail: "38 passed" },
   { name: "Code review", detail: "Mira Holm approved" },
-];
-
-const files = [
-  { path: "cart/CartClient.kt", added: 46, removed: 6 },
-  { path: "cart/CartClientTest.kt", added: 21, removed: 4 },
 ];
 
 const openArrow = cn(
@@ -215,34 +204,39 @@ function AgentTime() {
 }
 
 function OverviewPanel() {
+  const [section, setSection] = useState("overview");
+  const [verdict, setVerdict] = useState<number | null>(null);
   return (
     <section
       aria-label="Project"
       className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
     >
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-separator px-pad">
-        <nav aria-label="Breadcrumbs" className="flex min-w-0 items-center gap-2 text-sm">
+      <header className="flex items-center gap-2 px-3 pt-3 pb-2">
+        <Button variant="ghost" className="min-w-0 gap-2 px-2.5">
           <FolderIcon className="text-muted" />
-          <span className="text-muted">Projects</span>
-          <ChevronRightIcon className="size-3.5 text-muted" />
-          <span aria-current="page" className="font-medium">
-            shop-api
-          </span>
-        </nav>
-        <Tabs defaultValue="overview" className="ml-4">
-          <TabsList variant="pill" aria-label="Project sections">
-            <TabsTab value="overview">Overview</TabsTab>
-            <TabsTab value="tasks">
-              Tasks <span className="ml-1.5 text-muted">23</span>
-            </TabsTab>
-            <TabsTab value="files">Files</TabsTab>
-          </TabsList>
-        </Tabs>
-        <Button variant="primary" className="ml-auto">
-          New task
+          shop-api
         </Button>
+        <HeaderDivider />
+        <SegmentedControl
+          aria-label="Project sections"
+          value={section}
+          onValueChange={setSection}
+          options={[
+            { value: "overview", label: "Overview" },
+            {
+              value: "tasks",
+              label: (
+                <>
+                  Tasks <span className="text-muted">23</span>
+                </>
+              ),
+            },
+            { value: "files", label: "Files" },
+          ]}
+        />
+        <Button className="ml-auto">New task</Button>
       </header>
-      <div className="grid min-h-0 flex-1 grid-cols-[380px_minmax(0,1fr)_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-3 p-3">
+      <div className="grid min-h-0 flex-1 grid-cols-[380px_minmax(0,1fr)_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-3 px-3 pb-3">
         <div className="row-span-2 grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-3">
           <TaskStats />
           <Card title="Needs you" action="Open the inbox">
@@ -286,12 +280,7 @@ function OverviewPanel() {
           kindIcon={<Badge tone="error">Today</Badge>}
           title="Merge shop-api #312 into main"
           description="Raises the cart API timeout to 8 s and retries once."
-          actions={
-            <>
-              <Button>Request changes</Button>
-              <Button variant="primary">Approve</Button>
-            </>
-          }
+          actions={<AskActions ready={verdict !== null} />}
         >
           <div className="grid gap-1">
             <h4 className="text-xs font-medium text-muted">Checks</h4>
@@ -305,21 +294,12 @@ function OverviewPanel() {
               ))}
             </ul>
           </div>
-          <div className="grid gap-1">
-            <h4 className="text-xs font-medium text-muted">Files changed</h4>
-            <ul aria-label="Files changed" className="grid text-sm">
-              {files.map((file) => (
-                <li key={file.path} className="flex h-8 items-center gap-2.5">
-                  <FileIcon className="text-muted" />
-                  <span className="min-w-0 truncate">{file.path}</span>
-                  <span className="ml-auto flex gap-2 tabular-nums">
-                    <span className="text-success">+{file.added}</span>
-                    <span className="text-error">−{file.removed}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <AnswerList
+            answers={["Merge into main", "Request changes"]}
+            value={verdict}
+            onValueChange={setVerdict}
+            other="What should change?"
+          />
         </ReviewCard>
         <AgentTime />
       </div>
