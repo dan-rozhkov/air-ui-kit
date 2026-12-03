@@ -94,7 +94,7 @@ export function ChartContainer({
           "[&_.recharts-cartesian-axis-tick_text]:fill-muted [&_.recharts-polar-angle-axis-tick_text]:fill-muted",
           "[&_.recharts-cartesian-grid_line]:stroke-chart-grid [&_.recharts-polar-grid_*]:stroke-chart-grid",
           "[&_.recharts-reference-line_line]:stroke-border [&_.recharts-label]:fill-muted",
-          "[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-hover [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border",
+          "[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-hover [&_.recharts-rectangle.recharts-tooltip-cursor]:stroke-none [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border",
           "[&_.recharts-radial-bar-background-sector]:fill-hover",
           "[&_.recharts-layer]:outline-none [&_.recharts-sector]:outline-none [&_.recharts-surface]:rounded-sm",
           "[&_.recharts-surface]:outline-none [&_.recharts-surface:focus-visible]:outline-solid [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:outline-focus",
@@ -133,8 +133,13 @@ function byConfig<T>(
   return items.toSorted((a, b) => rank(a) - rank(b));
 }
 
-/** Recharts' Tooltip. Give it `content={<ChartTooltipContent />}`. */
-export const ChartTooltip = Tooltip;
+/**
+ * Recharts' Tooltip. Give it `content={<ChartTooltipContent />}`. On bars the
+ * hovered band gets a quiet Hover wash with 4px corners and no outline.
+ */
+export function ChartTooltip(props: ComponentProps<typeof Tooltip>) {
+  return <Tooltip cursor={{ radius: 4, stroke: "none" }} {...props} />;
+}
 
 type Indicator = "line" | "square";
 
