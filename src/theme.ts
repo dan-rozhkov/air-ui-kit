@@ -8,8 +8,11 @@ export type Density = "compact" | "comfortable";
 type ThemeState = {
   theme: Theme;
   density: Density;
+  /** The catalog's component list; hide it to see a whole screen. */
+  sidebar: boolean;
   toggle: () => void;
   setDensity: (density: Density) => void;
+  setSidebar: (sidebar: boolean) => void;
 };
 
 /** Dark is the Air default. Both choices are kept in localStorage and set on <html>. */
@@ -18,8 +21,10 @@ export const useTheme = create<ThemeState>()(
     (set, get) => ({
       theme: "dark",
       density: "compact",
+      sidebar: true,
       toggle: () => set({ theme: get().theme === "dark" ? "light" : "dark" }),
       setDensity: (density) => set({ density }),
+      setSidebar: (sidebar) => set({ sidebar }),
     }),
     {
       name: "air-ui-theme",

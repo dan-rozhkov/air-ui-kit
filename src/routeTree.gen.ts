@@ -17,12 +17,14 @@ import { Route as BadgeRouteImport } from './routes/badge'
 import { Route as BannerRouteImport } from './routes/banner'
 import { Route as ButtonRouteImport } from './routes/button'
 import { Route as ChartRouteImport } from './routes/chart'
+import { Route as ChatRouteImport } from './routes/chat'
 import { Route as CheckboxRouteImport } from './routes/checkbox'
 import { Route as CodeRouteImport } from './routes/code'
 import { Route as CommandRouteImport } from './routes/command'
 import { Route as DialogRouteImport } from './routes/dialog'
 import { Route as DiffRouteImport } from './routes/diff'
 import { Route as EnvRouteImport } from './routes/env'
+import { Route as InboxRouteImport } from './routes/inbox'
 import { Route as InputRouteImport } from './routes/input'
 import { Route as InviteRouteImport } from './routes/invite'
 import { Route as MenuRouteImport } from './routes/menu'
@@ -85,6 +87,11 @@ const ChartRoute = ChartRouteImport.update({
   path: '/chart',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChatRoute = ChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckboxRoute = CheckboxRouteImport.update({
   id: '/checkbox',
   path: '/checkbox',
@@ -113,6 +120,11 @@ const DiffRoute = DiffRouteImport.update({
 const EnvRoute = EnvRouteImport.update({
   id: '/env',
   path: '/env',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InboxRoute = InboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InputRoute = InputRouteImport.update({
@@ -230,12 +242,14 @@ export interface FileRoutesByFullPath {
   '/banner': typeof BannerRoute
   '/button': typeof ButtonRoute
   '/chart': typeof ChartRoute
+  '/chat': typeof ChatRoute
   '/checkbox': typeof CheckboxRoute
   '/code': typeof CodeRoute
   '/command': typeof CommandRoute
   '/dialog': typeof DialogRoute
   '/diff': typeof DiffRoute
   '/env': typeof EnvRoute
+  '/inbox': typeof InboxRoute
   '/input': typeof InputRoute
   '/invite': typeof InviteRoute
   '/menu': typeof MenuRoute
@@ -267,12 +281,14 @@ export interface FileRoutesByTo {
   '/banner': typeof BannerRoute
   '/button': typeof ButtonRoute
   '/chart': typeof ChartRoute
+  '/chat': typeof ChatRoute
   '/checkbox': typeof CheckboxRoute
   '/code': typeof CodeRoute
   '/command': typeof CommandRoute
   '/dialog': typeof DialogRoute
   '/diff': typeof DiffRoute
   '/env': typeof EnvRoute
+  '/inbox': typeof InboxRoute
   '/input': typeof InputRoute
   '/invite': typeof InviteRoute
   '/menu': typeof MenuRoute
@@ -305,12 +321,14 @@ export interface FileRoutesById {
   '/banner': typeof BannerRoute
   '/button': typeof ButtonRoute
   '/chart': typeof ChartRoute
+  '/chat': typeof ChatRoute
   '/checkbox': typeof CheckboxRoute
   '/code': typeof CodeRoute
   '/command': typeof CommandRoute
   '/dialog': typeof DialogRoute
   '/diff': typeof DiffRoute
   '/env': typeof EnvRoute
+  '/inbox': typeof InboxRoute
   '/input': typeof InputRoute
   '/invite': typeof InviteRoute
   '/menu': typeof MenuRoute
@@ -344,12 +362,14 @@ export interface FileRouteTypes {
     | '/banner'
     | '/button'
     | '/chart'
+    | '/chat'
     | '/checkbox'
     | '/code'
     | '/command'
     | '/dialog'
     | '/diff'
     | '/env'
+    | '/inbox'
     | '/input'
     | '/invite'
     | '/menu'
@@ -381,12 +401,14 @@ export interface FileRouteTypes {
     | '/banner'
     | '/button'
     | '/chart'
+    | '/chat'
     | '/checkbox'
     | '/code'
     | '/command'
     | '/dialog'
     | '/diff'
     | '/env'
+    | '/inbox'
     | '/input'
     | '/invite'
     | '/menu'
@@ -418,12 +440,14 @@ export interface FileRouteTypes {
     | '/banner'
     | '/button'
     | '/chart'
+    | '/chat'
     | '/checkbox'
     | '/code'
     | '/command'
     | '/dialog'
     | '/diff'
     | '/env'
+    | '/inbox'
     | '/input'
     | '/invite'
     | '/menu'
@@ -456,12 +480,14 @@ export interface RootRouteChildren {
   BannerRoute: typeof BannerRoute
   ButtonRoute: typeof ButtonRoute
   ChartRoute: typeof ChartRoute
+  ChatRoute: typeof ChatRoute
   CheckboxRoute: typeof CheckboxRoute
   CodeRoute: typeof CodeRoute
   CommandRoute: typeof CommandRoute
   DialogRoute: typeof DialogRoute
   DiffRoute: typeof DiffRoute
   EnvRoute: typeof EnvRoute
+  InboxRoute: typeof InboxRoute
   InputRoute: typeof InputRoute
   InviteRoute: typeof InviteRoute
   MenuRoute: typeof MenuRoute
@@ -543,6 +569,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChartRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chat': {
+      id: '/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof ChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkbox': {
       id: '/checkbox'
       path: '/checkbox'
@@ -583,6 +616,13 @@ declare module '@tanstack/react-router' {
       path: '/env'
       fullPath: '/env'
       preLoaderRoute: typeof EnvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inbox': {
+      id: '/inbox'
+      path: '/inbox'
+      fullPath: '/inbox'
+      preLoaderRoute: typeof InboxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/input': {
@@ -744,12 +784,14 @@ const rootRouteChildren: RootRouteChildren = {
   BannerRoute: BannerRoute,
   ButtonRoute: ButtonRoute,
   ChartRoute: ChartRoute,
+  ChatRoute: ChatRoute,
   CheckboxRoute: CheckboxRoute,
   CodeRoute: CodeRoute,
   CommandRoute: CommandRoute,
   DialogRoute: DialogRoute,
   DiffRoute: DiffRoute,
   EnvRoute: EnvRoute,
+  InboxRoute: InboxRoute,
   InputRoute: InputRoute,
   InviteRoute: InviteRoute,
   MenuRoute: MenuRoute,

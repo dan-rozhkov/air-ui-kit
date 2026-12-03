@@ -2,7 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router";
 import { type Density, useTheme } from "@/theme";
 import { cn, focusRing } from "@/ui/cn";
-import { MoonIcon, SunIcon } from "@/ui/icons";
+import { MoonIcon, SidebarIcon, SunIcon } from "@/ui/icons";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: Layout,
@@ -46,12 +46,44 @@ const pages = [
   { to: "/chart", label: "Chart" },
 ] as const;
 
+// Whole screens put together from the components.
+const screens = [
+  { to: "/inbox", label: "Inbox screen" },
+  { to: "/chat", label: "Agent chat screen" },
+] as const;
+
+const navGroups = [
+  { label: "Components", links: pages },
+  { label: "Screens", links: screens },
+] as const;
+
 // The shell stays free of ui-sdk so every page pays only for its own components.
 function Layout() {
-  const { theme, toggle, density, setDensity } = useTheme();
+  const { theme, toggle, density, setDensity, sidebar, setSidebar } = useTheme();
   return (
-    <div className="grid min-h-dvh grid-cols-[200px_1fr] grid-rows-[40px_1fr] bg-bg">
-      <header className="col-span-2 flex items-center gap-3 border-b border-separator bg-panel px-4">
+    <div
+      className={cn(
+        "grid min-h-dvh grid-rows-[40px_1fr] bg-bg",
+        sidebar ? "grid-cols-[200px_1fr]" : "grid-cols-[1fr]",
+      )}
+    >
+      <header
+        className={cn(
+          "flex items-center gap-3 border-b border-separator bg-panel pr-4 pl-2",
+          sidebar && "col-span-2",
+        )}
+      >
+        <button
+          type="button"
+          aria-label="Components sidebar"
+          aria-expanded={sidebar}
+          aria-controls="catalog-nav"
+          title={sidebar ? "Hide sidebar" : "Show sidebar"}
+          onClick={() => setSidebar(!sidebar)}
+          className={cn("grid size-7 place-items-center rounded-md hover:bg-hover", focusRing)}
+        >
+          <SidebarIcon />
+        </button>
         <span className="text-sm font-semibold">Air UI Kit</span>
         <span className="text-xs text-muted">
           Int UI tokens · Vercel UI SDK · concept, not affiliated with JetBrains
@@ -83,24 +115,44 @@ function Layout() {
           {theme === "dark" ? <SunIcon /> : <MoonIcon />}
         </button>
       </header>
-      <nav aria-label="Components" className="border-r border-separator bg-panel p-2">
-        <ul className="grid gap-0.5">
-          {pages.map((p) => (
-            <li key={p.to}>
-              <Link
-                to={p.to}
-                activeOptions={{ exact: true }}
-                className={cn(
-                  "flex h-row items-center rounded-sm px-2 text-sm hover:bg-hover data-[status=active]:bg-selection",
-                  focusRing,
-                )}
+      {sidebar ? (
+        <nav
+          id="catalog-nav"
+          aria-label="Components"
+          className="grid content-start gap-4 border-r border-separator bg-panel p-2"
+        >
+          {navGroups.map((group) => (
+            <section
+              key={group.label}
+              aria-labelledby={`nav-${group.label}`}
+              className="grid gap-1"
+            >
+              <h2
+                id={`nav-${group.label}`}
+                className="flex h-row items-center px-2 text-xs font-medium text-muted"
               >
-                {p.label}
-              </Link>
-            </li>
+                {group.label}
+              </h2>
+              <ul className="grid gap-0.5">
+                {group.links.map((p) => (
+                  <li key={p.to}>
+                    <Link
+                      to={p.to}
+                      activeOptions={{ exact: true }}
+                      className={cn(
+                        "flex h-row items-center rounded-sm px-2 text-sm hover:bg-hover data-[status=active]:bg-selection",
+                        focusRing,
+                      )}
+                    >
+                      {p.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
-      </nav>
+        </nav>
+      ) : null}
       <main className="overflow-auto p-6">
         <Outlet />
       </main>

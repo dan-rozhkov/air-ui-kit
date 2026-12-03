@@ -57,6 +57,8 @@ test("sidebar opens every component page", async ({ page }) => {
     "Variables editor",
     "Progress",
     "Chart",
+    "Inbox screen",
+    "Agent chat screen",
   ]) {
     await page.getByRole("navigation").getByRole("link", { name, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
@@ -485,4 +487,74 @@ test("charts render, filter by range and show a tooltip", async ({ page }) => {
   await expect(
     page.getByRole("img", { name: /^Mira Holm's AI credits: Junie 1,840 \(52%\)/ }),
   ).toBeVisible();
+});
+
+test("inbox screen collapses a group and answers an ask", async ({ page }) => {
+  await page.goto("/inbox");
+  const inbox = page.getByRole("region", { name: "Inbox" });
+  const needsYou = inbox.getByRole("button", { name: /Needs you/ });
+  await expect(needsYou).toHaveAttribute("aria-expanded", "true");
+  await expect(inbox.getByRole("button", { name: /Ship the cart API timeout fix/ })).toBeVisible();
+  await needsYou.click();
+  await expect(inbox.getByRole("button", { name: /Ship the cart API timeout fix/ })).toBeHidden();
+
+  const details = page.getByRole("region", { name: "Task details" });
+  await expect(
+    details.getByRole("heading", { name: "Fix discount rounding at checkout" }),
+  ).toBeVisible();
+  const submit = details.getByRole("button", { name: "Submit" });
+  await expect(submit).toBeDisabled();
+  await details.getByRole("button", { name: /On each line item/ }).click();
+  await expect(submit).toBeEnabled();
+
+  await details.getByRole("button", { name: "Close" }).click();
+  await expect(details).toBeHidden();
+  await page.getByRole("button", { name: "Task details" }).click();
+  await expect(page.getByRole("region", { name: "Task details" })).toBeVisible();
+});
+
+test("agent chat screen expands a tool call, allows a command and sends a follow-up", async ({
+  page,
+}) => {
+  await page.goto("/chat");
+  const chat = page.getByRole("region", { name: "Chat" });
+
+  const processed = chat.getByRole("button", { name: "Processed" }).first();
+  await expect(processed).toHaveAttribute("aria-expanded", "false");
+  await processed.click();
+  await expect(chat.getByRole("list", { name: "Steps", exact: true }).first()).toBeVisible();
+
+  const edit = chat.getByRole("button", { name: /^Discount\.kt/ });
+  await edit.click();
+  await expect(edit).toHaveAttribute("aria-expanded", "true");
+
+  await expect(chat.getByRole("status", { name: "Agent status" })).toHaveText(
+    "Waiting for your answer",
+  );
+  await chat.getByRole("button", { name: "Allow once" }).click();
+  await expect(chat.getByRole("button", { name: /Ran \.\/gradlew detekt/ })).toBeVisible();
+  await expect(chat.getByRole("region", { name: "Changed since last turn" })).toBeVisible();
+
+  await chat.getByRole("textbox", { name: "Follow-up" }).fill("Open a PR with these changes");
+  await chat.getByRole("button", { name: "Send" }).click();
+  await expect(chat.getByRole("list", { name: "Messages" })).toContainText(
+    "Open a PR with these changes",
+  );
+  await expect(chat.getByRole("status", { name: "Agent status" })).toHaveText("Baking");
+  await chat.getByRole("button", { name: "Stop" }).click();
+  await expect(chat.getByRole("status", { name: "Agent status" })).toHaveText("Stopped by you");
+});
+
+test("sidebar hides for a whole-screen view and stays hidden after a reload", async ({ page }) => {
+  await page.goto("/inbox");
+  const toggle = page.getByRole("button", { name: "Components sidebar" });
+  const nav = page.getByRole("navigation", { name: "Components" });
+  await expect(nav.getByRole("heading", { name: "Screens" })).toBeVisible();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(nav).toBeHidden();
+  await page.reload();
+  await expect(nav).toBeHidden();
+  await toggle.click();
+  await expect(nav.getByRole("link", { name: "Agent chat screen" })).toBeVisible();
 });

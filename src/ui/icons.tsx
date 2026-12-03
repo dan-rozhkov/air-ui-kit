@@ -235,3 +235,132 @@ export const LockIcon = (p: IconProps) => (
     <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
   </Icon>
 );
+export const InboxIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M1.5 9 3.4 3.9a1 1 0 0 1 .9-.6h7.4a1 1 0 0 1 .9.6L14.5 9v3.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z" />
+    <path d="M1.5 9h3.5l1 1.5h4l1-1.5h3.5" />
+  </Icon>
+);
+export const FilterIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2 3h12l-4.5 5.5V13l-3-1.5v-3z" />
+  </Icon>
+);
+export const SlidersIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2 4.5h7M12.5 4.5H14M2 11.5h1.5M7 11.5h7" />
+    <circle cx="10.75" cy="4.5" r="1.75" />
+    <circle cx="5.25" cy="11.5" r="1.75" />
+  </Icon>
+);
+export const MonitorIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="1.5" y="2.5" width="13" height="8.5" rx="1" />
+    <path d="M5.5 14h5M8 11v3" />
+  </Icon>
+);
+export const ClockIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="8" cy="8" r="6" />
+    <path d="M8 4.5V8l2.5 1.5" />
+  </Icon>
+);
+export const PullRequestIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="4" cy="3.5" r="1.5" />
+    <circle cx="4" cy="12.5" r="1.5" />
+    <circle cx="12" cy="12.5" r="1.5" />
+    <path d="M4 5v6M12 11V6a1.5 1.5 0 0 0-1.5-1.5H8M9.5 3 8 4.5 9.5 6" />
+  </Icon>
+);
+export const BuildingIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2.5 14V6.5l4-2.5v2.5l4-2.5v2.5l3-1.5V14z" />
+    <path d="M1.5 14h13M5 11h1M9 11h1" />
+  </Icon>
+);
+export const UserPlusIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="6.5" cy="5" r="2.5" />
+    <path d="M1.5 13.5c0-2.5 2.2-4 5-4 1 0 1.9.2 2.6.6M12.5 9.5v4M10.5 11.5h4" />
+  </Icon>
+);
+export const FlaskIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 1.5h4M6.5 1.5v4.5L2.8 12.6a1 1 0 0 0 .9 1.4h8.6a1 1 0 0 0 .9-1.4L9.5 6V1.5" />
+    <path d="M4.5 10h7" />
+  </Icon>
+);
+export const LayersIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="2" y="2" width="8" height="8" rx="1" />
+    <path d="M6 12.5v.5a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-.5" />
+  </Icon>
+);
+export const SnoozeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2.6 6.5A5.5 5.5 0 1 1 3 10.5M2.5 3.5v3h3" />
+    <path d="M8 5v3l2 1.5" />
+  </Icon>
+);
+export const PuzzleIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2.5 5.5h3a1.5 1.5 0 1 1 3 0h3v3a1.5 1.5 0 1 1 0 3v2.5h-9z" />
+  </Icon>
+);
+export const BulbIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 12.5h4M6.5 14.5h3M5.5 10.5c-1.2-.9-2-2.2-2-3.7a4.5 4.5 0 0 1 9 0c0 1.5-.8 2.8-2 3.7z" />
+  </Icon>
+);
+export const ReturnIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12.5 4v3.5a1.5 1.5 0 0 1-1.5 1.5H4M6.5 6.5 4 9l2.5 2.5" />
+  </Icon>
+);
+export const DocumentIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3.5 2.5a1 1 0 0 1 1-1h4.8l3.2 3.2v8.8a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z" />
+    <path d="M6 8h4M6 10.5h4M6 5.5h1.5" />
+  </Icon>
+);
+export const ChecklistIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m1.75 4 1.25 1.25L5.25 3M1.75 10.5l1.25 1.25 2.25-2.25M7.5 4.5h7M7.5 11h7" />
+  </Icon>
+);
+export const BarChartIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3.5 13.5v-5M8 13.5v-11M12.5 13.5v-7" />
+  </Icon>
+);
+export const CloudIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4.5 12.5a3 3 0 0 1-.4-6A4 4 0 0 1 11.8 6a3.25 3.25 0 0 1-.3 6.5z" />
+  </Icon>
+);
+export const BellIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 11.5V7a4 4 0 0 1 8 0v4.5l1 1H3z" />
+    <path d="M6.5 14h3" />
+  </Icon>
+);
+/** Changes: two arrows that pass each other, like the Int UI diff icon. */
+export const DiffIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M14 5H5.5M8 2.5 5.5 5 8 7.5M2 11h8.5M8 8.5l2.5 2.5L8 13.5" />
+  </Icon>
+);
+/** Tool pane on the right side of a window. */
+export const PanelRightIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+    <path d="M10 2.5v11" />
+  </Icon>
+);
+export const TagIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2 2.5a.5.5 0 0 1 .5-.5h4.8l6.5 6.5-5.3 5.3L2 7.3z" />
+    <circle cx="5" cy="5" r="1" />
+  </Icon>
+);
