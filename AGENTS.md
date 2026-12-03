@@ -41,12 +41,12 @@ Vite, React 19 with the React Compiler, strict TypeScript, Tailwind 4, TanStack 
 
 The higher a surface sits in the stack, the lighter it is, in three steps and no more. A card inside a panel is lighter than the panel; a card inside that card stays on the card's step and shows by its border. The steps live in `LAYERS` in `scripts/gen-tokens.mjs`:
 
-| Layer    | Token      | What sits there                                                               | Dark  | Light  |
-| -------- | ---------- | ----------------------------------------------------------------------------- | ----- | ------ |
-| 0        | `bg-bg`    | the window, the page, the screen frame                                        | Gray1 | Gray13 |
-| 1        | `bg-panel` | a panel in the window: list, chat, side panel, catalog section                | Gray2 | white  |
-| 2        | `bg-card`  | a card in a panel, and any card inside it: ask, review, step, tile, gantt bar | Gray3 | white  |
-| over all | `bg-popup` | menus, selects, dialogs, toasts, floating buttons                             | Gray3 | white  |
+| Layer    | Token      | What sits there                                                         | Dark  | Light  |
+| -------- | ---------- | ----------------------------------------------------------------------- | ----- | ------ |
+| 0        | `bg-bg`    | the window, the page, the screen frame                                  | Gray1 | Gray13 |
+| 1        | `bg-panel` | a panel in the window: list, chat, side panel, catalog section          | Gray2 | white  |
+| 2        | `bg-card`  | a card in a panel, and any card inside it: ask, review, tile, gantt bar | Gray3 | white  |
+| over all | `bg-popup` | menus, selects, dialogs, toasts, floating buttons                       | Gray3 | white  |
 
 Few greys: each theme uses five for fills and lines, all palette steps, and nothing in between.
 

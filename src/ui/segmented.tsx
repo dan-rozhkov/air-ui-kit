@@ -15,7 +15,7 @@ type SegmentedProps = {
   className?: string;
 };
 
-// Int UI SegmentedButton: a bordered strip, the chosen part raised with its own border.
+// Int UI SegmentedButton: a bordered strip, the chosen part on a quiet fill without a border.
 export function SegmentedControl({ options, onValueChange, className, ...props }: SegmentedProps) {
   return (
     <SdkSegmentedControl
@@ -31,7 +31,7 @@ export function SegmentedControl({ options, onValueChange, className, ...props }
       <SegmentedControlIndicator
         className={cn(
           "absolute top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width)",
-          "rounded-sm border border-border bg-hover not-data-visible:hidden",
+          "rounded-sm bg-hover not-data-visible:hidden",
           "transition-[left,width] duration-150 motion-reduce:transition-none",
         )}
       />
