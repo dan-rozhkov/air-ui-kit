@@ -54,7 +54,7 @@ export function RadioGroup({
               value={option.value}
               disabled={option.disabled}
               className={cn(
-                "grid size-4 shrink-0 place-items-center rounded-full border border-checkbox-border bg-surface",
+                "grid size-4 shrink-0 place-items-center rounded-full border border-border bg-surface",
                 "data-checked:border-accent data-checked:bg-accent data-disabled:opacity-40",
                 focusRing,
               )}

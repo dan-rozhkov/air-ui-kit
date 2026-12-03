@@ -14,7 +14,7 @@ export function Switch({ children, description, className, ...props }: SwitchPro
   const control = (
     <SdkSwitch
       className={cn(
-        "relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-checkbox-border transition-colors duration-150",
+        "relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-border transition-colors duration-150",
         "data-checked:bg-accent data-disabled:opacity-40 motion-reduce:transition-none",
         focusRing,
       )}

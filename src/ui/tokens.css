@@ -101,8 +101,7 @@
   --teal-12: #b9ebe6;
   --bg: var(--gray-1);
   --panel: var(--gray-2);
-  --card: color-mix(in oklab, var(--gray-2), var(--gray-3) 50%);
-  --raised: var(--gray-3);
+  --card: var(--gray-3);
   --popup: var(--gray-3);
   --surface: transparent;
   --hover: rgb(255 255 255 / 0.06);
@@ -110,7 +109,6 @@
   --border: var(--gray-5);
   --separator: var(--gray-3);
   --popup-border: var(--gray-4);
-  --checkbox-border: var(--gray-6);
   --text: var(--gray-12);
   --text-muted: var(--gray-9);
   --text-disabled: var(--gray-6);
@@ -123,7 +121,7 @@
   --link: var(--blue-9);
   --tooltip-bg: var(--gray-3);
   --tooltip-border: var(--gray-4);
-  --tooltip-text: var(--gray-13);
+  --tooltip-text: var(--gray-12);
   --tooltip-muted: var(--gray-9);
   --error: var(--red-7);
   --error-border: var(--red-5);
@@ -226,15 +224,13 @@
   --bg: var(--gray-13);
   --panel: var(--gray-14);
   --card: var(--gray-14);
-  --raised: var(--gray-14);
   --popup: var(--gray-14);
   --surface: var(--gray-14);
   --hover: rgb(0 0 0 / 0.07);
   --pressed: rgb(0 0 0 / 0.11);
   --border: var(--gray-9);
   --separator: var(--gray-12);
-  --popup-border: var(--gray-10);
-  --checkbox-border: var(--gray-8);
+  --popup-border: var(--gray-11);
   --text: var(--gray-1);
   --text-muted: var(--gray-7);
   --text-disabled: var(--gray-8);

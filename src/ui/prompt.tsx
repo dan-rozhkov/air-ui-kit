@@ -278,7 +278,7 @@ export function PromptMessage({
           <span
             key={i}
             title={file.value}
-            className="mx-px inline-flex items-center gap-1 rounded-sm bg-selection-inactive px-1 align-top"
+            className="mx-px inline-flex items-center gap-1 rounded-sm bg-hover px-1 align-top"
           >
             <span className="text-muted">{file.icon ?? <FileIcon />}</span>
             <span className="sr-only">@</span>

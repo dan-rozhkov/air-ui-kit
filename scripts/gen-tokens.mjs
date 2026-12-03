@@ -25,8 +25,7 @@ export function palette(theme) {
 export const SEMANTIC = {
   border: ["gray-5", "gray-9"], // Component.borderColor
   separator: ["gray-3", "gray-12"],
-  "popup-border": ["gray-4", "gray-10"], // Popup.borderColor
-  "checkbox-border": ["gray-6", "gray-8"],
+  "popup-border": ["gray-4", "gray-11"], // Popup.borderColor
   text: ["gray-12", "gray-1"],
   "text-muted": ["gray-9", "gray-7"],
   "text-disabled": ["gray-6", "gray-8"],
@@ -39,7 +38,7 @@ export const SEMANTIC = {
   link: ["blue-9", "blue-2"],
   "tooltip-bg": ["gray-3", "gray-2"],
   "tooltip-border": ["gray-4", "gray-2"],
-  "tooltip-text": ["gray-13", "gray-14"],
+  "tooltip-text": ["gray-12", "gray-14"],
   "tooltip-muted": ["gray-9", "gray-8"],
   error: ["red-7", "red-4"],
   "error-border": ["red-5", "red-4"],
@@ -49,14 +48,16 @@ export const SEMANTIC = {
   "diff-removed": ["red-8", "red-4"],
 };
 
-const mix = (a, b, pct) => `color-mix(in oklab, var(--${a}), var(--${b}) ${pct}%)`;
-
 /**
  * Layers: the higher a surface sits in the stack, the lighter it is. The window is
- * layer 0, a panel in it layer 1, a card in the panel layer 2, a card in that card
- * layer 3; popups float over all of them. Dark steps up from Gray1 one notch at a
- * time. Light can't go past white, so from the panel up every layer is white and a
- * card shows by its border.
+ * layer 0, a panel in it layer 1, a card in the panel layer 2; popups take the card's
+ * step. Three steps and no more: a card inside a card stays on the card's step and
+ * shows by its border. Dark steps up from Gray1 one palette step at a time. Light
+ * can't go past white, so from the panel up every layer is white and a card shows by
+ * its border.
+ *
+ * Each theme uses five greys for fills and lines, all palette steps:
+ * dark Gray1–Gray5, light Gray14, Gray13, Gray12, Gray11 and Gray9.
  *
  * Hover and pressed are overlays rather than steps, so they read the same on every
  * layer: lighter in dark, darker in light. Controls (inputs, secondary buttons,
@@ -65,8 +66,7 @@ const mix = (a, b, pct) => `color-mix(in oklab, var(--${a}), var(--${b}) ${pct}%
 export const LAYERS = {
   bg: ["var(--gray-1)", "var(--gray-13)"], // layer 0: the window, the page
   panel: ["var(--gray-2)", "var(--gray-14)"], // layer 1: tool windows, panels
-  card: [mix("gray-2", "gray-3", 50), "var(--gray-14)"], // layer 2: a card in a panel
-  raised: ["var(--gray-3)", "var(--gray-14)"], // layer 3: a card in a card
+  card: ["var(--gray-3)", "var(--gray-14)"], // layer 2: a card in a panel
   popup: ["var(--gray-3)", "var(--gray-14)"], // menus, dialogs, toasts
   surface: ["transparent", "var(--gray-14)"], // inputs, secondary buttons
   hover: ["rgb(255 255 255 / 0.06)", "rgb(0 0 0 / 0.07)"],

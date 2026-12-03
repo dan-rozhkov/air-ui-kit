@@ -42,7 +42,7 @@ export function Property({
 /** Keycap for an answer's shortcut, or an icon in its place. */
 export function Keycap({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-grid size-6 shrink-0 place-items-center rounded-md border border-border bg-raised font-sans text-xs text-muted [&_svg]:size-3.5">
+    <kbd className="inline-grid size-6 shrink-0 place-items-center rounded-md border border-border font-sans text-xs text-muted [&_svg]:size-3.5">
       {children}
     </kbd>
   );

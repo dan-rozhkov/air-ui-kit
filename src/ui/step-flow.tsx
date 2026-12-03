@@ -14,7 +14,7 @@ function StepIcon({ children }: { children: ReactNode }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-grid size-5 shrink-0 place-items-center rounded-md bg-pressed text-fg [&_svg]:size-3.5"
+      className="inline-grid size-5 shrink-0 place-items-center rounded-md bg-hover text-fg [&_svg]:size-3.5"
     >
       {children}
     </span>
@@ -67,7 +67,7 @@ export function Step({ icon, title, label, end, selected, onSelect, children }: 
     >
       <div
         data-selected={selected ? "" : undefined}
-        className="relative rounded-lg border border-border bg-card transition-colors duration-100 hover:border-checkbox-border data-selected:border-focus data-selected:shadow-[0_0_0_1px_var(--color-focus)] motion-reduce:transition-none"
+        className="relative rounded-lg border border-border bg-card transition-colors duration-100 data-selected:border-focus data-selected:shadow-[0_0_0_1px_var(--color-focus)] motion-reduce:transition-none"
       >
         <div className="flex h-[calc(var(--spacing-control)+10px)] items-center gap-2.5 px-2.5">
           <StepIcon>{icon}</StepIcon>

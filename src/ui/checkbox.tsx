@@ -12,7 +12,7 @@ export function Checkbox({ children, className, ...props }: CheckboxProps) {
   const box = (
     <SdkCheckbox
       className={cn(
-        "group grid size-4 shrink-0 place-items-center rounded-sm border border-checkbox-border bg-surface",
+        "group grid size-4 shrink-0 place-items-center rounded-sm border border-border bg-surface",
         "data-checked:border-accent data-checked:bg-accent data-indeterminate:border-accent data-indeterminate:bg-accent",
         "data-disabled:opacity-40",
         focusRing,

@@ -39,19 +39,29 @@ Vite, React 19 with the React Compiler, strict TypeScript, Tailwind 4, TanStack 
 
 ## Layers
 
-The higher a surface sits in the stack, the lighter it is. A card inside a card inside a layout is lighter than its parent card, never darker. The steps live in `LAYERS` in `scripts/gen-tokens.mjs`:
+The higher a surface sits in the stack, the lighter it is, in three steps and no more. A card inside a panel is lighter than the panel; a card inside that card stays on the card's step and shows by its border. The steps live in `LAYERS` in `scripts/gen-tokens.mjs`:
 
-| Layer    | Token       | What sits there                                                | Dark        | Light  |
-| -------- | ----------- | -------------------------------------------------------------- | ----------- | ------ |
-| 0        | `bg-bg`     | the window, the page, the screen frame                         | Gray1       | Gray13 |
-| 1        | `bg-panel`  | a panel in the window: list, chat, side panel, catalog section | Gray2       | white  |
-| 2        | `bg-card`   | a card in a panel: ask, review, step, tile, gantt bar          | Gray2–Gray3 | white  |
-| 3        | `bg-raised` | a card or a key inside a card                                  | Gray3       | white  |
-| over all | `bg-popup`  | menus, selects, dialogs, toasts, floating buttons              | Gray3       | white  |
+| Layer    | Token      | What sits there                                                               | Dark  | Light  |
+| -------- | ---------- | ----------------------------------------------------------------------------- | ----- | ------ |
+| 0        | `bg-bg`    | the window, the page, the screen frame                                        | Gray1 | Gray13 |
+| 1        | `bg-panel` | a panel in the window: list, chat, side panel, catalog section                | Gray2 | white  |
+| 2        | `bg-card`  | a card in a panel, and any card inside it: ask, review, step, tile, gantt bar | Gray3 | white  |
+| over all | `bg-popup` | menus, selects, dialogs, toasts, floating buttons                             | Gray3 | white  |
 
-- Pick the token by where the surface sits, not by what it is: a stat tile on a page section is a card, the same tile inside a card is raised.
+Few greys: each theme uses five for fills and lines, all palette steps, and nothing in between.
+
+| Grey                                                          | Dark  | Light                                    |
+| ------------------------------------------------------------- | ----- | ---------------------------------------- |
+| window, wells, table grid                                     | Gray1 | Gray13 (also stripes, code blocks)       |
+| panel, stripes                                                | Gray2 | white (every surface)                    |
+| card, popup, tooltip, info banner, separator, chart grid      | Gray3 | Gray12 (separator, neutral badge, grids) |
+| popup edge, inactive selection, progress track, neutral badge | Gray4 | Gray11                                   |
+| control borders: inputs, checkboxes, tabs, switch track       | Gray5 | Gray9                                    |
+
+- Pick the token by where the surface sits, not by what it is: a stat tile on a page section is a card.
 - Light can't go past white, so from the panel up a card shows by its `border-separator`. Keep that border on every card.
-- `bg-hover` and `bg-pressed` are overlays (white in dark, black in light), so a hover, a chip or a quiet tile reads one step up from whatever it sits on. Don't use them as a layer.
+- A card that can land inside another card (a gantt bar, a nested tile) takes `border-popup-border`, the edge for anything on the Gray3 step, so it still shows in dark.
+- One quiet fill: chips, step icons, mentions and message bubbles use `bg-hover`. It and `bg-pressed` are overlays (white in dark, black in light), so they read one step up from whatever they sit on. Don't add another grey for a small fill, and don't use them as a layer.
 - `bg-surface` is for controls: inputs, secondary buttons, checkboxes. It has no fill in dark and is white in light, so a control takes the layer it sits on.
 - Wells that show content (editor, diff, terminal, code blocks) keep their editor colours and are not layers.
 

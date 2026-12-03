@@ -31,7 +31,7 @@ export function SegmentedControl({ options, onValueChange, className, ...props }
       <SegmentedControlIndicator
         className={cn(
           "absolute top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width)",
-          "rounded-sm border border-checkbox-border bg-hover not-data-visible:hidden",
+          "rounded-sm border border-border bg-hover not-data-visible:hidden",
           "transition-[left,width] duration-150 motion-reduce:transition-none",
         )}
       />

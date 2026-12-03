@@ -71,7 +71,6 @@
   --color-bg: var(--bg);
   --color-panel: var(--panel);
   --color-card: var(--card);
-  --color-raised: var(--raised);
   --color-popup: var(--popup);
   --color-surface: var(--surface);
   --color-hover: var(--hover);
@@ -79,7 +78,6 @@
   --color-border: var(--border);
   --color-separator: var(--separator);
   --color-popup-border: var(--popup-border);
-  --color-checkbox-border: var(--checkbox-border);
   --color-fg: var(--text);
   --color-muted: var(--text-muted);
   --color-disabled: var(--text-disabled);
@@ -227,7 +225,7 @@
   --progress-fill: var(--blue-4);
   --progress-passed: var(--green-6);
   --progress-failed: var(--red-5);
-  --code-block-bg: color-mix(in srgb, var(--gray-5) 4%, var(--gray-14));
+  --code-block-bg: var(--gray-13);
   --code-block-border: var(--gray-12);
   --banner-fg: var(--gray-1);
   --banner-info-bg: var(--gray-14);
@@ -266,8 +264,8 @@
    light theme. Every pair is at least 5.3:1. */
 :root,
 [data-theme="dark"] {
-  --badge-neutral: #47484a;
-  --badge-neutral-fg: #e3e3e7;
+  --badge-neutral: var(--gray-4);
+  --badge-neutral-fg: var(--gray-12);
   --badge-info: #1d365b;
   --badge-info-fg: #a9c8ff;
   --badge-success: #0f5a3c;
@@ -278,8 +276,8 @@
   --badge-error-fg: #f7c6c8;
 }
 [data-theme="light"] {
-  --badge-neutral: #e6e7ea;
-  --badge-neutral-fg: #3d3f43;
+  --badge-neutral: var(--gray-12);
+  --badge-neutral-fg: var(--gray-3);
   --badge-info: #dce7fd;
   --badge-info-fg: #2753b8;
   --badge-success: #d8efdf;

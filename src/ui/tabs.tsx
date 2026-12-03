@@ -39,7 +39,7 @@ export function TabsList({
       {...props}
     >
       {variant === "pill" ? (
-        <TabsIndicator className="absolute top-(--active-tab-top) left-(--active-tab-left) h-(--active-tab-height) w-(--active-tab-width) rounded-sm border border-checkbox-border bg-hover not-data-visible:hidden data-[activation-direction=none]:transition-none transition-[left,width] duration-150 motion-reduce:transition-none" />
+        <TabsIndicator className="absolute top-(--active-tab-top) left-(--active-tab-left) h-(--active-tab-height) w-(--active-tab-width) rounded-sm border border-border bg-hover not-data-visible:hidden data-[activation-direction=none]:transition-none transition-[left,width] duration-150 motion-reduce:transition-none" />
       ) : null}
       {children}
       {variant === "line" ? (

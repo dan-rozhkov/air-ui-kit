@@ -185,7 +185,7 @@ export function Gantt({
                   <span aria-hidden="true" className="relative min-w-0 overflow-hidden">
                     <span
                       className={cn(
-                        "absolute top-1/2 z-20 inline-flex h-7 min-w-max -translate-y-1/2 items-center gap-2 rounded-md border border-separator bg-card pr-3 pl-2 whitespace-nowrap shadow-xs",
+                        "absolute top-1/2 z-20 inline-flex h-7 min-w-max -translate-y-1/2 items-center gap-2 rounded-md border border-popup-border bg-card pr-3 pl-2 whitespace-nowrap shadow-xs",
                         "transition-colors duration-100 group-hover/step:bg-hover motion-reduce:transition-none",
                         "group-aria-current/step:border-accent",
                         quiet && "text-muted",
