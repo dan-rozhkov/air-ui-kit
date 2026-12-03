@@ -636,6 +636,9 @@ test("review screen lists notifications in the right sidebar", async ({ page }) 
   await expect(
     page.getByRole("article", { name: "Review: Order delay emails, 3-email sequence" }),
   ).toBeVisible();
+  await expect(page.getByRole("table", { name: "Emails" })).toContainText(
+    "Sorry for the wait. Want a refund?",
+  );
 });
 
 test("overview screen counts tasks by status", async ({ page }) => {

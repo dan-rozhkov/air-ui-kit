@@ -8,6 +8,7 @@ import { cn, focusRing } from "@/ui/cn";
 import { DocumentIcon, MailIcon, SettingsIcon } from "@/ui/icons";
 import { ReviewCard } from "@/ui/review-card";
 import { StatusIcon, type WorkStatus } from "@/ui/status-icon";
+import { type Column, DataTable } from "@/ui/table";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/ui/tabs";
 import { ToolbarButton } from "@/ui/toolbar";
 import { Tooltip } from "@/ui/tooltip";
@@ -28,22 +29,35 @@ const emails = [
   { n: 3, subject: "Sorry for the wait. Want a refund?", when: "5 days late" },
 ];
 
+type Email = (typeof emails)[number];
+
+const emailColumns: Column<Email>[] = [
+  {
+    key: "n",
+    header: "#",
+    width: "3rem",
+    cell: (email) => <span className="text-muted tabular-nums">{email.n}</span>,
+  },
+  {
+    key: "subject",
+    header: "Subject",
+    cell: (email) => <span className="block truncate">{email.subject}</span>,
+  },
+  {
+    key: "when",
+    header: "Sent",
+    cell: (email) => <span className="text-muted">{email.when}</span>,
+  },
+];
+
 function EmailList() {
   return (
-    <ol
+    <DataTable
       aria-label="Emails"
-      className="divide-y divide-separator rounded-md border border-separator"
-    >
-      {emails.map((email) => (
-        <li key={email.n} className="flex h-11 items-center gap-3 px-3 text-sm">
-          <span className="grid size-5 shrink-0 place-items-center rounded-full bg-hover text-xs text-muted tabular-nums">
-            {email.n}
-          </span>
-          <span className="min-w-0 truncate">{email.subject}</span>
-          <span className="ml-auto shrink-0 text-xs text-muted">{email.when}</span>
-        </li>
-      ))}
-    </ol>
+      columns={emailColumns}
+      rows={emails}
+      rowId={(email) => String(email.n)}
+    />
   );
 }
 

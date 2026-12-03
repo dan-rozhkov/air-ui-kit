@@ -264,9 +264,8 @@ function OverviewPanel() {
             <Gantt
               aria-label="Steps today"
               from={t(11, 50)}
-              to={t(18, 0)}
+              to={t(18, 30)}
               now={NOW}
-              listWidth={240}
               steps={steps
                 .slice(0, 6)
                 .map((step) => ({ ...step, owner: <OwnerMark owner={step.owner} /> }))}
