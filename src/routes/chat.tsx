@@ -418,7 +418,7 @@ function TaskHeader({ phase }: { phase: Phase }) {
             <span className="sr-only">Done:</span>
           </>
         ) : (
-          <Spinner className="text-link" />
+          <Spinner className="text-fg" />
         )}
         <h2 className="truncate font-medium">Fix discount rounding</h2>
       </span>

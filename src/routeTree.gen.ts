@@ -24,18 +24,25 @@ import { Route as CommandRouteImport } from './routes/command'
 import { Route as DialogRouteImport } from './routes/dialog'
 import { Route as DiffRouteImport } from './routes/diff'
 import { Route as EnvRouteImport } from './routes/env'
+import { Route as GanttRouteImport } from './routes/gantt'
 import { Route as InboxRouteImport } from './routes/inbox'
 import { Route as InputRouteImport } from './routes/input'
 import { Route as InviteRouteImport } from './routes/invite'
 import { Route as MenuRouteImport } from './routes/menu'
 import { Route as MeterRouteImport } from './routes/meter'
+import { Route as NotchRouteImport } from './routes/notch'
+import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as PermissionRouteImport } from './routes/permission'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as PromptRouteImport } from './routes/prompt'
 import { Route as RadioRouteImport } from './routes/radio'
 import { Route as ResizableRouteImport } from './routes/resizable'
+import { Route as ReviewRouteImport } from './routes/review'
+import { Route as ReviewCardRouteImport } from './routes/review-card'
+import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as SegmentedRouteImport } from './routes/segmented'
 import { Route as SelectRouteImport } from './routes/select'
+import { Route as StatusRouteImport } from './routes/status'
 import { Route as SwitchRouteImport } from './routes/switch'
 import { Route as TableRouteImport } from './routes/table'
 import { Route as TabsRouteImport } from './routes/tabs'
@@ -122,6 +129,11 @@ const EnvRoute = EnvRouteImport.update({
   path: '/env',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GanttRoute = GanttRouteImport.update({
+  id: '/gantt',
+  path: '/gantt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InboxRoute = InboxRouteImport.update({
   id: '/inbox',
   path: '/inbox',
@@ -145,6 +157,16 @@ const MenuRoute = MenuRouteImport.update({
 const MeterRoute = MeterRouteImport.update({
   id: '/meter',
   path: '/meter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotchRoute = NotchRouteImport.update({
+  id: '/notch',
+  path: '/notch',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OverviewRoute = OverviewRouteImport.update({
+  id: '/overview',
+  path: '/overview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PermissionRoute = PermissionRouteImport.update({
@@ -172,6 +194,21 @@ const ResizableRoute = ResizableRouteImport.update({
   path: '/resizable',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReviewRoute = ReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewCardRoute = ReviewCardRouteImport.update({
+  id: '/review-card',
+  path: '/review-card',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScheduleRoute = ScheduleRouteImport.update({
+  id: '/schedule',
+  path: '/schedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SegmentedRoute = SegmentedRouteImport.update({
   id: '/segmented',
   path: '/segmented',
@@ -180,6 +217,11 @@ const SegmentedRoute = SegmentedRouteImport.update({
 const SelectRoute = SelectRouteImport.update({
   id: '/select',
   path: '/select',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SwitchRoute = SwitchRouteImport.update({
@@ -249,18 +291,25 @@ export interface FileRoutesByFullPath {
   '/dialog': typeof DialogRoute
   '/diff': typeof DiffRoute
   '/env': typeof EnvRoute
+  '/gantt': typeof GanttRoute
   '/inbox': typeof InboxRoute
   '/input': typeof InputRoute
   '/invite': typeof InviteRoute
   '/menu': typeof MenuRoute
   '/meter': typeof MeterRoute
+  '/notch': typeof NotchRoute
+  '/overview': typeof OverviewRoute
   '/permission': typeof PermissionRoute
   '/progress': typeof ProgressRoute
   '/prompt': typeof PromptRoute
   '/radio': typeof RadioRoute
   '/resizable': typeof ResizableRoute
+  '/review': typeof ReviewRoute
+  '/review-card': typeof ReviewCardRoute
+  '/schedule': typeof ScheduleRoute
   '/segmented': typeof SegmentedRoute
   '/select': typeof SelectRoute
+  '/status': typeof StatusRoute
   '/switch': typeof SwitchRoute
   '/table': typeof TableRoute
   '/tabs': typeof TabsRoute
@@ -288,18 +337,25 @@ export interface FileRoutesByTo {
   '/dialog': typeof DialogRoute
   '/diff': typeof DiffRoute
   '/env': typeof EnvRoute
+  '/gantt': typeof GanttRoute
   '/inbox': typeof InboxRoute
   '/input': typeof InputRoute
   '/invite': typeof InviteRoute
   '/menu': typeof MenuRoute
   '/meter': typeof MeterRoute
+  '/notch': typeof NotchRoute
+  '/overview': typeof OverviewRoute
   '/permission': typeof PermissionRoute
   '/progress': typeof ProgressRoute
   '/prompt': typeof PromptRoute
   '/radio': typeof RadioRoute
   '/resizable': typeof ResizableRoute
+  '/review': typeof ReviewRoute
+  '/review-card': typeof ReviewCardRoute
+  '/schedule': typeof ScheduleRoute
   '/segmented': typeof SegmentedRoute
   '/select': typeof SelectRoute
+  '/status': typeof StatusRoute
   '/switch': typeof SwitchRoute
   '/table': typeof TableRoute
   '/tabs': typeof TabsRoute
@@ -328,18 +384,25 @@ export interface FileRoutesById {
   '/dialog': typeof DialogRoute
   '/diff': typeof DiffRoute
   '/env': typeof EnvRoute
+  '/gantt': typeof GanttRoute
   '/inbox': typeof InboxRoute
   '/input': typeof InputRoute
   '/invite': typeof InviteRoute
   '/menu': typeof MenuRoute
   '/meter': typeof MeterRoute
+  '/notch': typeof NotchRoute
+  '/overview': typeof OverviewRoute
   '/permission': typeof PermissionRoute
   '/progress': typeof ProgressRoute
   '/prompt': typeof PromptRoute
   '/radio': typeof RadioRoute
   '/resizable': typeof ResizableRoute
+  '/review': typeof ReviewRoute
+  '/review-card': typeof ReviewCardRoute
+  '/schedule': typeof ScheduleRoute
   '/segmented': typeof SegmentedRoute
   '/select': typeof SelectRoute
+  '/status': typeof StatusRoute
   '/switch': typeof SwitchRoute
   '/table': typeof TableRoute
   '/tabs': typeof TabsRoute
@@ -369,18 +432,25 @@ export interface FileRouteTypes {
     | '/dialog'
     | '/diff'
     | '/env'
+    | '/gantt'
     | '/inbox'
     | '/input'
     | '/invite'
     | '/menu'
     | '/meter'
+    | '/notch'
+    | '/overview'
     | '/permission'
     | '/progress'
     | '/prompt'
     | '/radio'
     | '/resizable'
+    | '/review'
+    | '/review-card'
+    | '/schedule'
     | '/segmented'
     | '/select'
+    | '/status'
     | '/switch'
     | '/table'
     | '/tabs'
@@ -408,18 +478,25 @@ export interface FileRouteTypes {
     | '/dialog'
     | '/diff'
     | '/env'
+    | '/gantt'
     | '/inbox'
     | '/input'
     | '/invite'
     | '/menu'
     | '/meter'
+    | '/notch'
+    | '/overview'
     | '/permission'
     | '/progress'
     | '/prompt'
     | '/radio'
     | '/resizable'
+    | '/review'
+    | '/review-card'
+    | '/schedule'
     | '/segmented'
     | '/select'
+    | '/status'
     | '/switch'
     | '/table'
     | '/tabs'
@@ -447,18 +524,25 @@ export interface FileRouteTypes {
     | '/dialog'
     | '/diff'
     | '/env'
+    | '/gantt'
     | '/inbox'
     | '/input'
     | '/invite'
     | '/menu'
     | '/meter'
+    | '/notch'
+    | '/overview'
     | '/permission'
     | '/progress'
     | '/prompt'
     | '/radio'
     | '/resizable'
+    | '/review'
+    | '/review-card'
+    | '/schedule'
     | '/segmented'
     | '/select'
+    | '/status'
     | '/switch'
     | '/table'
     | '/tabs'
@@ -487,18 +571,25 @@ export interface RootRouteChildren {
   DialogRoute: typeof DialogRoute
   DiffRoute: typeof DiffRoute
   EnvRoute: typeof EnvRoute
+  GanttRoute: typeof GanttRoute
   InboxRoute: typeof InboxRoute
   InputRoute: typeof InputRoute
   InviteRoute: typeof InviteRoute
   MenuRoute: typeof MenuRoute
   MeterRoute: typeof MeterRoute
+  NotchRoute: typeof NotchRoute
+  OverviewRoute: typeof OverviewRoute
   PermissionRoute: typeof PermissionRoute
   ProgressRoute: typeof ProgressRoute
   PromptRoute: typeof PromptRoute
   RadioRoute: typeof RadioRoute
   ResizableRoute: typeof ResizableRoute
+  ReviewRoute: typeof ReviewRoute
+  ReviewCardRoute: typeof ReviewCardRoute
+  ScheduleRoute: typeof ScheduleRoute
   SegmentedRoute: typeof SegmentedRoute
   SelectRoute: typeof SelectRoute
+  StatusRoute: typeof StatusRoute
   SwitchRoute: typeof SwitchRoute
   TableRoute: typeof TableRoute
   TabsRoute: typeof TabsRoute
@@ -618,6 +709,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnvRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gantt': {
+      id: '/gantt'
+      path: '/gantt'
+      fullPath: '/gantt'
+      preLoaderRoute: typeof GanttRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/inbox': {
       id: '/inbox'
       path: '/inbox'
@@ -651,6 +749,20 @@ declare module '@tanstack/react-router' {
       path: '/meter'
       fullPath: '/meter'
       preLoaderRoute: typeof MeterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notch': {
+      id: '/notch'
+      path: '/notch'
+      fullPath: '/notch'
+      preLoaderRoute: typeof NotchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/overview': {
+      id: '/overview'
+      path: '/overview'
+      fullPath: '/overview'
+      preLoaderRoute: typeof OverviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/permission': {
@@ -688,6 +800,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResizableRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/review': {
+      id: '/review'
+      path: '/review'
+      fullPath: '/review'
+      preLoaderRoute: typeof ReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/review-card': {
+      id: '/review-card'
+      path: '/review-card'
+      fullPath: '/review-card'
+      preLoaderRoute: typeof ReviewCardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/schedule': {
+      id: '/schedule'
+      path: '/schedule'
+      fullPath: '/schedule'
+      preLoaderRoute: typeof ScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/segmented': {
       id: '/segmented'
       path: '/segmented'
@@ -700,6 +833,13 @@ declare module '@tanstack/react-router' {
       path: '/select'
       fullPath: '/select'
       preLoaderRoute: typeof SelectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/switch': {
@@ -791,18 +931,25 @@ const rootRouteChildren: RootRouteChildren = {
   DialogRoute: DialogRoute,
   DiffRoute: DiffRoute,
   EnvRoute: EnvRoute,
+  GanttRoute: GanttRoute,
   InboxRoute: InboxRoute,
   InputRoute: InputRoute,
   InviteRoute: InviteRoute,
   MenuRoute: MenuRoute,
   MeterRoute: MeterRoute,
+  NotchRoute: NotchRoute,
+  OverviewRoute: OverviewRoute,
   PermissionRoute: PermissionRoute,
   ProgressRoute: ProgressRoute,
   PromptRoute: PromptRoute,
   RadioRoute: RadioRoute,
   ResizableRoute: ResizableRoute,
+  ReviewRoute: ReviewRoute,
+  ReviewCardRoute: ReviewCardRoute,
+  ScheduleRoute: ScheduleRoute,
   SegmentedRoute: SegmentedRoute,
   SelectRoute: SelectRoute,
+  StatusRoute: StatusRoute,
   SwitchRoute: SwitchRoute,
   TableRoute: TableRoute,
   TabsRoute: TabsRoute,

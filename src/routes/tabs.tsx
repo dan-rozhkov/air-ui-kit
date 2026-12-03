@@ -29,6 +29,26 @@ function TabsPage() {
           </TabsPanel>
         </Tabs>
       </Section>
+      <Section title="Pill tabs: a task's sections">
+        <Tabs defaultValue="asks" className="w-full">
+          <TabsList variant="pill" aria-label="Task sections">
+            <TabsTab value="asks">
+              Asks <span className="ml-1.5 text-muted">1</span>
+            </TabsTab>
+            <TabsTab value="activity">Activity</TabsTab>
+            <TabsTab value="outcomes">Outcomes</TabsTab>
+          </TabsList>
+          <TabsPanel value="asks" className="pt-3 text-muted">
+            Claude asked which rounding rule refunds follow
+          </TabsPanel>
+          <TabsPanel value="activity" className="pt-3 text-muted">
+            Claude edited Discount.kt · 25 min ago
+          </TabsPanel>
+          <TabsPanel value="outcomes" className="pt-3 text-muted">
+            PR #318 with the rounding fix
+          </TabsPanel>
+        </Tabs>
+      </Section>
     </Page>
   );
 }

@@ -47,7 +47,7 @@ const marker: Record<StepStatus | "none", string> = {
   complete: "mt-0.5 size-4 border-success bg-success text-bg",
   failed: "mt-0.5 size-4 border-error bg-error text-bg",
   current:
-    "mt-0.5 size-4 animate-spin border-2 border-accent border-t-transparent motion-reduce:animate-none motion-reduce:border-t-accent/40",
+    "mt-0.5 size-4 animate-spin border-2 border-fg border-t-transparent motion-reduce:animate-none motion-reduce:border-t-fg/40",
   upcoming: "mt-0.5 size-4 border-checkbox-border",
   // 8px dot, centred on the 20px title line like the 16px markers.
   none: "mx-1 mt-1.5 size-2 border-muted",
@@ -62,7 +62,7 @@ const connector: Record<StepStatus | "none", string> = {
 };
 
 // Agent step: 16px marker, done steps get a green check, a failed one a red
-// mark, the running step a spinning accent ring, the ones still to come a grey
+// mark, the running step a spinning ring in the text colour, the ones still to come a grey
 // ring. A line joins them through the gap to the next step.
 export function TimelineItem({
   title,

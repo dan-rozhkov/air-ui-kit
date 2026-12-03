@@ -9,7 +9,7 @@ export { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "./menu"
 export { PromptInput, PromptMessage, type PromptSuggestion, type PromptTrigger } from "./prompt";
 export { Resizable, ResizableHandle, ResizablePanel } from "./resizable";
 export { Select } from "./select";
-export { Tabs, TabsList, TabsPanel, TabsTab } from "./tabs";
+export { Tabs, TabsList, TabsPanel, TabsTab, type TabsVariant } from "./tabs";
 export { Textarea } from "./textarea";
 export { type StepStatus, Timeline, TimelineItem } from "./timeline";
 export { Toolbar, ToolbarButton, ToolbarSeparator, ToolbarToggle } from "./toolbar";
@@ -56,6 +56,10 @@ export {
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
+  type CountRow,
+  CountTable,
+  DayColumns,
+  type DayValue,
   chartAxis,
   chartBarRadius,
   chartGap,
@@ -65,3 +69,7 @@ export {
   StatTile,
   useChartAnimation,
 } from "./chart";
+export { formatClock, Gantt, type GanttStep } from "./gantt";
+export { ReviewCard } from "./review-card";
+export { StatusIcon, statusColors, statusLabels, type WorkStatus } from "./status-icon";
+export { NotchPanel, type NotchItem } from "./notch";

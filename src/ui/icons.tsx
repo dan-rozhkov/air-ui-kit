@@ -364,3 +364,37 @@ export const TagIcon = (p: IconProps) => (
     <circle cx="5" cy="5" r="1" />
   </Icon>
 );
+/** List view: three rows with a bullet each. */
+export const ListIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 4h8M6 8h8M6 12h8M2.5 4h.5M2.5 8h.5M2.5 12h.5" />
+  </Icon>
+);
+/** Board view: three columns of cards. */
+export const BoardIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="1.5" y="2.5" width="3.5" height="8" rx="1" />
+    <rect x="6.25" y="2.5" width="3.5" height="11" rx="1" />
+    <rect x="11" y="2.5" width="3.5" height="5.5" rx="1" />
+  </Icon>
+);
+/** Timeline view: bars that start further right row by row. */
+export const GanttIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2.5 3.5h5M5 8h6M8.5 12.5h5" strokeWidth="2" />
+  </Icon>
+);
+/** A calendar page. */
+export const CalendarIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="2" y="3" width="12" height="11" rx="1.5" />
+    <path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" />
+  </Icon>
+);
+/** An envelope, for an email. */
+export const MailIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="1.5" y="3" width="13" height="10" rx="1.5" />
+    <path d="m2 4 6 5 6-5" />
+  </Icon>
+);

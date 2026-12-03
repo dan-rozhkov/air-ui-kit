@@ -515,3 +515,104 @@ export function SeriesLegend({ config, indicator = "square", className }: Series
     </ul>
   );
 }
+
+export type DayValue = {
+  label: string;
+  value: number;
+  /** Today: its label in full text colour. */ current?: boolean;
+};
+
+type DayColumnsProps = {
+  /** Names the figure, like "Completed tasks per day". Each day's value is read out after it. */
+  "aria-label": string;
+  days: DayValue[];
+  /** The tallest column, in px. 88 by default. */
+  height?: number;
+  color?: string;
+  className?: string;
+};
+
+/**
+ * One rounded column per day with the day under it, for a week at a glance. A day
+ * with nothing shows a short flat stub, so the gap reads as zero and not as missing.
+ */
+export function DayColumns({
+  "aria-label": label,
+  days,
+  height = 88,
+  color = "var(--color-chart-1)",
+  className,
+}: DayColumnsProps) {
+  const max = Math.max(...days.map((d) => d.value), 1);
+  const summary = days.map((d) => `${d.label} ${d.value}`).join(", ");
+  return (
+    // A list of spans reads as one picture; an <img> can't hold them.
+    <div
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+      role="img"
+      aria-label={`${label}: ${summary}`}
+      data-slot="day-columns"
+      className={cn("flex items-end justify-between gap-2", className)}
+    >
+      {days.map((day) => (
+        <div key={day.label} className="flex min-w-0 flex-1 flex-col items-center gap-2">
+          <div className="flex w-full items-end justify-center" style={{ height }}>
+            {day.value > 0 ? (
+              <span
+                className="w-5 rounded-md"
+                style={{ height: Math.max((day.value / max) * height, 10), background: color }}
+              />
+            ) : (
+              <span className="h-0.5 w-5 rounded-full bg-border" />
+            )}
+          </div>
+          <span className={cn("text-xs text-muted", day.current && "font-medium text-fg")}>
+            {day.label}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export type CountRow = { key: string; label: ReactNode; value: number; icon: ReactNode };
+
+type CountTableProps = {
+  /** The two column headings, like ["Status", "Task count"]. */
+  columns: [string, string];
+  rows: CountRow[];
+  caption?: string;
+  className?: string;
+};
+
+/** A legend that counts: a marker and a name on the left, the number on the right. */
+export function CountTable({ columns, rows, caption, className }: CountTableProps) {
+  return (
+    <table data-slot="count-table" className={cn("w-full text-sm", className)}>
+      {caption ? <caption className="sr-only">{caption}</caption> : null}
+      <thead>
+        <tr className="text-left text-muted">
+          <th scope="col" className="h-8 font-normal">
+            {columns[0]}
+          </th>
+          <th scope="col" className="h-8 text-right font-normal">
+            {columns[1]}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.key}>
+            <th scope="row" className="h-8 text-left font-normal">
+              <span className="flex items-center gap-2.5">
+                <span className="flex shrink-0">{row.icon}</span>
+                {row.label}
+              </span>
+            </th>
+            <td className="h-8 text-right tabular-nums">{row.value}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

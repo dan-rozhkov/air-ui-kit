@@ -1,0 +1,92 @@
+import { type AgentName, AgentMark } from "@/catalog/agents";
+import { currentUser } from "@/catalog/air-shell";
+import { Avatar } from "@/ui/avatar";
+import type { GanttStep } from "@/ui/gantt";
+
+// Today's steps across shop-api, for the timeline and overview screens.
+
+export const t = (h: number, m: number) => h * 60 + m;
+
+export type Owner = { agent: AgentName } | { person: string };
+
+export type Step = Omit<GanttStep, "owner"> & { owner: Owner; task: string };
+
+const rounding = "Fix discount rounding";
+
+export const steps: Step[] = [
+  {
+    id: "read",
+    title: "Read the cart tests",
+    status: "done",
+    start: t(12, 0),
+    end: t(13, 30),
+    owner: { agent: "Claude" },
+    task: rounding,
+  },
+  {
+    id: "repro",
+    title: "Reproduce the cent-off total",
+    status: "done",
+    start: t(13, 0),
+    end: t(14, 30),
+    owner: { agent: "Claude" },
+    task: rounding,
+  },
+  {
+    id: "patch",
+    title: "Patch the rounding in Discount.kt",
+    status: "done",
+    start: t(13, 30),
+    end: t(15, 5),
+    owner: { agent: "Claude" },
+    task: rounding,
+  },
+  {
+    id: "rule",
+    title: "Pick a rounding rule for refunds",
+    status: "needs",
+    start: t(14, 30),
+    end: t(16, 20),
+    owner: { person: currentUser },
+    task: rounding,
+  },
+  {
+    id: "suite",
+    title: "Run the checkout test suite",
+    status: "progress",
+    start: t(14, 50),
+    end: t(16, 30),
+    owner: { agent: "Codex" },
+    task: rounding,
+  },
+  {
+    id: "pr",
+    title: "Review PR #318, the rounding fix",
+    status: "review",
+    start: t(15, 30),
+    end: t(17, 20),
+    owner: { person: "Mira Holm" },
+    task: rounding,
+  },
+  {
+    id: "ktor",
+    title: "Update the Ktor client to 3.2",
+    status: "queued",
+    start: t(16, 10),
+    end: t(17, 50),
+    owner: { agent: "Junie" },
+    task: "Upgrade Ktor to 3.2",
+  },
+];
+
+export const NOW = t(15, 10);
+
+export function OwnerMark({ owner, size = "sm" }: { owner: Owner; size?: "sm" | "md" }) {
+  if ("agent" in owner) return <AgentMark name={owner.agent} />;
+  return <Avatar name={owner.person} size={size} />;
+}
+
+export function ownerName(owner: Owner) {
+  if ("agent" in owner) return owner.agent;
+  return owner.person === currentUser ? "You" : owner.person;
+}

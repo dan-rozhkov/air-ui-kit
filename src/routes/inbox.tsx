@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
+import { type AgentName, AgentMark } from "@/catalog/agents";
 import { AirRail, currentUser, SideToolbar } from "@/catalog/air-shell";
 import { Avatar } from "@/ui/avatar";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { cn, focusRing } from "@/ui/cn";
-import { ClaudeLogo, CodexLogo, GeminiLogo, JunieLogo } from "@/ui/agent-icons";
 import {
   BranchIcon,
   BulbIcon,
@@ -26,7 +26,6 @@ import {
   PullRequestIcon,
   ReturnIcon,
   SlidersIcon,
-  SnoozeIcon,
   TagIcon,
   UserPlusIcon,
 } from "@/ui/icons";
@@ -34,6 +33,7 @@ import { Input } from "@/ui/input";
 import { PromptInput } from "@/ui/prompt";
 import { SegmentedControl } from "@/ui/segmented";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/ui/tabs";
+import { StatusIcon, type WorkStatus } from "@/ui/status-icon";
 import { Toolbar, ToolbarButton } from "@/ui/toolbar";
 import { Tooltip } from "@/ui/tooltip";
 
@@ -41,97 +41,7 @@ export const Route = createFileRoute("/inbox")({ component: InboxPage });
 
 // ---------- Status, agents, chips ----------
 
-type Status = "needs" | "review" | "progress" | "queued" | "snoozed" | "done";
-
-/** Group status marks: each is a 16px drawing in its own colour. */
-function StatusIcon({ status }: { status: Status }) {
-  const common = { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": true } as const;
-  switch (status) {
-    case "needs":
-      return (
-        <svg {...common} className="shrink-0 text-accent">
-          <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          <circle cx="8" cy="8" r="3" fill="currentColor" />
-        </svg>
-      );
-    case "review":
-      return (
-        <svg {...common} className="shrink-0 text-chart-4">
-          <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          <path
-            d="M5.5 4.75h5M5.5 11.25h5M6 4.75c0 2 4 2.25 4 3.25S6 9.25 6 11.25M10 4.75c0 2-4 2.25-4 3.25s4 1.25 4 3.25"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.1"
-            strokeLinecap="round"
-          />
-        </svg>
-      );
-    case "progress":
-      return (
-        <svg {...common} className="shrink-0 text-chart-2">
-          <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor" />
-        </svg>
-      );
-    case "queued":
-      return (
-        <svg {...common} className="shrink-0 text-muted">
-          <circle
-            cx="8"
-            cy="8"
-            r="6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeDasharray="1.6 2.1"
-          />
-        </svg>
-      );
-    case "snoozed":
-      return <SnoozeIcon className="shrink-0 text-muted" />;
-    case "done":
-      return (
-        <svg {...common} className="shrink-0 text-success">
-          <circle cx="8" cy="8" r="6.5" fill="currentColor" />
-          <path
-            d="m5.25 8.25 1.9 1.9 3.6-3.9"
-            fill="none"
-            stroke="var(--panel)"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      );
-  }
-}
-
-// Agents are the kit's coding agents; logos stay one colour on a tinted square.
-const agents = {
-  Claude: { icon: <ClaudeLogo />, hue: "text-chart-2 bg-chart-2/15" },
-  Codex: { icon: <CodexLogo />, hue: "text-fg bg-hover" },
-  Junie: { icon: <JunieLogo />, hue: "text-chart-5 bg-chart-5/15" },
-  Gemini: { icon: <GeminiLogo />, hue: "text-chart-1 bg-chart-1/15" },
-} as const;
-type AgentName = keyof typeof agents;
-
-/** An agent: its logo on a tinted circle, the size of a small avatar. */
-function AgentMark({ name, className }: { name: AgentName; className?: string }) {
-  const agent = agents[name];
-  return (
-    <span
-      title={name}
-      className={cn(
-        "inline-grid size-5 shrink-0 place-items-center rounded-full [&_svg]:size-3",
-        agent.hue,
-        className,
-      )}
-    >
-      {agent.icon}
-    </span>
-  );
-}
+type Status = WorkStatus;
 
 const me = currentUser;
 

@@ -112,7 +112,7 @@ function PromptPage() {
           <output className="flex h-row items-center gap-2 px-1 text-xs text-muted empty:hidden">
             {running ? (
               <>
-                <span className="size-3 animate-spin rounded-full border-2 border-accent border-t-transparent motion-reduce:animate-none" />
+                <span className="size-3 animate-spin rounded-full border-2 border-fg border-t-transparent motion-reduce:animate-none" />
                 {agent.name} is working…
               </>
             ) : null}

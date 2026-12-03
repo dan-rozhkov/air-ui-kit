@@ -47,7 +47,9 @@ import {
   chartGap,
   useChartAnimation,
 } from "@/ui/chart";
+import { CountTable, DayColumns } from "@/ui/chart";
 import { SegmentedControl } from "@/ui/segmented";
+import { StatusIcon, statusLabels, type WorkStatus } from "@/ui/status-icon";
 import { type Column, DataTable, type Sort, sortRows } from "@/ui/table";
 
 export const Route = createFileRoute("/chart")({ component: ChartPage });
@@ -104,6 +106,7 @@ function ChartPage() {
       <Acceptance />
       <TopConsumers />
       <ConsumptionReport />
+      <WeekColumns />
     </Page>
   );
 }
@@ -427,6 +430,44 @@ function ConsumptionReport() {
           rowId={(c) => c.id}
           sort={sort}
           onSortChange={setSort}
+        />
+      </div>
+    </Section>
+  );
+}
+
+const taskCounts: [WorkStatus, number][] = [
+  ["needs", 5],
+  ["review", 1],
+  ["progress", 2],
+  ["queued", 2],
+];
+
+function WeekColumns() {
+  return (
+    <Section title="Day columns and count table · Tasks this week">
+      <div className="grid w-full max-w-sm gap-5">
+        <DayColumns
+          aria-label="Completed tasks per day"
+          days={[
+            { label: "Fri", value: 2 },
+            { label: "Sat", value: 0 },
+            { label: "Sun", value: 0 },
+            { label: "Mon", value: 4 },
+            { label: "Tue", value: 3 },
+            { label: "Wed", value: 1 },
+            { label: "Thu", value: 2, current: true },
+          ]}
+        />
+        <CountTable
+          caption="Open tasks by status"
+          columns={["Status", "Task count"]}
+          rows={taskCounts.map(([status, value]) => ({
+            key: status,
+            label: statusLabels[status],
+            value,
+            icon: <StatusIcon status={status} />,
+          }))}
         />
       </div>
     </Section>

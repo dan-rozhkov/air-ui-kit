@@ -57,8 +57,15 @@ test("sidebar opens every component page", async ({ page }) => {
     "Variables editor",
     "Progress",
     "Chart",
+    "Status icon",
+    "Gantt",
+    "Review card",
+    "Notch panel",
     "Inbox screen",
     "Agent chat screen",
+    "Task timeline screen",
+    "Review screen",
+    "Project overview screen",
   ]) {
     await page.getByRole("navigation").getByRole("link", { name, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
@@ -70,7 +77,7 @@ test("tabs follow the arrow keys", async ({ page }) => {
   await page.getByRole("tab", { name: "Changes" }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Context" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("tabpanel")).toContainText("6 files read");
+  await expect(page.getByRole("tabpanel", { name: "Context" })).toContainText("6 files read");
 });
 
 test("select picks an agent", async ({ page }) => {
@@ -557,4 +564,77 @@ test("sidebar hides for a whole-screen view and stays hidden after a reload", as
   await expect(nav).toBeHidden();
   await toggle.click();
   await expect(nav.getByRole("link", { name: "Agent chat screen" })).toBeVisible();
+});
+
+test("pill tabs follow the arrow keys", async ({ page }) => {
+  await page.goto("/tabs");
+  const sections = page.getByRole("tablist", { name: "Task sections" });
+  await sections.getByRole("tab", { name: /Asks/ }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(sections.getByRole("tab", { name: "Activity" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+});
+
+test("status icons are named", async ({ page }) => {
+  await page.goto("/status");
+  await expect(page.getByRole("img", { name: "Needs you" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Done" })).toBeVisible();
+});
+
+test("gantt selects a step and reads its status and start", async ({ page }) => {
+  await page.goto("/gantt");
+  const steps = page.getByRole("region", { name: "Steps today" });
+  const row = steps.getByRole("button", {
+    name: /Run the checkout test suite, In progress, 2:50 PM to 4:30 PM/,
+  });
+  await row.click();
+  await expect(row).toHaveAttribute("aria-current", "true");
+});
+
+test("review card offers approve and request changes", async ({ page }) => {
+  await page.goto("/review-card");
+  const card = page.getByRole("article", { name: "Merge shop-api #312 into main" });
+  await expect(card.getByRole("button", { name: "Approve" })).toBeVisible();
+  await expect(card.getByRole("button", { name: "Request changes" })).toBeVisible();
+});
+
+test("notch panel lists what needs action", async ({ page }) => {
+  await page.goto("/notch");
+  const panel = page.getByRole("region", { name: /Needs action/ });
+  await panel.getByRole("button", { name: /Pick a rounding rule for refunds/ }).click();
+  await expect(page.getByRole("status")).toHaveText("Opened Pick a rounding rule for refunds");
+});
+
+test("week columns read out each day", async ({ page }) => {
+  await page.goto("/chart");
+  await expect(
+    page.getByRole("img", { name: /Completed tasks per day: Fri 2, Sat 0/ }),
+  ).toBeVisible();
+  await expect(page.getByRole("table", { name: "Open tasks by status" })).toContainText(
+    "Needs you",
+  );
+});
+
+test("timeline screen opens the step you click", async ({ page }) => {
+  await page.goto("/schedule");
+  await page.getByRole("button", { name: /Update the Ktor client to 3.2/ }).click();
+  await expect(
+    page.getByRole("region", { name: "Step details" }).getByRole("heading", { level: 2 }),
+  ).toHaveText("Update the Ktor client to 3.2");
+});
+
+test("review screen shows the ask under the notch", async ({ page }) => {
+  await page.goto("/review");
+  await expect(page.getByRole("region", { name: /Needs action/ })).toBeVisible();
+  await expect(
+    page.getByRole("article", { name: "Review: Order delay emails, 3-email sequence" }),
+  ).toBeVisible();
+});
+
+test("overview screen counts tasks by status", async ({ page }) => {
+  await page.goto("/overview");
+  await expect(page.getByRole("table", { name: "Tasks by status" })).toContainText("Done");
+  await expect(page.getByRole("region", { name: "Steps today" })).toBeVisible();
 });

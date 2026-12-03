@@ -44,7 +44,7 @@ export function Toaster() {
               <span className="hidden size-2.5 rounded-full bg-error group-data-[type=error]:block" />
               <span className="hidden size-2.5 rounded-full bg-warning group-data-[type=warning]:block" />
               <span className="hidden size-2.5 rounded-full bg-accent group-data-[type=info]:block group-data-[type=default]:block" />
-              <span className="hidden size-3 animate-spin rounded-full border-[1.5px] border-accent border-t-transparent group-data-[type=loading]:block motion-reduce:animate-none" />
+              <span className="hidden size-3 animate-spin rounded-full border-[1.5px] border-fg border-t-transparent group-data-[type=loading]:block motion-reduce:animate-none" />
             </span>
             <div className="grid min-w-0 gap-0.5">
               <ToastTitle className="text-sm font-semibold" />

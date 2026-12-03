@@ -44,12 +44,19 @@ const pages = [
   { to: "/env", label: "Variables editor" },
   { to: "/progress", label: "Progress" },
   { to: "/chart", label: "Chart" },
+  { to: "/status", label: "Status icon" },
+  { to: "/gantt", label: "Gantt" },
+  { to: "/review-card", label: "Review card" },
+  { to: "/notch", label: "Notch panel" },
 ] as const;
 
 // Whole screens put together from the components.
 const screens = [
   { to: "/inbox", label: "Inbox screen" },
   { to: "/chat", label: "Agent chat screen" },
+  { to: "/schedule", label: "Task timeline screen" },
+  { to: "/review", label: "Review screen" },
+  { to: "/overview", label: "Project overview screen" },
 ] as const;
 
 const navGroups = [
