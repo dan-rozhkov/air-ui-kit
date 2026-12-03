@@ -48,7 +48,6 @@ const pages = [
   { to: "/status", label: "Status icon" },
   { to: "/gantt", label: "Gantt" },
   { to: "/review-card", label: "Review card" },
-  { to: "/notch", label: "Notch panel" },
   { to: "/chip", label: "Chip" },
   { to: "/chip-picker", label: "Chip picker" },
   { to: "/step-flow", label: "Step flow" },

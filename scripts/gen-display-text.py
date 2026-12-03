@@ -10,7 +10,7 @@ Needs the font at design/portfolio-covers/fonts/JetBrainsModul.ttf and
 
 Titles it finds:
 - <DisplayText>literal</DisplayText>, with or without props
-- title="…" on <Page> and <ReviewCard>
+- title="…" on <Page>
 - the data fields in SOURCES below, which screens show as titles.
 """
 
@@ -43,10 +43,6 @@ def collect() -> list[str]:
         text = path.read_text()
         found.update(m.strip() for m in re.findall(r"<DisplayText\b[^>]*>([^<{]+)</DisplayText>", text))
         found.update(re.findall(r"<Page\s+title=\"([^\"]+)\"", text))
-        for start in (m.end() for m in re.finditer(r"<ReviewCard\b", text)):
-            title = re.search(r"\btitle=\"([^\"]+)\"", text[start : start + 800])
-            if title:
-                found.add(title.group(1))
     for file, field in SOURCES:
         text = (ROOT / file).read_text()
         found.update(re.findall(rf"\b{field}:\s*\"([^\"]+)\"", text))

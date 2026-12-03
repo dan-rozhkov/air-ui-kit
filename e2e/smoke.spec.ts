@@ -60,7 +60,6 @@ test("sidebar opens every component page", async ({ page }) => {
     "Status icon",
     "Gantt",
     "Review card",
-    "Notch panel",
     "Chip",
     "Chip picker",
     "Step flow",
@@ -603,13 +602,6 @@ test("review card offers approve and request changes", async ({ page }) => {
   const card = page.getByRole("article", { name: "Merge shop-api #312 into main" });
   await expect(card.getByRole("button", { name: "Approve" })).toBeVisible();
   await expect(card.getByRole("button", { name: "Request changes" })).toBeVisible();
-});
-
-test("notch panel lists what needs action", async ({ page }) => {
-  await page.goto("/notch");
-  const panel = page.getByRole("region", { name: /Needs action/ });
-  await panel.getByRole("button", { name: /Pick a rounding rule for refunds/ }).click();
-  await expect(page.getByRole("status")).toHaveText("Opened Pick a rounding rule for refunds");
 });
 
 test("week columns read out each day", async ({ page }) => {

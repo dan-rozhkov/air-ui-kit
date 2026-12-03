@@ -32,7 +32,6 @@ import { Route as InputRouteImport } from './routes/input'
 import { Route as InviteRouteImport } from './routes/invite'
 import { Route as MenuRouteImport } from './routes/menu'
 import { Route as MeterRouteImport } from './routes/meter'
-import { Route as NotchRouteImport } from './routes/notch'
 import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as PermissionRouteImport } from './routes/permission'
 import { Route as ProgressRouteImport } from './routes/progress'
@@ -172,11 +171,6 @@ const MenuRoute = MenuRouteImport.update({
 const MeterRoute = MeterRouteImport.update({
   id: '/meter',
   path: '/meter',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NotchRoute = NotchRouteImport.update({
-  id: '/notch',
-  path: '/notch',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OverviewRoute = OverviewRouteImport.update({
@@ -329,7 +323,6 @@ export interface FileRoutesByFullPath {
   '/invite': typeof InviteRoute
   '/menu': typeof MenuRoute
   '/meter': typeof MeterRoute
-  '/notch': typeof NotchRoute
   '/overview': typeof OverviewRoute
   '/permission': typeof PermissionRoute
   '/progress': typeof ProgressRoute
@@ -380,7 +373,6 @@ export interface FileRoutesByTo {
   '/invite': typeof InviteRoute
   '/menu': typeof MenuRoute
   '/meter': typeof MeterRoute
-  '/notch': typeof NotchRoute
   '/overview': typeof OverviewRoute
   '/permission': typeof PermissionRoute
   '/progress': typeof ProgressRoute
@@ -432,7 +424,6 @@ export interface FileRoutesById {
   '/invite': typeof InviteRoute
   '/menu': typeof MenuRoute
   '/meter': typeof MeterRoute
-  '/notch': typeof NotchRoute
   '/overview': typeof OverviewRoute
   '/permission': typeof PermissionRoute
   '/progress': typeof ProgressRoute
@@ -485,7 +476,6 @@ export interface FileRouteTypes {
     | '/invite'
     | '/menu'
     | '/meter'
-    | '/notch'
     | '/overview'
     | '/permission'
     | '/progress'
@@ -536,7 +526,6 @@ export interface FileRouteTypes {
     | '/invite'
     | '/menu'
     | '/meter'
-    | '/notch'
     | '/overview'
     | '/permission'
     | '/progress'
@@ -587,7 +576,6 @@ export interface FileRouteTypes {
     | '/invite'
     | '/menu'
     | '/meter'
-    | '/notch'
     | '/overview'
     | '/permission'
     | '/progress'
@@ -639,7 +627,6 @@ export interface RootRouteChildren {
   InviteRoute: typeof InviteRoute
   MenuRoute: typeof MenuRoute
   MeterRoute: typeof MeterRoute
-  NotchRoute: typeof NotchRoute
   OverviewRoute: typeof OverviewRoute
   PermissionRoute: typeof PermissionRoute
   ProgressRoute: typeof ProgressRoute
@@ -828,13 +815,6 @@ declare module '@tanstack/react-router' {
       path: '/meter'
       fullPath: '/meter'
       preLoaderRoute: typeof MeterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/notch': {
-      id: '/notch'
-      path: '/notch'
-      fullPath: '/notch'
-      preLoaderRoute: typeof NotchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/overview': {
@@ -1039,7 +1019,6 @@ const rootRouteChildren: RootRouteChildren = {
   InviteRoute: InviteRoute,
   MenuRoute: MenuRoute,
   MeterRoute: MeterRoute,
-  NotchRoute: NotchRoute,
   OverviewRoute: OverviewRoute,
   PermissionRoute: PermissionRoute,
   ProgressRoute: ProgressRoute,
