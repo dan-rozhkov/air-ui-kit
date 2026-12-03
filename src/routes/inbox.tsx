@@ -443,9 +443,7 @@ function DetailsPanel({ onClose }: { onClose: () => void }) {
     >
       <div className="min-h-0 flex-1 overflow-auto px-pad pt-3">
         <TaskBar path="shop-api / Checkout" onClose={onClose} className="-mx-2" />
-        <h2 className="mt-2 text-xl font-semibold">
-          <DisplayText>Fix discount rounding at checkout</DisplayText>
-        </h2>
+        <h2 className="mt-2 text-xl font-semibold">Fix discount rounding at checkout</h2>
         <p className="mt-1 flex gap-3 text-xs text-muted">
           <span>Created Dec 1</span>
           <span>Updated 25 min ago</span>
