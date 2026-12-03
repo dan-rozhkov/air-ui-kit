@@ -28,10 +28,20 @@ const views: { value: AirView; label: string; icon: ReactNode }[] = [
   { value: "usage", label: "Usage", icon: <BarChartIcon /> },
 ];
 
-/** Left rail: one icon per view, the open one pressed, the user at the bottom. */
+/**
+ * Left rail: the app mark, one icon per view (the open one pressed), the user at the bottom.
+ * The mark is the letter "a" in font-display: JetBrains Modul where a local stylesheet
+ * loads it (src/*.local.css), the plain sans everywhere else.
+ */
 export function AirRail({ active }: { active: AirView }) {
   return (
     <nav aria-label="Air" className="flex w-11 shrink-0 flex-col items-center gap-1 py-1">
+      <span
+        aria-hidden="true"
+        className="mb-1 grid size-control place-items-center font-display text-2xl leading-none"
+      >
+        a
+      </span>
       <Toolbar aria-label="Views" orientation="vertical">
         {views.map((view) => (
           <Tooltip key={view.value} content={view.label} side="right">

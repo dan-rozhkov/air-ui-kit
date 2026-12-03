@@ -39,6 +39,9 @@
 @theme inline {
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  /* Brand and page titles: the font-display utility. Plain sans unless a local stylesheet
+     (src/*.local.css) overrides the utility. */
+  --font-display: var(--font-sans);
 
   /* Int UI sizes: 13px body, 12px small, 16px header. Density-dependent ones read
      the --ui-* variables below. */
@@ -149,6 +152,16 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --color-chart-grid: var(--chart-grid);
+  --color-badge-neutral: var(--badge-neutral);
+  --color-badge-neutral-fg: var(--badge-neutral-fg);
+  --color-badge-info: var(--badge-info);
+  --color-badge-info-fg: var(--badge-info-fg);
+  --color-badge-success: var(--badge-success);
+  --color-badge-success-fg: var(--badge-success-fg);
+  --color-badge-warning: var(--badge-warning);
+  --color-badge-warning-fg: var(--badge-warning-fg);
+  --color-badge-error: var(--badge-error);
+  --color-badge-error-fg: var(--badge-error-fg);
 }
 
 @layer base {
@@ -222,26 +235,56 @@
   --banner-error-border: var(--red-8);
 }
 
-/* Chart series, in fixed order: blue, orange, teal, purple, green. Each theme takes
-   its own steps from the Int UI ramps; both pass the dataviz palette checks
-   (lightness band, chroma, colour-blind separation, 3:1 against the panel).
-   Status colours (error, warning, success) stay out of series. */
+/* Chart series, in fixed order: blue, orange, teal, purple, green. Blue, orange and
+   purple are the saturated series colours of the Air site's usage charts (blue bars
+   #447be3, orange #ff6100, purple #9565ff); teal and green come from the Int UI ramps.
+   Both themes pass the dataviz palette checks (lightness band, chroma, colour-blind
+   separation, 3:1 against the panel). Status colours stay out of series. */
 :root,
 [data-theme="dark"] {
-  --chart-1: var(--blue-8);
-  --chart-2: var(--orange-5);
+  --chart-1: #447be3;
+  --chart-2: #ff6100;
   --chart-3: var(--teal-7);
-  --chart-4: var(--purple-8);
+  --chart-4: #9565ff;
   --chart-5: var(--green-7);
   --chart-grid: var(--gray-3);
 }
 [data-theme="light"] {
   --chart-1: var(--blue-4);
-  --chart-2: var(--orange-4);
+  --chart-2: #f26100;
   --chart-3: var(--teal-4);
   --chart-4: var(--purple-4);
   --chart-5: var(--green-5);
   --chart-grid: var(--gray-12);
+}
+
+/* Badges as in Air: a solid, deep fill with light text in the dark theme (Free Junie
+   #0f5a3c on #c7e6cf, Paused #47484a on #e3e3e7); a pale fill with deep text in the
+   light theme. Every pair is at least 5.3:1. */
+:root,
+[data-theme="dark"] {
+  --badge-neutral: #47484a;
+  --badge-neutral-fg: #e3e3e7;
+  --badge-info: #1d365b;
+  --badge-info-fg: #a9c8ff;
+  --badge-success: #0f5a3c;
+  --badge-success-fg: #c7e6cf;
+  --badge-warning: #5c4214;
+  --badge-warning-fg: #f5dca8;
+  --badge-error: #6b2a2e;
+  --badge-error-fg: #f7c6c8;
+}
+[data-theme="light"] {
+  --badge-neutral: #e6e7ea;
+  --badge-neutral-fg: #3d3f43;
+  --badge-info: #dce7fd;
+  --badge-info-fg: #2753b8;
+  --badge-success: #d8efdf;
+  --badge-success-fg: #1c6a3c;
+  --badge-warning: #faebcf;
+  --badge-warning-fg: #83560b;
+  --badge-error: #fbdcdd;
+  --badge-error-fg: #ab2730;
 }
 
 @keyframes progress-slide {

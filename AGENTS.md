@@ -60,7 +60,7 @@ npm run format && npm run lint && npm run typecheck && npm test && npm run test:
 ## Do not
 
 - Do not add bundle size limits or treat page weight as a failure. They were removed on purpose; `npm run sizes` only reports.
-- Do not use JetBrains or Air logos. Agent logos in `src/ui/agent-icons.tsx` come from Lobe Icons (MIT) and stay one colour.
+- Agent logos in `src/ui/agent-icons.tsx` come from Lobe Icons (MIT) and stay one colour.
 - Do not deploy or push unless asked. Deploy is manual: `npm run deploy` (Cloudflare Workers). CI does not deploy.
 - Commit messages end with the `Co-Authored-By` line your harness gives you.
 

@@ -84,7 +84,7 @@ function Layout() {
         >
           <SidebarIcon />
         </button>
-        <span className="text-sm font-semibold">Air UI Kit</span>
+        <span className="font-display text-sm font-semibold">Air UI Kit</span>
         <span className="text-xs text-muted">
           Int UI tokens · Vercel UI SDK · concept, not affiliated with JetBrains
         </span>

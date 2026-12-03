@@ -744,7 +744,7 @@ function InboxPage() {
   const [details, setDetails] = useState(true);
   return (
     <div className="grid gap-4">
-      <h1 className="text-lg font-semibold">Inbox screen</h1>
+      <h1 className="font-display text-lg font-semibold">Inbox screen</h1>
       <div className="overflow-x-auto">
         <div
           data-testid="inbox-screen"

@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import { cn } from "./cn";
 
-// Int UI Badge, secondary style: a tinted fill with a stronger text of the same hue.
+// Air badge: a solid fill with text of the same hue (deep fill and light text in dark).
 const tones = {
-  neutral: "bg-hover text-muted",
-  info: "bg-accent/20 text-link",
-  success: "bg-success/20 text-success",
-  warning: "bg-warning/20 text-warning",
-  error: "bg-error/20 text-error",
+  neutral: "bg-badge-neutral text-badge-neutral-fg",
+  info: "bg-badge-info text-badge-info-fg",
+  success: "bg-badge-success text-badge-success-fg",
+  warning: "bg-badge-warning text-badge-warning-fg",
+  error: "bg-badge-error text-badge-error-fg",
 };
 
 export type BadgeTone = keyof typeof tones;
