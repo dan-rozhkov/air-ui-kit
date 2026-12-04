@@ -298,7 +298,6 @@ function OverviewPanel() {
               from={t(11, 50)}
               to={t(17, 50)}
               now={NOW}
-              dependencies
               steps={steps
                 .slice(0, 6)
                 .map((step) => ({ ...step, owner: <OwnerMark owner={step.owner} /> }))}

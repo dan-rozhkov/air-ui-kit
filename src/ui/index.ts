@@ -5,7 +5,7 @@ export { CommandPalette, type CommandEntry, type CommandSection } from "./comman
 export { Dialog, DialogClose, DialogContent, DialogTrigger } from "./dialog";
 export * from "./icons";
 export { Field, FieldGrid, Input } from "./input";
-export { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "./menu";
+export { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "./menu";
 export { PromptInput, PromptMessage, type PromptSuggestion, type PromptTrigger } from "./prompt";
 export { Resizable, ResizableHandle, ResizablePanel } from "./resizable";
 export { Select } from "./select";

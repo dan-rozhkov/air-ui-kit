@@ -1,4 +1,6 @@
 import {
+  MenuCheckboxItem as SdkMenuCheckboxItem,
+  MenuItemIndicator,
   Menu as SdkMenu,
   MenuContent as SdkMenuContent,
   MenuItem as SdkMenuItem,
@@ -47,6 +49,23 @@ export function MenuItem({ icon, selected, children, shortcut, ...props }: MenuI
       <span className="flex-1 truncate">{children}</span>
       {selected ? <CheckIcon className="text-fg" /> : null}
     </SdkMenuItem>
+  );
+}
+
+type MenuCheckboxItemProps = Omit<
+  ComponentProps<typeof SdkMenuCheckboxItem>,
+  "className" | "children"
+> & { children: ReactNode };
+
+/** A setting that turns on and off, like Show dependencies. The check sits in the icon column. */
+export function MenuCheckboxItem({ children, ...props }: MenuCheckboxItemProps) {
+  return (
+    <SdkMenuCheckboxItem className={popupItem} {...props}>
+      <MenuItemIndicator keepMounted className="flex w-4 justify-center data-unchecked:invisible">
+        <CheckIcon />
+      </MenuItemIndicator>
+      <span className="flex-1 truncate">{children}</span>
+    </SdkMenuCheckboxItem>
   );
 }
 

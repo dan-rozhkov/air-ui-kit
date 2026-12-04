@@ -15,6 +15,7 @@ import {
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { formatClock, Gantt } from "@/ui/gantt";
+import { Menu, MenuCheckboxItem, MenuContent, MenuTrigger } from "@/ui/menu";
 import {
   BoardIcon,
   ChecklistIcon,
@@ -57,6 +58,7 @@ function TimelinePanel({
   onMove: (id: string, start: number, end: number | undefined) => void;
 }) {
   const [view, setView] = useState("timeline");
+  const [dependencies, setDependencies] = useState(false);
   return (
     <section
       aria-label="Tasks"
@@ -87,11 +89,23 @@ function TimelinePanel({
               <FilterIcon />
             </ToolbarButton>
           </Tooltip>
-          <Tooltip content="Display options">
-            <ToolbarButton aria-label="Display options">
-              <SlidersIcon />
-            </ToolbarButton>
-          </Tooltip>
+          <Menu>
+            <Tooltip content="Display options">
+              <MenuTrigger render={<ToolbarButton aria-label="Display options" />}>
+                <SlidersIcon />
+              </MenuTrigger>
+            </Tooltip>
+            <MenuContent align="end">
+              <MenuCheckboxItem
+                value="dependencies"
+                checked={dependencies}
+                onCheckedChange={setDependencies}
+                closeOnSelect={false}
+              >
+                Show dependencies
+              </MenuCheckboxItem>
+            </MenuContent>
+          </Menu>
         </Toolbar>
         <Button>New task</Button>
       </header>
@@ -104,7 +118,7 @@ function TimelinePanel({
           now={NOW}
           selected={selected}
           onSelect={onSelect}
-          dependencies
+          dependencies={dependencies}
           onMove={onMove}
           steps={steps.map((step) => ({ ...step, owner: <OwnerMark owner={step.owner} /> }))}
         />

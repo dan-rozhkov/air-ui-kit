@@ -650,10 +650,9 @@ test("gantt selects a step and reads its status and start", async ({ page }) => 
 test("gantt draws dependencies and moves a step by keys and by drag", async ({ page }) => {
   await page.goto("/gantt");
   const plan = page.getByRole("region", { name: "Rounding fix plan" });
-  await expect(plan.locator('[data-slot="gantt-link"]')).toHaveCount(6);
-  await page.getByRole("switch", { name: "Show dependencies" }).click();
   await expect(plan.locator('[data-slot="gantt-link"]')).toHaveCount(0);
   await page.getByRole("switch", { name: "Show dependencies" }).click();
+  await expect(plan.locator('[data-slot="gantt-link"]')).toHaveCount(6);
 
   const suite = plan.getByRole("button", { name: /^Run tests, Queued, 4:20 PM to 5:30 PM/ });
   await suite.focus();
@@ -698,6 +697,19 @@ test("timeline screen opens the step you click", async ({ page }) => {
   await expect(
     page.getByRole("region", { name: "Step details" }).getByRole("heading", { level: 2 }),
   ).toHaveText("Update the Ktor client to 3.2");
+});
+
+test("timeline screen shows dependencies from the display options", async ({ page }) => {
+  await page.goto("/schedule?frame=1");
+  const steps = page.getByRole("region", { name: "Steps today" });
+  await expect(steps.locator('[data-slot="gantt-link"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Display options" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Show dependencies" }).click();
+  await expect(steps.locator('[data-slot="gantt-link"]')).toHaveCount(6);
+  await expect(page.getByRole("menuitemcheckbox", { name: "Show dependencies" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
 });
 
 test("review screen lists notifications in the right sidebar", async ({ page }) => {

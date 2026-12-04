@@ -11,7 +11,7 @@ function GanttPage() {
   const [selected, setSelected] = useState("rule");
   const [plan, setPlan] = useState(initialPlan);
   const [planSelected, setPlanSelected] = useState("patch");
-  const [dependencies, setDependencies] = useState(true);
+  const [dependencies, setDependencies] = useState(false);
   return (
     <Page title="Gantt">
       <Section title="Today's steps: click a row to select it">

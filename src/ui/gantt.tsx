@@ -311,7 +311,7 @@ export function Gantt({
           {now !== undefined ? (
             <span
               data-slot="gantt-now"
-              className="absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-accent"
+              className="absolute inset-y-0 z-10 w-px bg-muted"
               style={{ left: at(now) }}
             />
           ) : null}
@@ -401,7 +401,8 @@ export function Gantt({
                       className={cn(
                         "absolute top-1/2 z-20 inline-flex h-7 min-w-max -translate-y-1/2 items-center gap-2 rounded-md border border-popup-border bg-card pr-3 pl-2 whitespace-nowrap shadow-xs",
                         // Hover lays the overlay grey over the card, so arrows never show through.
-                        "transition-colors duration-100 group-hover/step:bg-[linear-gradient(var(--color-hover),var(--color-hover))] motion-reduce:transition-none",
+                        // No colour transition: it would fade the selection outline in from the text colour.
+                        "group-hover/step:bg-[linear-gradient(var(--color-hover),var(--color-hover))]",
                         onMove &&
                           "cursor-grab touch-pan-y select-none data-dragging:cursor-grabbing data-dragging:shadow-md",
                         // The active bar takes the focus ring: 2px outline, 1px off the edge.
