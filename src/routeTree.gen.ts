@@ -22,6 +22,7 @@ import { Route as CheckboxRouteImport } from './routes/checkbox'
 import { Route as ChipRouteImport } from './routes/chip'
 import { Route as ChipPickerRouteImport } from './routes/chip-picker'
 import { Route as CodeRouteImport } from './routes/code'
+import { Route as CodeReviewRouteImport } from './routes/code-review'
 import { Route as CommandRouteImport } from './routes/command'
 import { Route as DialogRouteImport } from './routes/dialog'
 import { Route as DiffRouteImport } from './routes/diff'
@@ -121,6 +122,11 @@ const ChipPickerRoute = ChipPickerRouteImport.update({
 const CodeRoute = CodeRouteImport.update({
   id: '/code',
   path: '/code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CodeReviewRoute = CodeReviewRouteImport.update({
+  id: '/code-review',
+  path: '/code-review',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommandRoute = CommandRouteImport.update({
@@ -313,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/chip': typeof ChipRoute
   '/chip-picker': typeof ChipPickerRoute
   '/code': typeof CodeRoute
+  '/code-review': typeof CodeReviewRoute
   '/command': typeof CommandRoute
   '/dialog': typeof DialogRoute
   '/diff': typeof DiffRoute
@@ -363,6 +370,7 @@ export interface FileRoutesByTo {
   '/chip': typeof ChipRoute
   '/chip-picker': typeof ChipPickerRoute
   '/code': typeof CodeRoute
+  '/code-review': typeof CodeReviewRoute
   '/command': typeof CommandRoute
   '/dialog': typeof DialogRoute
   '/diff': typeof DiffRoute
@@ -414,6 +422,7 @@ export interface FileRoutesById {
   '/chip': typeof ChipRoute
   '/chip-picker': typeof ChipPickerRoute
   '/code': typeof CodeRoute
+  '/code-review': typeof CodeReviewRoute
   '/command': typeof CommandRoute
   '/dialog': typeof DialogRoute
   '/diff': typeof DiffRoute
@@ -466,6 +475,7 @@ export interface FileRouteTypes {
     | '/chip'
     | '/chip-picker'
     | '/code'
+    | '/code-review'
     | '/command'
     | '/dialog'
     | '/diff'
@@ -516,6 +526,7 @@ export interface FileRouteTypes {
     | '/chip'
     | '/chip-picker'
     | '/code'
+    | '/code-review'
     | '/command'
     | '/dialog'
     | '/diff'
@@ -566,6 +577,7 @@ export interface FileRouteTypes {
     | '/chip'
     | '/chip-picker'
     | '/code'
+    | '/code-review'
     | '/command'
     | '/dialog'
     | '/diff'
@@ -617,6 +629,7 @@ export interface RootRouteChildren {
   ChipRoute: typeof ChipRoute
   ChipPickerRoute: typeof ChipPickerRoute
   CodeRoute: typeof CodeRoute
+  CodeReviewRoute: typeof CodeReviewRoute
   CommandRoute: typeof CommandRoute
   DialogRoute: typeof DialogRoute
   DiffRoute: typeof DiffRoute
@@ -745,6 +758,13 @@ declare module '@tanstack/react-router' {
       path: '/code'
       fullPath: '/code'
       preLoaderRoute: typeof CodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/code-review': {
+      id: '/code-review'
+      path: '/code-review'
+      fullPath: '/code-review'
+      preLoaderRoute: typeof CodeReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/command': {
@@ -1009,6 +1029,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChipRoute: ChipRoute,
   ChipPickerRoute: ChipPickerRoute,
   CodeRoute: CodeRoute,
+  CodeReviewRoute: CodeReviewRoute,
   CommandRoute: CommandRoute,
   DialogRoute: DialogRoute,
   DiffRoute: DiffRoute,

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ScreenPage } from "@/catalog/screen";
+import { ScreenLink, ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AirRail, type SideTool, SideToolbar } from "@/catalog/air-shell";
 import { changedFiles, diffs } from "@/catalog/changes";
@@ -9,7 +9,7 @@ import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { cn, focusRing } from "@/ui/cn";
 import { CodeBlock } from "@/ui/code-block";
-import { ChangesList, DiffView, diffStats } from "@/ui/diff";
+import { ChangesList, DiffView, diffLanguage, diffStats } from "@/ui/diff";
 import {
   BranchIcon,
   CheckIcon,
@@ -205,7 +205,7 @@ function EditedFile({ path }: { path: string }) {
           <DiffView
             path={path}
             hunks={hunks}
-            language={path.endsWith(".kt") || path.endsWith(".kts") ? "kotlin" : "text"}
+            language={diffLanguage(path)}
             className="rounded-none border-0"
           />
         </div>
@@ -666,9 +666,15 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
                     aria-label="Changed since last turn"
                     className="grid gap-1 rounded-lg border border-separator bg-card p-3"
                   >
-                    <p className="text-sm">
-                      {changedFiles.length} files changed{" "}
+                    <p className="flex items-baseline gap-1 text-sm">
+                      {changedFiles.length} files changed
                       <span className="text-muted">· Since last turn</span>
+                      <ScreenLink
+                        to="/code-review"
+                        className={cn("ml-auto rounded-sm text-link hover:underline", focusRing)}
+                      >
+                        Review Code
+                      </ScreenLink>
                     </p>
                     <ul className="grid gap-0.5">
                       {changedFiles.map((f) => (
@@ -761,18 +767,19 @@ function ChangesTool() {
       />
       <div className="mt-2 min-h-0 flex-1 overflow-auto border-t border-separator">
         <DiffView
-          key={`${file}:${mode}`}
+          key={file}
           path={file}
           hunks={diffs[file] ?? []}
           mode={mode}
-          language="kotlin"
-          defaultComments={
+          language={diffLanguage(file)}
+          defaultNotes={
             file === DISCOUNT
               ? [
                   {
-                    line: "new:16",
-                    author: "Mira Holm",
+                    id: "half-even",
+                    line: "new:21",
                     body: "Checkout uses HALF_EVEN. Should we match it?",
+                    meta: "Mira Holm · Line 21 · 5 min ago",
                   },
                 ]
               : []

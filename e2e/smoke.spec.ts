@@ -67,6 +67,7 @@ test("sidebar opens every component page", async ({ page }) => {
     "Agent chat screen",
     "Task timeline screen",
     "Review screen",
+    "Code review screen",
     "Project overview screen",
     "Routine screen",
     "Routine draft screen",
@@ -367,21 +368,33 @@ test("segmented control moves with the arrow keys", async ({ page }) => {
   await expect(page.getByText("Only you can use it")).toBeVisible();
 });
 
-test("diff switches files and views, and takes a line comment", async ({ page }) => {
+test("diff switches views, folds, steps through changes, and takes a line note", async ({
+  page,
+}) => {
   await page.goto("/diff");
-  const diff = page.getByRole("table", { name: /Changes in .*Discount\.kt$/ });
-  await expect(diff).toContainText("Added: import java.math.RoundingMode");
-  await expect(diff).toContainText("Why not keep NONE");
-  await page.getByRole("button", { name: "Comment on line 4" }).click();
-  await page.getByRole("textbox", { name: "Comment" }).fill("Keep imports sorted");
-  await page.getByRole("button", { name: "Add Comment" }).click();
-  await expect(diff).toContainText("Keep imports sorted");
-  await page.getByRole("radio", { name: "Side-by-side" }).click();
-  await expect(diff.locator("td.bg-diff-modified").first()).toBeVisible();
-  await page.getByRole("option", { name: /DiscountTest\.kt/ }).click();
-  await expect(page.getByRole("table", { name: /DiscountTest\.kt$/ })).toBeVisible();
+  const view = page.getByRole("region", { name: /Changes in .*Discount\.kt$/ });
+  await expect(view.getByRole("table", { name: /^After: .*Discount\.kt$/ })).toContainText(
+    "Added: import java.math.RoundingMode",
+  );
+  await expect(view).toContainText("Why not keep NONE");
+  await page.getByRole("radio", { name: "Unified viewer" }).click();
+  const table = page.getByRole("table", { name: /^Changes in .*Discount\.kt$/ });
+  await expect(table).not.toContainText("require(percent in 0..100)");
+  await table.getByRole("button", { name: "6 unchanged lines" }).click();
+  await expect(table).toContainText("require(percent in 0..100)");
+  await table.getByRole("button", { name: "Add note on line 4", exact: true }).click();
+  await page.getByRole("textbox", { name: "Note" }).fill("Keep imports sorted");
+  await page.keyboard.press("Enter");
+  const note = table.getByRole("article").filter({ hasText: "Keep imports sorted" });
+  await expect(note).toBeVisible();
+  await note.getByRole("button", { name: "More actions" }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await expect(note).toHaveCount(0);
+  // Focus is back on line 4, in the first change: F7 steps to the second.
   await page.keyboard.press("F7");
-  await expect(page.locator("[data-hunk]").first()).toBeFocused();
+  await expect(table.getByRole("rowgroup", { name: "Change 2" })).toBeFocused();
+  await page.getByRole("button", { name: "Compare Next File" }).click();
+  await expect(page.getByRole("table", { name: /^Changes in .*CartTotals\.kt$/ })).toBeVisible();
 });
 
 test("table sorts, selects and pages", async ({ page }) => {
@@ -726,4 +739,52 @@ test("routine draft screen saves the sketched routine", async ({ page }) => {
   ).toHaveCount(4);
   await draft.getByRole("button", { name: "Save routine" }).click();
   await expect(draft).toContainText("Saved as a draft");
+});
+
+test("code review screen opens a file, takes a note and discards the review", async ({ page }) => {
+  await page.goto("/code-review?frame=1");
+  const review = page.getByRole("region", { name: "Code review" });
+  const editor = page.getByRole("region", { name: "Editor" });
+  const files = review.getByRole("tree", { name: "Files to review" });
+  await expect(review).toContainText("5 files · 2 viewed");
+
+  const totals = files.getByRole("treeitem", { name: /CartTotals\.kt/ });
+  await expect(totals).toContainText("not viewed");
+  await totals.getByText("CartTotals.kt").click();
+  await expect(totals).toHaveAttribute("aria-selected", "true");
+  await expect(totals).not.toContainText("not viewed");
+  await expect(review).toContainText("5 files · 3 viewed");
+  await expect(editor).toContainText("Code Review: CartTotals.kt");
+
+  // With notes, Finish is a link to the session; with none, a disabled button.
+  const finish = review.getByRole("link", { name: "Finish & Attach Comments" });
+  const finishOff = review.getByRole("button", { name: "Finish & Attach Comments" });
+  await expect(finish).toHaveAttribute("href", "/chat?frame=1");
+  await review.getByRole("button", { name: "Cancel" }).click();
+  const dialog = page.getByRole("alertdialog", { name: "Discard the Code Review?" });
+  await expect(dialog).toContainText("Delete the note of this review");
+  await dialog.getByRole("button", { name: "Discard" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(finishOff).toBeDisabled();
+  await expect(review).toContainText("5 files · 0 viewed");
+
+  await editor
+    .getByRole("button", { name: /^Add note on line/ })
+    .first()
+    .click();
+  await editor.getByRole("textbox", { name: "Note" }).fill("Cover a cart with no lines.");
+  await editor.getByRole("button", { name: "Add Note", exact: true }).click();
+  await expect(editor.getByRole("article", { name: "Note" })).toContainText(
+    "Cover a cart with no lines.",
+  );
+  await expect(finish).toBeVisible();
+
+  await editor.getByRole("radio", { name: "Unified viewer" }).click();
+  await expect(editor).toContainText("Current");
+
+  await review.getByRole("button", { name: /Review scope/ }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Local changes" }).click();
+  await page.keyboard.press("Escape");
+  await expect(review.getByRole("button", { name: /Review scope/ })).toHaveText(/2 commits/);
+  await expect(files.getByRole("treeitem", { name: /DiscountTest\.kt/ })).toBeVisible();
 });

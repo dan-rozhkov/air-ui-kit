@@ -1,101 +1,135 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { changedFiles, diffs } from "@/catalog/changes";
 import { Page, Section } from "@/catalog/section";
-import { Button } from "@/ui/button";
-import { ChangesList, DiffView, diffStats } from "@/ui/diff";
-import { ArrowDownIcon, ArrowUpIcon } from "@/ui/icons";
-import { SegmentedControl } from "@/ui/segmented";
+import { Badge } from "@/ui/badge";
+import {
+  ChangesList,
+  countDifferences,
+  type DiffNote,
+  DiffToolbar,
+  DiffView,
+  diffLanguage,
+  useDiffNavigation,
+} from "@/ui/diff";
+import { FolderIcon, LockIcon, SparkleIcon } from "@/ui/icons";
+import { ToolbarButton } from "@/ui/toolbar";
 import { Tooltip } from "@/ui/tooltip";
 
 export const Route = createFileRoute("/diff")({ component: DiffPage });
 
+const SESSION = "Fix discount rounding";
+
+const meta = (line: number, when: string): ReactNode => (
+  <>
+    <FolderIcon className="shrink-0" />
+    shop-api · {SESSION} · Line {line} · {when}
+  </>
+);
+
+const startNotes: Record<string, DiffNote[]> = {
+  "src/main/kotlin/shop/cart/Discount.kt": [
+    {
+      id: "keep-none",
+      line: "new:46",
+      body: "Why not keep NONE as Discount(0)? The named argument adds nothing here.",
+      meta: meta(46, "2 min ago"),
+    },
+  ],
+};
+
 function DiffPage() {
   const [path, setPath] = useState(changedFiles[0]?.path ?? "");
-  const [mode, setMode] = useState("unified");
+  const [mode, setMode] = useState<"unified" | "split">("split");
+  const [collapse, setCollapse] = useState(true);
+  const [aligned, setAligned] = useState(false);
+  const [highlight, setHighlight] = useState<"words" | "lines">("words");
+  const [notes, setNotes] = useState(startNotes);
   const view = useRef<HTMLDivElement>(null);
+  const nav = useDiffNavigation(view);
   const hunks = diffs[path] ?? [];
-  const stats = diffStats(hunks);
-
-  // F7 / Shift+F7 in IntelliJ: move focus to the next or previous change.
-  const jump = (dir: 1 | -1) => {
-    const heads = [...(view.current?.querySelectorAll<HTMLElement>("[data-hunk]") ?? [])];
-    if (!heads.length) return;
-    const at = heads.indexOf(document.activeElement as HTMLElement);
-    const next = heads[(at + dir + heads.length) % heads.length] ?? heads[0];
-    next?.focus();
-    next?.scrollIntoView({ block: "nearest" });
-  };
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "F7") return;
-      e.preventDefault();
-      jump(e.shiftKey ? -1 : 1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  const index = changedFiles.findIndex((f) => f.path === path);
+  const go = (dir: 1 | -1) => setPath(changedFiles[index + dir]?.path ?? path);
+  const name = path.slice(path.lastIndexOf("/") + 1);
 
   return (
     <Page title="Diff">
-      <Section title="All Changes: pick a file, hover a line number and press + to comment">
+      <Section title="Code review: side by side or unified, fold unchanged lines, hover a line number to leave a note">
         <div className="grid w-full min-w-0 gap-3">
           <ChangesList
             aria-label="Changed files"
-            files={changedFiles}
+            files={changedFiles.map((f) => ({ ...f, comments: notes[f.path]?.length }))}
             value={path}
             onValueChange={setPath}
           />
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="min-w-0 truncate font-mono text-xs">{path}</span>
-            <span className="font-mono text-xs tabular-nums">
-              <span className="text-diff-added">+{stats.added}</span>{" "}
-              <span className="text-diff-removed">−{stats.removed}</span>
-            </span>
-            <div className="ml-auto flex items-center gap-1">
-              <Tooltip content="Previous change" shortcut="shift+F7">
-                <Button variant="ghost" icon aria-label="Previous change" onClick={() => jump(-1)}>
-                  <ArrowUpIcon />
-                </Button>
-              </Tooltip>
-              <Tooltip content="Next change" shortcut="F7">
-                <Button variant="ghost" icon aria-label="Next change" onClick={() => jump(1)}>
-                  <ArrowDownIcon />
-                </Button>
-              </Tooltip>
-              <SegmentedControl
-                aria-label="Diff view"
-                value={mode}
-                onValueChange={setMode}
-                options={[
-                  { value: "unified", label: "Unified" },
-                  { value: "split", label: "Side-by-side" },
-                ]}
-              />
-            </div>
-          </div>
-          <div ref={view}>
+          <DiffToolbar
+            differences={countDifferences(hunks)}
+            onPrev={nav.prev}
+            onNext={nav.next}
+            onJumpToSource={() => {}}
+            mode={mode}
+            onModeChange={setMode}
+            collapseUnchanged={collapse}
+            onCollapseUnchangedChange={setCollapse}
+            aligned={aligned}
+            onAlignedChange={setAligned}
+            highlight={highlight}
+            onHighlightChange={setHighlight}
+            files={{
+              index: index + 1,
+              total: changedFiles.length,
+              onPrev: () => go(-1),
+              onNext: () => go(1),
+            }}
+          >
+            <Tooltip content="Go to Session">
+              <ToolbarButton aria-label="Go to Session" className="w-auto gap-1.5 px-2">
+                <SparkleIcon />
+                Go to Session
+              </ToolbarButton>
+            </Tooltip>
+          </DiffToolbar>
+          <div ref={view} className="h-[560px] min-h-0">
             <DiffView
               key={path}
               path={path}
               hunks={hunks}
-              mode={mode === "split" ? "split" : "unified"}
-              language={path.endsWith(".kts") || path.endsWith(".kt") ? "kotlin" : "text"}
-              defaultComments={
-                path.endsWith("Discount.kt")
-                  ? [
-                      {
-                        line: "new:25",
-                        author: "Mira Holm",
-                        body: "Why not keep NONE as Discount(0)? The named argument adds nothing here.",
-                      },
-                    ]
-                  : []
+              mode={mode}
+              aligned={aligned}
+              highlight={highlight}
+              collapseUnchanged={collapse}
+              language={diffLanguage(path)}
+              labels={
+                mode === "split"
+                  ? {
+                      before: (
+                        <>
+                          <LockIcon className="shrink-0 text-muted" />
+                          main
+                          <span className="truncate text-muted">{path}</span>
+                        </>
+                      ),
+                      after: "discount-rounding (Local)",
+                    }
+                  : { before: "Before", after: "Current" }
               }
-              you="Tomás Rey"
+              notes={notes[path] ?? []}
+              onNotesChange={(next) => setNotes({ ...notes, [path]: next })}
+              noteContext={(line) => (
+                <>
+                  <SparkleIcon className="shrink-0" />
+                  <span className="text-fg">{SESSION}</span>
+                  <Badge tone="info">In code review</Badge>
+                  <span>· Line {line}</span>
+                </>
+              )}
+              noteMeta={(line) => meta(line, "Now")}
+              className="h-full"
             />
           </div>
+          <p className="text-xs text-muted">
+            {name}: F7 and Shift+F7 step through the changes, Alt+← and Alt+→ through the files.
+          </p>
         </div>
       </Section>
     </Page>

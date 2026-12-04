@@ -437,3 +437,39 @@ export const HashIcon = (p: IconProps) => (
     <path d="M6.5 2 5 14M11 2 9.5 14M2.5 5.5h11M2 10.5h11" />
   </Icon>
 );
+/** Two chevrons pointing apart: expand every branch of a tree. */
+export const ExpandAllIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M5 6l3-3 3 3M5 10l3 3 3-3" />
+  </Icon>
+);
+/** Two chevrons pointing together: collapse every branch of a tree. */
+export const CollapseAllIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M5 3l3 3 3-3M5 13l3-3 3 3" />
+  </Icon>
+);
+/** Air's chatMode bubble: a note left on a line of code. */
+export const NoteIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2.5 4a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 13.5 4v6a1.5 1.5 0 0 1-1.5 1.5H6L3.5 13.5v-2H4A1.5 1.5 0 0 1 2.5 10z" />
+  </Icon>
+);
+/** Two panes side by side: the side-by-side diff viewer. */
+export const SideBySideIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
+    <path d="M8 2.5v11" />
+  </Icon>
+);
+/** One pane: the unified diff viewer. */
+export const UnifiedIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
+  </Icon>
+);
+export const ArrowLeftIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M13 8H3M7 4 3 8l4 4" />
+  </Icon>
+);

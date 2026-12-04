@@ -31,12 +31,17 @@ export { CodeBlock, type CodeLanguage } from "./code-block";
 export {
   type ChangedFile,
   ChangesList,
-  type DiffComment,
+  countDifferences,
   type DiffHunk,
   type DiffLine,
+  type DiffNote,
+  DiffToolbar,
   DiffView,
+  diffLanguage,
   diffStats,
+  fileDiff,
   parseUnifiedDiff,
+  useDiffNavigation,
 } from "./diff";
 export { KeyValueEditor, type KeyValueRow } from "./key-value";
 export { Pager } from "./pager";
