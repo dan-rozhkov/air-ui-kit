@@ -47,9 +47,14 @@ export function AirMark({ className }: { className?: string }) {
 /** Left rail: the app mark, one icon per view (the open one pressed), the user at the bottom. */
 export function AirRail({ active }: { active: AirView }) {
   return (
-    <nav aria-label="Air" className="flex w-11 shrink-0 flex-col items-center gap-1 py-1">
+    // Both strips keep the Comfortable spacing at either density.
+    <nav
+      aria-label="Air"
+      data-density="comfortable"
+      className="flex w-11 shrink-0 flex-col items-center gap-1 py-1"
+    >
       <span className="mb-1 grid size-control place-items-center">
-        <AirMark className="size-5" />
+        <AirMark className="size-4.5" />
       </span>
       <Toolbar aria-label="Views" orientation="vertical">
         {views.map((view) => (
@@ -92,7 +97,12 @@ export function SideToolbar<T extends string>({
   notifications?: { shown: boolean; onShownChange: (shown: boolean) => void };
 }) {
   return (
-    <Toolbar aria-label="Tools" orientation="vertical" className="w-10 shrink-0 justify-start py-1">
+    <Toolbar
+      aria-label="Tools"
+      orientation="vertical"
+      data-density="comfortable"
+      className="w-10 shrink-0 justify-start py-1"
+    >
       <Tooltip content={panel.shown ? `Hide ${panel.label}` : `Show ${panel.label}`} side="left">
         <ToolbarToggle
           aria-label={panel.label}
