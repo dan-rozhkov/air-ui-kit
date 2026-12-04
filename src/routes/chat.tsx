@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AirRail, type SideTool, SideToolbar } from "@/catalog/air-shell";
 import { changedFiles, diffs } from "@/catalog/changes";
@@ -39,7 +40,6 @@ import { Timeline, TimelineItem } from "@/ui/timeline";
 import { Toolbar, ToolbarButton } from "@/ui/toolbar";
 import { Tooltip } from "@/ui/tooltip";
 import { Tree } from "@/ui/tree";
-import { DisplayText } from "@/ui/display-text";
 
 export const Route = createFileRoute("/chat")({ component: ChatPage });
 
@@ -852,33 +852,23 @@ function ChatPage() {
   const [tools, setTools] = useState(true);
   const [tool, setTool] = useState<ToolName>("changes");
   return (
-    <div className="grid gap-4">
-      <h1 className="text-lg font-semibold">
-        <DisplayText>Agent chat screen</DisplayText>
-      </h1>
-      <div className="overflow-x-auto">
-        <div
-          data-testid="chat-screen"
-          className="flex h-[920px] w-[1480px] gap-2 rounded-lg bg-bg p-2"
-        >
-          <AirRail active="tasks" />
-          <TasksSidebar phase={phase} />
-          <Chat phase={phase} onPhase={setPhase} />
-          {tools ? <ToolPanel tool={tool} /> : null}
-          <SideToolbar
-            panel={{ label: "Tools panel", shown: tools, onShownChange: setTools }}
-            tools={toolList}
-            open={tools ? tool : null}
-            onToggle={(t) => {
-              if (tools && t === tool) setTools(false);
-              else {
-                setTool(t);
-                setTools(true);
-              }
-            }}
-          />
-        </div>
-      </div>
-    </div>
+    <ScreenPage title="Agent chat screen" testId="chat-screen">
+      <AirRail active="tasks" />
+      <TasksSidebar phase={phase} />
+      <Chat phase={phase} onPhase={setPhase} />
+      {tools ? <ToolPanel tool={tool} /> : null}
+      <SideToolbar
+        panel={{ label: "Tools panel", shown: tools, onShownChange: setTools }}
+        tools={toolList}
+        open={tools ? tool : null}
+        onToggle={(t) => {
+          if (tools && t === tool) setTools(false);
+          else {
+            setTool(t);
+            setTools(true);
+          }
+        }}
+      />
+    </ScreenPage>
   );
 }

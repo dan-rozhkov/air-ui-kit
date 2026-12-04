@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ScreenPage } from "@/catalog/screen";
 import { useId, useState } from "react";
 import { AgentMark, type AgentName } from "@/catalog/agents";
 import { AirRail, currentUser, SideToolbar } from "@/catalog/air-shell";
@@ -12,7 +13,6 @@ import { type Column, DataTable } from "@/ui/table";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/ui/tabs";
 import { ToolbarButton } from "@/ui/toolbar";
 import { Tooltip } from "@/ui/tooltip";
-import { DisplayText } from "@/ui/display-text";
 
 export const Route = createFileRoute("/review")({ component: ReviewPage });
 
@@ -261,24 +261,14 @@ function NotificationsPanel() {
 function ReviewPage() {
   const [notices, setNotices] = useState(true);
   return (
-    <div className="grid gap-4">
-      <h1 className="text-lg font-semibold">
-        <DisplayText>Review screen</DisplayText>
-      </h1>
-      <div className="overflow-x-auto">
-        <div
-          data-testid="review-screen"
-          className="flex h-[920px] w-[1480px] gap-2 rounded-lg bg-bg p-2"
-        >
-          <AirRail active="inbox" />
-          <TaskPanel />
-          {notices ? <NotificationsPanel /> : null}
-          <SideToolbar
-            panel={{ label: "Task details", shown: false, onShownChange: () => {} }}
-            notifications={{ shown: notices, onShownChange: setNotices }}
-          />
-        </div>
-      </div>
-    </div>
+    <ScreenPage title="Review screen" testId="review-screen">
+      <AirRail active="inbox" />
+      <TaskPanel />
+      {notices ? <NotificationsPanel /> : null}
+      <SideToolbar
+        panel={{ label: "Task details", shown: false, onShownChange: () => {} }}
+        notifications={{ shown: notices, onShownChange: setNotices }}
+      />
+    </ScreenPage>
   );
 }

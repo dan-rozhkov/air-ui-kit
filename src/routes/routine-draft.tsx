@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useState } from "react";
 import { AgentMark } from "@/catalog/agents";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
@@ -8,7 +9,6 @@ import { Button } from "@/ui/button";
 import { CheckIcon, ClockIcon, CommentIcon, FolderIcon, PencilIcon, SplitIcon } from "@/ui/icons";
 import { PromptInput } from "@/ui/prompt";
 import { StepList } from "@/ui/step-flow";
-import { DisplayText } from "@/ui/display-text";
 
 export const Route = createFileRoute("/routine-draft")({ component: RoutineDraftPage });
 
@@ -143,20 +143,10 @@ function Conversation() {
 
 function RoutineDraftPage() {
   return (
-    <div className="grid gap-4">
-      <h1 className="text-lg font-semibold">
-        <DisplayText>Routine draft screen</DisplayText>
-      </h1>
-      <div className="overflow-x-auto">
-        <div
-          data-testid="routine-draft-screen"
-          className="flex h-[860px] w-[1480px] gap-2 rounded-lg bg-bg p-2"
-        >
-          <AirRail active="tasks" />
-          <Conversation />
-          <SideToolbar panel={{ label: "Details", shown: false, onShownChange: () => {} }} />
-        </div>
-      </div>
-    </div>
+    <ScreenPage title="Routine draft screen" testId="routine-draft-screen" height={860}>
+      <AirRail active="tasks" />
+      <Conversation />
+      <SideToolbar panel={{ label: "Details", shown: false, onShownChange: () => {} }} />
+    </ScreenPage>
   );
 }

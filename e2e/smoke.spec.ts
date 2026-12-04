@@ -501,7 +501,7 @@ test("charts render, filter by range and show a tooltip", async ({ page }) => {
 });
 
 test("inbox screen collapses a group and answers an ask", async ({ page }) => {
-  await page.goto("/inbox");
+  await page.goto("/inbox?frame=1");
   const inbox = page.getByRole("region", { name: "Inbox" });
   const needsYou = inbox.getByRole("button", { name: /Needs you/ });
   await expect(needsYou).toHaveAttribute("aria-expanded", "true");
@@ -527,7 +527,7 @@ test("inbox screen collapses a group and answers an ask", async ({ page }) => {
 test("agent chat screen expands a tool call, allows a command and sends a follow-up", async ({
   page,
 }) => {
-  await page.goto("/chat");
+  await page.goto("/chat?frame=1");
   const chat = page.getByRole("region", { name: "Chat" });
 
   const processed = chat.getByRole("button", { name: "Processed" }).first();
@@ -554,6 +554,18 @@ test("agent chat screen expands a tool call, allows a command and sends a follow
   await expect(chat.getByRole("status", { name: "Agent status" })).toHaveText("Baking");
   await chat.getByRole("button", { name: "Stop" }).click();
   await expect(chat.getByRole("status", { name: "Agent status" })).toHaveText("Stopped by you");
+});
+
+test("a screen sits in an iframe and opens alone", async ({ page }) => {
+  await page.goto("/inbox");
+  const open = page.getByRole("link", { name: "Open in new tab" });
+  await expect(open).toHaveAttribute("href", "/inbox?frame=1");
+  const screen = page.frameLocator('iframe[title="Inbox screen"]');
+  await expect(screen.getByRole("region", { name: "Inbox" })).toBeVisible();
+  await expect(screen.getByRole("navigation", { name: "Components" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Toggle theme" }).click();
+  await expect(screen.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
 test("sidebar hides for a whole-screen view and stays hidden after a reload", async ({ page }) => {
@@ -615,7 +627,7 @@ test("week columns read out each day", async ({ page }) => {
 });
 
 test("timeline screen opens the step you click", async ({ page }) => {
-  await page.goto("/schedule");
+  await page.goto("/schedule?frame=1");
   await page.getByRole("button", { name: /Update the Ktor client to 3.2/ }).click();
   await expect(
     page.getByRole("region", { name: "Step details" }).getByRole("heading", { level: 2 }),
@@ -623,7 +635,7 @@ test("timeline screen opens the step you click", async ({ page }) => {
 });
 
 test("review screen lists notifications in the right sidebar", async ({ page }) => {
-  await page.goto("/review");
+  await page.goto("/review?frame=1");
   const notices = page.getByRole("region", { name: "Notifications" });
   await expect(notices.getByRole("region", { name: /Needs action/ })).toContainText(
     "Pick a rounding rule for refunds",
@@ -639,7 +651,7 @@ test("review screen lists notifications in the right sidebar", async ({ page }) 
 });
 
 test("overview screen counts tasks by status", async ({ page }) => {
-  await page.goto("/overview");
+  await page.goto("/overview?frame=1");
   await expect(page.getByRole("table", { name: "Tasks by status" })).toContainText("Done");
   await expect(page.getByRole("region", { name: "Steps today" })).toBeVisible();
 });
@@ -668,7 +680,7 @@ test("step flow selects a step and lists outcomes", async ({ page }) => {
 });
 
 test("routine screen changes a step's agent and filters runs", async ({ page }) => {
-  await page.goto("/routines");
+  await page.goto("/routines?frame=1");
   await page.getByRole("button", { name: "Who does Draft a PR after Clear fix" }).click();
   await page.getByRole("option", { name: "Gemini" }).click();
   await expect(
@@ -682,7 +694,7 @@ test("routine screen changes a step's agent and filters runs", async ({ page }) 
 });
 
 test("routine draft screen saves the sketched routine", async ({ page }) => {
-  await page.goto("/routine-draft");
+  await page.goto("/routine-draft?frame=1");
   const draft = page.getByRole("article", { name: "Daily bug sweep" });
   await expect(
     draft.getByRole("list", { name: "Routine steps" }).getByRole("listitem"),

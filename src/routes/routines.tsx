@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useState } from "react";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
 import {
@@ -417,29 +418,19 @@ function RoutinesPage() {
   const [current, setCurrent] = useState("triage");
   const routine = routines.find((r) => r.id === current) ?? (routines[0] as Routine);
   return (
-    <div className="grid gap-4">
-      <h1 className="text-lg font-semibold">
-        <DisplayText>Routine screen</DisplayText>
-      </h1>
-      <div className="overflow-x-auto">
-        <div
-          data-testid="routine-screen"
-          className="flex h-[860px] w-[1480px] gap-2 rounded-lg bg-bg p-2"
-        >
-          <AirRail active="routines" />
-          <section
-            aria-label="Routine"
-            className="flex min-w-0 flex-1 overflow-hidden rounded-lg border border-separator bg-panel"
-          >
-            <RoutineList value={current} onValueChange={setCurrent} />
-            <div key={routine.id} className="flex min-w-0 flex-1">
-              <RoutineFlow routine={routine} />
-              <RoutineRuns routine={routine} />
-            </div>
-          </section>
-          <SideToolbar panel={{ label: "Details", shown: false, onShownChange: () => {} }} />
+    <ScreenPage title="Routine screen" testId="routine-screen" height={860}>
+      <AirRail active="routines" />
+      <section
+        aria-label="Routine"
+        className="flex min-w-0 flex-1 overflow-hidden rounded-lg border border-separator bg-panel"
+      >
+        <RoutineList value={current} onValueChange={setCurrent} />
+        <div key={routine.id} className="flex min-w-0 flex-1">
+          <RoutineFlow routine={routine} />
+          <RoutineRuns routine={routine} />
         </div>
-      </div>
-    </div>
+      </section>
+      <SideToolbar panel={{ label: "Details", shown: false, onShownChange: () => {} }} />
+    </ScreenPage>
   );
 }

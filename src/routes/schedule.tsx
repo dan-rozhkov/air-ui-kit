@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useState } from "react";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
 import { AskCard, HeaderDivider, Property, TaskBar } from "@/catalog/work";
@@ -194,29 +195,17 @@ function SchedulePage() {
   const [details, setDetails] = useState(false);
   const step = steps.find((s) => s.id === selected) ?? (steps[0] as Step);
   return (
-    <div className="grid gap-4">
-      <h1 className="text-lg font-semibold">
-        <DisplayText>Task timeline screen</DisplayText>
-      </h1>
-      <div className="overflow-x-auto">
-        <div
-          data-testid="schedule-screen"
-          className="flex h-[920px] w-[1480px] gap-2 rounded-lg bg-bg p-2"
-        >
-          <AirRail active="tasks" />
-          <TimelinePanel
-            selected={selected}
-            onSelect={(id) => {
-              setSelected(id);
-              setDetails(true);
-            }}
-          />
-          {details ? <StepPanel step={step} onClose={() => setDetails(false)} /> : null}
-          <SideToolbar
-            panel={{ label: "Step details", shown: details, onShownChange: setDetails }}
-          />
-        </div>
-      </div>
-    </div>
+    <ScreenPage title="Task timeline screen" testId="schedule-screen">
+      <AirRail active="tasks" />
+      <TimelinePanel
+        selected={selected}
+        onSelect={(id) => {
+          setSelected(id);
+          setDetails(true);
+        }}
+      />
+      {details ? <StepPanel step={step} onClose={() => setDetails(false)} /> : null}
+      <SideToolbar panel={{ label: "Step details", shown: details, onShownChange: setDetails }} />
+    </ScreenPage>
   );
 }

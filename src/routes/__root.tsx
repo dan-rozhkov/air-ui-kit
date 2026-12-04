@@ -4,6 +4,7 @@ import { type Density, useTheme } from "@/theme";
 import { cn, focusRing } from "@/ui/cn";
 import { MoonIcon, SidebarIcon, SunIcon } from "@/ui/icons";
 import { DisplayText } from "@/ui/display-text";
+import { useFrame } from "@/catalog/screen";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: Layout,
@@ -72,6 +73,8 @@ const navGroups = [
 // The shell stays free of ui-sdk so every page pays only for its own components.
 function Layout() {
   const { theme, toggle, density, setDensity, sidebar, setSidebar } = useTheme();
+  // A screen opened alone (in the catalog's iframe or a tab of its own) gets no catalog around it.
+  if (useFrame()) return <Outlet />;
   return (
     <div
       className={cn(

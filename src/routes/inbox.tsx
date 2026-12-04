@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useState } from "react";
 import { type AgentName, AgentMark } from "@/catalog/agents";
 import { AirRail, currentUser, SideToolbar } from "@/catalog/air-shell";
@@ -29,7 +30,6 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from "@/ui/tabs";
 import { StatusIcon, type WorkStatus } from "@/ui/status-icon";
 import { Toolbar, ToolbarButton } from "@/ui/toolbar";
 import { Tooltip } from "@/ui/tooltip";
-import { DisplayText } from "@/ui/display-text";
 
 export const Route = createFileRoute("/inbox")({ component: InboxPage });
 
@@ -535,23 +535,11 @@ function DetailsPanel({ onClose }: { onClose: () => void }) {
 function InboxPage() {
   const [details, setDetails] = useState(true);
   return (
-    <div className="grid gap-4">
-      <h1 className="text-lg font-semibold">
-        <DisplayText>Inbox screen</DisplayText>
-      </h1>
-      <div className="overflow-x-auto">
-        <div
-          data-testid="inbox-screen"
-          className="flex h-[920px] w-[1480px] gap-2 rounded-lg bg-bg p-2"
-        >
-          <AirRail active="inbox" />
-          <InboxPanel />
-          {details ? <DetailsPanel onClose={() => setDetails(false)} /> : null}
-          <SideToolbar
-            panel={{ label: "Task details", shown: details, onShownChange: setDetails }}
-          />
-        </div>
-      </div>
-    </div>
+    <ScreenPage title="Inbox screen" testId="inbox-screen">
+      <AirRail active="inbox" />
+      <InboxPanel />
+      {details ? <DetailsPanel onClose={() => setDetails(false)} /> : null}
+      <SideToolbar panel={{ label: "Task details", shown: details, onShownChange: setDetails }} />
+    </ScreenPage>
   );
 }

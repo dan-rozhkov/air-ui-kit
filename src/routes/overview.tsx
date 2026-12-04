@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
@@ -25,7 +26,6 @@ import { ArrowUpRightIcon, CheckIcon, FolderIcon, PullRequestIcon } from "@/ui/i
 import { ReviewCard } from "@/ui/review-card";
 import { StatusIcon, statusLabels, type WorkStatus } from "@/ui/status-icon";
 import { SegmentedControl } from "@/ui/segmented";
-import { DisplayText } from "@/ui/display-text";
 
 export const Route = createFileRoute("/overview")({ component: OverviewPage });
 
@@ -312,20 +312,10 @@ function OverviewPanel() {
 
 function OverviewPage() {
   return (
-    <div className="grid gap-4">
-      <h1 className="text-lg font-semibold">
-        <DisplayText>Project overview screen</DisplayText>
-      </h1>
-      <div className="overflow-x-auto">
-        <div
-          data-testid="overview-screen"
-          className="flex h-[920px] w-[1480px] gap-2 rounded-lg bg-bg p-2"
-        >
-          <AirRail active="projects" />
-          <OverviewPanel />
-          <SideToolbar panel={{ label: "Details", shown: false, onShownChange: () => {} }} />
-        </div>
-      </div>
-    </div>
+    <ScreenPage title="Project overview screen" testId="overview-screen">
+      <AirRail active="projects" />
+      <OverviewPanel />
+      <SideToolbar panel={{ label: "Details", shown: false, onShownChange: () => {} }} />
+    </ScreenPage>
   );
 }

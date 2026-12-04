@@ -45,4 +45,9 @@ function apply({ theme, density }: Pick<ThemeState, "theme" | "density">) {
 }
 
 useTheme.subscribe(apply);
+// Another document of the site changed the theme or density: a screen in the catalog's
+// iframe, or the catalog around it, or another tab. Pick that up here too.
+window.addEventListener("storage", (event) => {
+  if (event.key === useTheme.persist.getOptions().name) void useTheme.persist.rehydrate();
+});
 apply(useTheme.getState());
