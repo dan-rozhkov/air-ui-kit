@@ -46,7 +46,7 @@ The higher a surface sits in the stack, the lighter it is, in three steps and no
 | 0        | `bg-bg`    | the window, the page, the screen frame                                         | Gray1 | Gray13 |
 | 1        | `bg-panel` | a panel in the window: list, chat, side panel, catalog section                 | Gray2 | white  |
 | 2        | `bg-card`  | a card in a panel, and any card inside it: ask, review, tile, gantt bar        | Gray3 | white  |
-| over all | `bg-popup` | menus, selects, toasts, floating buttons                                       | Gray3 | white  |
+| over all | `bg-popup` | menus, selects, toasts, tooltips, floating buttons: the panel's step           | Gray2 | white  |
 | dialog   | `bg-panel` | dialogs and alert dialogs: a panel over the dimmed window, with the popup edge | Gray2 | white  |
 
 Few greys: each theme uses five for fills and lines, all palette steps, and nothing in between.
@@ -54,8 +54,8 @@ Few greys: each theme uses five for fills and lines, all palette steps, and noth
 | Grey                                                          | Dark  | Light                                    |
 | ------------------------------------------------------------- | ----- | ---------------------------------------- |
 | window, wells, table grid                                     | Gray1 | Gray13 (also stripes, code blocks)       |
-| panel, stripes                                                | Gray2 | white (every surface)                    |
-| card, popup, tooltip, info banner, separator, chart grid      | Gray3 | Gray12 (separator, neutral badge, grids) |
+| panel, popup, tooltip, stripes                                | Gray2 | white (every surface)                    |
+| card, info banner, separator, chart grid                      | Gray3 | Gray12 (separator, neutral badge, grids) |
 | popup edge, inactive selection, progress track, neutral badge | Gray4 | Gray11                                   |
 | control borders: inputs, checkboxes, tabs, switch track       | Gray5 | Gray9                                    |
 

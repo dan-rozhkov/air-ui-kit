@@ -36,7 +36,7 @@ export const SEMANTIC = {
   selection: ["blue-2", "blue-11"], // *.selectionBackground
   "selection-inactive": ["gray-4", "gray-11"],
   link: ["blue-9", "blue-2"],
-  "tooltip-bg": ["gray-3", "gray-2"],
+  "tooltip-bg": ["gray-2", "gray-2"],
   "tooltip-border": ["gray-4", "gray-2"],
   "tooltip-text": ["gray-12", "gray-14"],
   "tooltip-muted": ["gray-9", "gray-8"],
@@ -50,9 +50,10 @@ export const SEMANTIC = {
 
 /**
  * Layers: the higher a surface sits in the stack, the lighter it is. The window is
- * layer 0, a panel in it layer 1, a card in the panel layer 2; popups take the card's
- * step. Three steps and no more: a card inside a card stays on the card's step and
- * shows by its border. Dark steps up from Gray1 one palette step at a time. Light
+ * layer 0, a panel in it layer 1, a card in the panel layer 2. Popups (menus, selects,
+ * toasts, tooltips) sit over everything but take the panel's step, one below the card,
+ * and show by their edge and shadow. Three steps and no more: a card inside a card
+ * stays on the card's step and shows by its border. Dark steps up from Gray1 one palette step at a time. Light
  * can't go past white, so from the panel up every layer is white and a card shows by
  * its border.
  *
@@ -67,7 +68,7 @@ export const LAYERS = {
   bg: ["var(--gray-1)", "var(--gray-13)"], // layer 0: the window, the page
   panel: ["var(--gray-2)", "var(--gray-14)"], // layer 1: tool windows, panels
   card: ["var(--gray-3)", "var(--gray-14)"], // layer 2: a card in a panel
-  popup: ["var(--gray-3)", "var(--gray-14)"], // menus, dialogs, toasts
+  popup: ["var(--gray-2)", "var(--gray-14)"], // menus, selects, toasts: a step below the card
   surface: ["transparent", "var(--gray-14)"], // inputs, secondary buttons
   hover: ["rgb(255 255 255 / 0.06)", "rgb(0 0 0 / 0.07)"],
   pressed: ["rgb(255 255 255 / 0.1)", "rgb(0 0 0 / 0.11)"],
