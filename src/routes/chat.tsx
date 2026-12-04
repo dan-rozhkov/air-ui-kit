@@ -515,10 +515,27 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
   const [followUps, setFollowUps] = useState<string[]>([]);
   const scroller = useRef<HTMLDivElement>(null);
 
-  // Like a live chat, the view follows the newest message.
+  // Like a live chat, the view follows the newest message: a short glide, so the reader
+  // keeps their place, and a jump when motion is reduced or on first paint.
+  const painted = useRef(false);
   useEffect(() => {
     const el = scroller.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (!el) return;
+    const to = el.scrollHeight - el.clientHeight;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!painted.current || reduced) {
+      painted.current = true;
+      el.scrollTop = to;
+      return;
+    }
+    const from = el.scrollTop;
+    const start = performance.now();
+    let frame = requestAnimationFrame(function glide(now) {
+      const t = Math.min(1, (now - start) / 520);
+      el.scrollTop = from + (to - from) * (1 - (1 - t) ** 3);
+      if (t < 1) frame = requestAnimationFrame(glide);
+    });
+    return () => cancelAnimationFrame(frame);
   }, [phase, followUps.length]);
 
   // The allowed command runs for a moment, then the turn ends.

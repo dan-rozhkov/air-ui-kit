@@ -5,6 +5,7 @@ import { Button } from "@/ui/button";
 import { cn, focusRing } from "@/ui/cn";
 import {
   ArrowUpRightIcon,
+  CheckIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   CloseIcon,
@@ -98,7 +99,7 @@ export function AnswerList({
 }
 
 /** Skip on the left, Reassign and Submit on the right. Submit waits for an answer. */
-export function AskActions({ ready }: { ready: boolean }) {
+export function AskActions({ ready, onSubmit }: { ready: boolean; onSubmit?: () => void }) {
   return (
     <>
       <Button variant="ghost" className="mr-auto -ml-2.5 min-w-0 px-2.5">
@@ -107,7 +108,7 @@ export function AskActions({ ready }: { ready: boolean }) {
       <Button variant="ghost" className="min-w-0 px-2.5">
         Reassign
       </Button>
-      <Button variant="primary" disabled={!ready}>
+      <Button variant="primary" disabled={!ready} onClick={onSubmit}>
         Submit
         <ReturnIcon className="size-3.5 opacity-70" />
       </Button>
@@ -122,6 +123,7 @@ export function AskCard({
   answers,
   count,
   other = "Type your answer",
+  onSubmit,
 }: {
   agent: AgentName;
   question: string;
@@ -129,8 +131,11 @@ export function AskCard({
   /** Where this ask is among the open ones, like "1 of 2". */
   count?: string;
   other?: string;
+  /** Called with the chosen answer. The card then keeps it as the record. */
+  onSubmit?: (answer: string) => void;
 }) {
   const [answer, setAnswer] = useState<number | null>(null);
+  const [sent, setSent] = useState(false);
   return (
     <article
       aria-label={`${agent} asked you`}
@@ -150,9 +155,29 @@ export function AskCard({
         </Button>
       </header>
       <h3 className="text-base font-medium text-pretty">{question}</h3>
-      <AnswerList answers={answers} value={answer} onValueChange={setAnswer} other={other} />
+      <AnswerList
+        answers={answers}
+        value={answer}
+        onValueChange={(i) => !sent && setAnswer(i)}
+        other={other}
+      />
       <footer className="flex items-center gap-2 pt-1">
-        <AskActions ready={answer !== null} />
+        {sent ? (
+          <span className="flex h-control items-center gap-1.5 text-sm text-muted">
+            <CheckIcon className="text-success" />
+            You answered. {agent} continues.
+          </span>
+        ) : (
+          <AskActions
+            ready={answer !== null}
+            onSubmit={() => {
+              const chosen = answer === null ? undefined : answers[answer];
+              if (chosen === undefined) return;
+              setSent(true);
+              onSubmit?.(chosen);
+            }}
+          />
+        )}
       </footer>
     </article>
   );

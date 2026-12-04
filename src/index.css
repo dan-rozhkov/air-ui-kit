@@ -296,3 +296,26 @@
     left: 100%;
   }
 }
+
+/* An inbox row moving between groups: it folds out of one and grows into the other. */
+@keyframes inbox-row-in {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: calc(var(--ui-control) + 4px);
+    opacity: 1;
+  }
+}
+
+@keyframes inbox-row-out {
+  from {
+    height: calc(var(--ui-control) + 4px);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}

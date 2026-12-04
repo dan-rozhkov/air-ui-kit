@@ -118,13 +118,15 @@ type Row = {
   note?: string;
   steps?: { done: number; total: number };
   end?: ReactNode;
+  /** The row is arriving in or leaving its group: it grows or folds its height. */
+  motion?: "in" | "out";
 };
 
 type Group = { status: Status; label: string; count: number; open: boolean; rows: Row[] };
 
 const you: Owner = { kind: "you" };
 
-const groups: Group[] = [
+const baseGroups: Group[] = [
   {
     status: "needs",
     label: "Needs you",
@@ -303,6 +305,40 @@ const groups: Group[] = [
   { status: "done", label: "Done", count: 27, open: false, rows: [] },
 ];
 
+/**
+ * The inbox after you answer Claude's rounding question: the task leaves Needs you and
+ * Claude picks it up again, one step further on.
+ */
+function groupsFor(answer: "open" | "moving" | "moved"): Group[] {
+  if (answer === "open") return baseGroups;
+  const rounding = baseGroups[0]?.rows[0];
+  if (!rounding) return baseGroups;
+  const resumed: Row = {
+    ...rounding,
+    owner: { kind: "agent", name: "Claude" },
+    ownerLabel: "",
+    action: "Claude",
+    steps: { done: 4, total: 5 },
+    motion: "in",
+  };
+  return baseGroups.map((group) => {
+    if (group.status === "needs") {
+      return {
+        ...group,
+        count: group.count - 1,
+        rows:
+          answer === "moving"
+            ? group.rows.map((r) => (r.id === rounding.id ? { ...r, motion: "out" as const } : r))
+            : group.rows.slice(1),
+      };
+    }
+    if (group.status === "progress") {
+      return { ...group, count: group.count + 1, rows: [resumed, ...group.rows] };
+    }
+    return group;
+  });
+}
+
 // ---------- Inbox list ----------
 
 function InboxRow({
@@ -317,7 +353,13 @@ function InboxRow({
   onSelect: () => void;
 }) {
   return (
-    <li>
+    <li
+      className={cn(
+        "overflow-hidden",
+        row.motion === "in" && "animate-[inbox-row-in_420ms_cubic-bezier(.2,.7,.2,1)_both]",
+        row.motion === "out" && "animate-[inbox-row-out_320ms_cubic-bezier(.4,0,.6,1)_both]",
+      )}
+    >
       <button
         type="button"
         aria-current={selected || undefined}
@@ -386,7 +428,7 @@ function InboxGroup({
         <ul id={listId} aria-label={group.label}>
           {group.rows.map((row) => (
             <InboxRow
-              key={row.id}
+              key={`${group.status}:${row.id}`}
               row={row}
               status={group.status}
               selected={row.id === selected}
@@ -399,7 +441,9 @@ function InboxGroup({
   );
 }
 
-function InboxPanel() {
+function InboxPanel({ answer }: { answer: "open" | "moving" | "moved" }) {
+  const groups = groupsFor(answer);
+  const waiting = groups.find((g) => g.status === "needs")?.count ?? 0;
   const [scope, setScope] = useState("mine");
   const [selected, setSelected] = useState("rounding");
   return (
@@ -410,7 +454,7 @@ function InboxPanel() {
       <header className="flex items-center gap-2 px-3 pt-3 pb-2">
         <Button variant="ghost" className="min-w-0 gap-2 px-2.5">
           <InboxIcon className="text-muted" />
-          Inbox <span className="text-muted">5</span>
+          Inbox <span className="text-muted">{waiting}</span>
         </Button>
         <HeaderDivider />
         <SegmentedControl
@@ -466,7 +510,8 @@ const answers = [
   "Follow the payment provider's rule",
 ];
 
-function DetailsPanel({ onClose }: { onClose: () => void }) {
+function DetailsPanel({ onClose, onAnswer }: { onClose: () => void; onAnswer: () => void }) {
+  const [answered, setAnswered] = useState(false);
   return (
     <section
       aria-label="Task details"
@@ -490,8 +535,8 @@ function DetailsPanel({ onClose }: { onClose: () => void }) {
           Show more
         </button>
         <dl className="mt-3 grid grid-cols-[128px_minmax(0,1fr)] text-sm">
-          <Property label="Status" icon={<StatusIcon status="needs" />}>
-            Needs you
+          <Property label="Status" icon={<StatusIcon status={answered ? "progress" : "needs"} />}>
+            {answered ? "In progress" : "Needs you"}
           </Property>
           <Property label="Assignee" icon={<AgentMark name="Claude" />}>
             Claude
@@ -530,6 +575,10 @@ function DetailsPanel({ onClose }: { onClose: () => void }) {
               count="1 of 2"
               question="Where should the percentage discount be rounded?"
               answers={answers}
+              onSubmit={() => {
+                setAnswered(true);
+                onAnswer();
+              }}
             />
           </TabsPanel>
           <TabsPanel value="activity" className="py-3 text-sm text-muted">
@@ -565,11 +614,20 @@ function DetailsPanel({ onClose }: { onClose: () => void }) {
 
 function InboxPage() {
   const [details, setDetails] = useState(true);
+  const [answer, setAnswer] = useState<"open" | "moving" | "moved">("open");
   return (
     <ScreenPage title="Inbox screen" testId="inbox-screen">
       <AirRail active="inbox" />
-      <InboxPanel />
-      {details ? <DetailsPanel onClose={() => setDetails(false)} /> : null}
+      <InboxPanel answer={answer} />
+      {details ? (
+        <DetailsPanel
+          onClose={() => setDetails(false)}
+          onAnswer={() => {
+            setAnswer("moving");
+            setTimeout(() => setAnswer("moved"), 320);
+          }}
+        />
+      ) : null}
       <SideToolbar panel={{ label: "Task details", shown: details, onShownChange: setDetails }} />
     </ScreenPage>
   );
