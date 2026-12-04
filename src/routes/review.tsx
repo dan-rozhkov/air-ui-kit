@@ -159,7 +159,7 @@ const needsAction: Notice[] = [
   },
   {
     id: "rule",
-    title: "Pick a rounding rule for refunds",
+    title: "Pick where to round the discount",
     detail: "Your input",
     status: "needs",
     agent: "Claude",

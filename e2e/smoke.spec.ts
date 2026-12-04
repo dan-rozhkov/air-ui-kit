@@ -593,7 +593,7 @@ test("screens link to each other, alone and inside the catalog", async ({ page }
     .getByRole("link", { name: /delay email/ })
     .click();
   await expect(page).toHaveURL(/\/review\?frame=1$/);
-  await page.getByRole("link", { name: /Pick a rounding rule for refunds/ }).click();
+  await page.getByRole("link", { name: /Pick where to round the discount/ }).click();
   await expect(page).toHaveURL(/\/schedule\?frame=1$/);
   await page.getByRole("link", { name: "Inbox" }).click();
   await page.getByRole("link", { name: "Open task" }).click();
@@ -716,7 +716,7 @@ test("review screen lists notifications in the right sidebar", async ({ page }) 
   await page.goto("/review?frame=1");
   const notices = page.getByRole("region", { name: "Notifications" });
   await expect(notices.getByRole("region", { name: /Needs action/ })).toContainText(
-    "Pick a rounding rule for refunds",
+    "Pick where to round the discount",
   );
   await page.getByRole("button", { name: "Notifications", pressed: true }).click();
   await expect(notices).toBeHidden();

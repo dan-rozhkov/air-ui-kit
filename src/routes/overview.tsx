@@ -32,13 +32,13 @@ const counts: { status: WorkStatus; value: number }[] = [
   { status: "review", value: 1 },
   { status: "progress", value: 2 },
   { status: "queued", value: 2 },
-  { status: "snoozed", value: 1 },
+  { status: "snoozed", value: 3 },
   { status: "done", value: 12 },
 ];
 
 const needsYou: { title: string; note: string; end: ReactNode; to: ScreenPath }[] = [
   {
-    title: "Pick a rounding rule for refunds",
+    title: "Pick where to round the discount",
     note: "Claude asked · 36 min ago",
     end: <OwnerMark owner={{ agent: "Claude" }} />,
     to: "/schedule",
@@ -56,15 +56,15 @@ const needsYou: { title: string; note: string; end: ReactNode; to: ScreenPath }[
     to: "/review",
   },
   {
-    title: "Let Codex run npm ci in Docker",
+    title: "Let Codex run Gradle in Docker",
     note: "Permission · waits 3 hours",
     end: <Badge tone="warning">3h</Badge>,
     to: "/inbox",
   },
   {
-    title: "Confirm the key rotation window",
-    note: "Mira Holm asked · 1 h ago",
-    end: <OwnerMark owner={{ person: "Mira Holm" }} />,
+    title: "Confirm the rotation window for staging",
+    note: "Payments API keys · before rotation",
+    end: <Badge>staging</Badge>,
     to: "/inbox",
   },
 ];
@@ -338,7 +338,7 @@ function OverviewPanel() {
               value: "tasks",
               label: (
                 <>
-                  Tasks <span className="text-muted">23</span>
+                  Tasks <span className="text-muted">13</span>
                 </>
               ),
             },
@@ -351,7 +351,7 @@ function OverviewPanel() {
         <div className="col-span-3">
           <Stat
             label="Tasks"
-            value={23}
+            value={counts.reduce((sum, c) => sum + c.value, 0)}
             unit="this week"
             note={<StatusBar />}
             to="/schedule"
@@ -468,7 +468,7 @@ function OverviewPanel() {
 
 function OverviewPage() {
   return (
-    <ScreenPage title="Project overview screen" testId="overview-screen">
+    <ScreenPage title="Project overview screen" testId="overview-screen" width={1536} height={960}>
       <AirRail active="projects" />
       <OverviewPanel />
       <SideToolbar panel={{ label: "Details", shown: false, onShownChange: () => {} }} />

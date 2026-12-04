@@ -19,7 +19,7 @@ const tasks: Task[] = [
     title: "Upgrade Ktor to 3.2",
     status: "input",
     icon: <CodexLogo />,
-    meta: "Docker · Needs permission to run npm ci",
+    meta: "Docker · Needs permission to run Gradle",
   },
   {
     value: "env",

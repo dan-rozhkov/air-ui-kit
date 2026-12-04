@@ -1,5 +1,12 @@
 import { useLocation, useRouter } from "@tanstack/react-router";
-import type { ComponentProps, MouseEvent, ReactNode } from "react";
+import {
+  type ComponentProps,
+  type MouseEvent,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn, focusRing } from "@/ui/cn";
 import { DisplayText } from "@/ui/display-text";
 
@@ -72,19 +79,33 @@ export function useFrame() {
 
 /**
  * A whole screen. In the catalog it sits in an iframe sized to the screen, so it runs
- * like its own window; with `?frame=1` the screen alone fills the page.
+ * like its own window, scaled down as a whole when the page is narrower than the window;
+ * with `?frame=1` the screen alone fills the page.
  */
 export function ScreenPage({
   title,
   testId,
+  width = 1480,
   height = 920,
   children,
 }: {
   title: string;
   testId: string;
+  width?: number;
   height?: number;
   children: ReactNode;
 }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setScale(Math.min(1, el.clientWidth / width));
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [width]);
   const frame = useFrame();
   const pathname = useLocation({ select: (l) => l.pathname });
   if (frame) {
@@ -100,7 +121,7 @@ export function ScreenPage({
   }
   const src = `${pathname}?frame=1`;
   return (
-    <div className="grid gap-4">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       <div className="flex items-baseline gap-3">
         <h1 className="text-lg font-semibold">
           <DisplayText>{title}</DisplayText>
@@ -114,13 +135,14 @@ export function ScreenPage({
           Open in new tab
         </a>
       </div>
-      <div className="overflow-x-auto">
+      <div ref={box} style={{ height: height * scale }} className="min-w-0 overflow-hidden">
         <iframe
           src={src}
           title={title}
-          width={1480}
+          width={width}
           height={height}
-          className="block shrink-0 rounded-lg border-0 bg-bg"
+          style={{ transform: `scale(${scale})` }}
+          className="block shrink-0 origin-top-left rounded-lg border-0 bg-bg"
         />
       </div>
     </div>

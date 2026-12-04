@@ -46,7 +46,7 @@ export const steps: Step[] = [
   },
   {
     id: "rule",
-    title: "Pick a rounding rule for refunds",
+    title: "Pick where to round the discount",
     status: "needs",
     start: t(14, 30),
     end: t(16, 20),
@@ -126,7 +126,7 @@ export const otherSteps: Step[] = [
   },
   {
     id: "docker",
-    title: "Let Codex run npm ci in Docker",
+    title: "Let Codex run Gradle in Docker",
     status: "needs",
     start: t(14, 50),
     end: t(16, 0),

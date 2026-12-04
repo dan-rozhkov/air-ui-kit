@@ -183,7 +183,7 @@ const baseGroups: Group[] = [
         title: "Upgrade Ktor to 3.2",
         owner: you,
         ownerLabel: "You",
-        action: "Let Codex run npm ci in Docker",
+        action: "Let Codex run Gradle in Docker",
         end: (
           <>
             <DocsChip docs={["Migration notes"]} />
