@@ -568,6 +568,31 @@ test("a screen sits in an iframe and opens alone", async ({ page }) => {
   await expect(screen.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
+test("screens link to each other, alone and inside the catalog", async ({ page }) => {
+  await page.goto("/chat?frame=1");
+  await page
+    .getByRole("navigation", { name: "Air" })
+    .getByRole("link", { name: "Projects" })
+    .click();
+  await expect(page).toHaveURL(/\/overview\?frame=1$/);
+  await page
+    .getByRole("list", { name: "Needs you" })
+    .getByRole("link", { name: /delay email/ })
+    .click();
+  await expect(page).toHaveURL(/\/review\?frame=1$/);
+  await page.getByRole("link", { name: /Pick a rounding rule for refunds/ }).click();
+  await expect(page).toHaveURL(/\/schedule\?frame=1$/);
+  await page.getByRole("link", { name: "Inbox" }).click();
+  await page.getByRole("link", { name: "Open task" }).click();
+  await expect(page).toHaveURL(/\/chat\?frame=1$/);
+
+  await page.goto("/routines");
+  const screen = page.frameLocator('iframe[title="Routine screen"]');
+  await screen.getByRole("link", { name: "New routine" }).click();
+  await expect(page).toHaveURL(/\/routine-draft$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Routine draft screen" })).toBeVisible();
+});
+
 test("sidebar hides for a whole-screen view and stays hidden after a reload", async ({ page }) => {
   await page.goto("/inbox");
   const toggle = page.getByRole("button", { name: "Components sidebar" });

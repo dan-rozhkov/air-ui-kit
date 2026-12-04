@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ScreenPage } from "@/catalog/screen";
+import { ScreenLink, ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useState } from "react";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
 import {
@@ -16,7 +16,7 @@ import {
 } from "@/catalog/routines";
 import { Avatar } from "@/ui/avatar";
 import { Badge } from "@/ui/badge";
-import { Button } from "@/ui/button";
+import { Button, buttonClass } from "@/ui/button";
 import { Chip, ChipButton } from "@/ui/chip";
 import { ChipPicker } from "@/ui/chip-picker";
 import { cn, focusRing } from "@/ui/cn";
@@ -68,9 +68,13 @@ function RoutineList({
           </Button>
         </Tooltip>
         <Tooltip content="New routine">
-          <Button variant="ghost" icon aria-label="New routine">
+          <ScreenLink
+            to="/routine-draft"
+            aria-label="New routine"
+            className={buttonClass({ variant: "ghost", icon: true })}
+          >
             <PlusIcon />
-          </Button>
+          </ScreenLink>
         </Tooltip>
       </header>
       <ul className="grid content-start gap-0.5 overflow-y-auto px-2 pb-2">
@@ -394,7 +398,16 @@ function RunTable({ runs }: { runs: Run[] }) {
                 <td className="h-[calc(var(--spacing-row)+12px)] pr-2">
                   <span className="flex min-w-0 items-center gap-2.5 pl-1.5">
                     <StatusIcon status={outcome.status} label={outcome.label} />
-                    <span className="truncate">{run.title}</span>
+                    {run.outcome === "waiting" ? (
+                      <ScreenLink
+                        to="/schedule"
+                        className={cn("truncate rounded-sm hover:underline", focusRing)}
+                      >
+                        {run.title}
+                      </ScreenLink>
+                    ) : (
+                      <span className="truncate">{run.title}</span>
+                    )}
                     <Chip icon={<IssueIcon />} className="text-muted">
                       {run.source}
                     </Chip>

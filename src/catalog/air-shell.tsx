@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ScreenLink, type ScreenPath } from "@/catalog/screen";
 import { Avatar } from "@/ui/avatar";
 import {
   BarChartIcon,
@@ -21,12 +22,13 @@ export const currentUser = "Lena Vogt";
 
 export type AirView = "inbox" | "tasks" | "recent" | "projects" | "routines" | "usage";
 
-const views: { value: AirView; label: string; icon: ReactNode }[] = [
-  { value: "inbox", label: "Inbox", icon: <InboxIcon /> },
-  { value: "tasks", label: "Tasks", icon: <ChecklistIcon /> },
+/** `to`: the screen the view opens, where the kit has one. */
+const views: { value: AirView; label: string; icon: ReactNode; to?: ScreenPath }[] = [
+  { value: "inbox", label: "Inbox", icon: <InboxIcon />, to: "/inbox" },
+  { value: "tasks", label: "Tasks", icon: <ChecklistIcon />, to: "/schedule" },
   { value: "recent", label: "Recent", icon: <ClockIcon /> },
-  { value: "projects", label: "Projects", icon: <FolderIcon /> },
-  { value: "routines", label: "Routines", icon: <RepeatIcon /> },
+  { value: "projects", label: "Projects", icon: <FolderIcon />, to: "/overview" },
+  { value: "routines", label: "Routines", icon: <RepeatIcon />, to: "/routines" },
   { value: "usage", label: "Usage", icon: <BarChartIcon /> },
 ];
 
@@ -60,6 +62,7 @@ export function AirRail({ active }: { active: AirView }) {
         {views.map((view) => (
           <Tooltip key={view.value} content={view.label} side="right">
             <ToolbarButton
+              render={view.to ? <ScreenLink to={view.to} /> : undefined}
               aria-label={view.label}
               aria-current={view.value === active ? "page" : undefined}
               className="aria-[current=page]:bg-pressed"

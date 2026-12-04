@@ -1,8 +1,10 @@
 import { type ReactNode, useState } from "react";
 import { type AgentName, AgentMark } from "@/catalog/agents";
+import { ScreenLink, type ScreenPath } from "@/catalog/screen";
 import { Button } from "@/ui/button";
 import { cn, focusRing } from "@/ui/cn";
 import {
+  ArrowUpRightIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   CloseIcon,
@@ -159,10 +161,13 @@ export function AskCard({
 /** The top line of an open task: previous and next, where it lives, follow and close. */
 export function TaskBar({
   path,
+  open,
   onClose,
   className,
 }: {
   path: ReactNode;
+  /** The screen with the task's agent chat, where the kit has one. */
+  open?: ScreenPath;
   onClose?: () => void;
   className?: string;
 }) {
@@ -181,6 +186,13 @@ export function TaskBar({
         <span className="truncate">{path}</span>
       </span>
       <Toolbar aria-label="Task actions" className="ml-auto">
+        {open ? (
+          <Tooltip content="Open task">
+            <ToolbarButton render={<ScreenLink to={open} />} aria-label="Open task">
+              <ArrowUpRightIcon />
+            </ToolbarButton>
+          </Tooltip>
+        ) : null}
         <Tooltip content="Add followers">
           <ToolbarButton aria-label="Add followers">
             <UserPlusIcon />

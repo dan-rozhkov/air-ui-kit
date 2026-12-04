@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ScreenPage } from "@/catalog/screen";
+import { ScreenLink, ScreenPage, type ScreenPath } from "@/catalog/screen";
 import { type ReactNode, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
@@ -48,12 +48,24 @@ const counts: { status: WorkStatus; value: number }[] = [
   { status: "done", value: 12 },
 ];
 
-const needsYou: { title: string; end: ReactNode }[] = [
-  { title: "Pick a rounding rule for refunds", end: <OwnerMark owner={{ agent: "Claude" }} /> },
-  { title: "Approve merging shop-api #312", end: <Badge tone="error">Today</Badge> },
-  { title: "Check the delay email copy", end: <OwnerMark owner={{ agent: "Claude" }} /> },
-  { title: "Let Codex run npm ci in Docker", end: <Badge tone="warning">3h</Badge> },
-  { title: "Confirm the key rotation window", end: <OwnerMark owner={{ person: "Mira Holm" }} /> },
+const needsYou: { title: string; end: ReactNode; to: ScreenPath }[] = [
+  {
+    title: "Pick a rounding rule for refunds",
+    end: <OwnerMark owner={{ agent: "Claude" }} />,
+    to: "/schedule",
+  },
+  { title: "Approve merging shop-api #312", end: <Badge tone="error">Today</Badge>, to: "/inbox" },
+  {
+    title: "Check the delay email copy",
+    end: <OwnerMark owner={{ agent: "Claude" }} />,
+    to: "/review",
+  },
+  { title: "Let Codex run npm ci in Docker", end: <Badge tone="warning">3h</Badge>, to: "/inbox" },
+  {
+    title: "Confirm the key rotation window",
+    end: <OwnerMark owner={{ person: "Mira Holm" }} />,
+    to: "/inbox",
+  },
 ];
 
 /** Hours each agent worked per day; the same week as the completed columns. */
@@ -89,11 +101,14 @@ const openArrow = cn(
 function Card({
   title,
   action,
+  to,
   children,
   className,
 }: {
   title: ReactNode;
   action?: string;
+  /** Where the open arrow goes, where the kit has that screen. */
+  to?: ScreenPath;
   children: ReactNode;
   className?: string;
 }) {
@@ -107,7 +122,15 @@ function Card({
     >
       <div className="-mt-1 mb-4 flex shrink-0 items-center gap-3">
         <h2 className="text-sm font-medium">{title}</h2>
-        {action ? (
+        {action && to ? (
+          <ScreenLink
+            to={to}
+            aria-label={action}
+            className={cn(openArrow, "-my-1 -mr-1.5 ml-auto")}
+          >
+            <ArrowUpRightIcon />
+          </ScreenLink>
+        ) : action ? (
           <button
             type="button"
             aria-label={action}
@@ -136,13 +159,13 @@ function TaskStats() {
           </span>
           <span className="text-lg text-muted">tasks</span>
         </p>
-        <button
-          type="button"
+        <ScreenLink
+          to="/schedule"
           aria-label="Open all tasks"
           className={cn(openArrow, "-mr-1.5 ml-auto")}
         >
           <ArrowUpRightIcon />
-        </button>
+        </ScreenLink>
       </div>
       <p className="mt-1 text-sm text-muted">
         <b className="font-medium text-fg tabular-nums">12</b> completed, last 7 days
@@ -243,12 +266,12 @@ function OverviewPanel() {
       <div className="grid min-h-0 flex-1 grid-cols-[380px_minmax(0,1fr)_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-3 px-3 pb-3">
         <div className="row-span-2 grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-3">
           <TaskStats />
-          <Card title="Needs you" action="Open the inbox">
+          <Card title="Needs you" action="Open the inbox" to="/inbox">
             <ul aria-label="Needs you" className="-mx-2 -mb-2 grid">
               {needsYou.map((item) => (
                 <li key={item.title}>
-                  <button
-                    type="button"
+                  <ScreenLink
+                    to={item.to}
                     className={cn(
                       "flex h-10 w-full items-center gap-2.5 rounded-md px-2 text-left text-sm hover:bg-hover",
                       focusRing,
@@ -257,13 +280,18 @@ function OverviewPanel() {
                     <StatusIcon status="needs" />
                     <span className="min-w-0 flex-1 truncate">{item.title}</span>
                     {item.end}
-                  </button>
+                  </ScreenLink>
                 </li>
               ))}
             </ul>
           </Card>
         </div>
-        <Card title="Today" action="Open the timeline" className="col-span-2 overflow-hidden pb-0">
+        <Card
+          title="Today"
+          action="Open the timeline"
+          to="/schedule"
+          className="col-span-2 overflow-hidden pb-0"
+        >
           <div className="-mx-pad-lg border-t border-separator">
             <Gantt
               aria-label="Steps today"

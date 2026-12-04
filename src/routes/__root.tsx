@@ -4,7 +4,7 @@ import { type Density, useTheme } from "@/theme";
 import { cn, focusRing } from "@/ui/cn";
 import { MoonIcon, SidebarIcon, SunIcon } from "@/ui/icons";
 import { DisplayText } from "@/ui/display-text";
-import { useFrame } from "@/catalog/screen";
+import { screens, useFrame } from "@/catalog/screen";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: Layout,
@@ -52,17 +52,6 @@ const pages = [
   { to: "/chip", label: "Chip" },
   { to: "/chip-picker", label: "Chip picker" },
   { to: "/step-flow", label: "Step flow" },
-] as const;
-
-// Whole screens put together from the components.
-const screens = [
-  { to: "/inbox", label: "Inbox screen" },
-  { to: "/chat", label: "Agent chat screen" },
-  { to: "/schedule", label: "Task timeline screen" },
-  { to: "/review", label: "Review screen" },
-  { to: "/overview", label: "Project overview screen" },
-  { to: "/routines", label: "Routine screen" },
-  { to: "/routine-draft", label: "Routine draft screen" },
 ] as const;
 
 const navGroups = [

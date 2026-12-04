@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ScreenPage } from "@/catalog/screen";
+import { ScreenLink, ScreenPage, type ScreenPath } from "@/catalog/screen";
 import { useId, useState } from "react";
 import { AgentMark, type AgentName } from "@/catalog/agents";
 import { AirRail, currentUser, SideToolbar } from "@/catalog/air-shell";
@@ -144,6 +144,8 @@ type Notice = {
   status: WorkStatus;
   agent: AgentName;
   time: string;
+  /** The screen that shows it, where the kit has one. */
+  to?: ScreenPath;
 };
 
 const needsAction: Notice[] = [
@@ -162,6 +164,7 @@ const needsAction: Notice[] = [
     status: "needs",
     agent: "Claude",
     time: "36 min",
+    to: "/schedule",
   },
 ];
 
@@ -181,6 +184,7 @@ const earlier: Notice[] = [
     status: "done",
     agent: "Claude",
     time: "2 h",
+    to: "/inbox",
   },
   {
     id: "ktor",
@@ -205,15 +209,13 @@ function NoticeList({ label, items }: { label: string; items: Notice[] }) {
         <span className="tabular-nums">{items.length}</span>
       </h3>
       <ul className="grid gap-1">
-        {items.map((item) => (
-          <li key={item.id}>
-            <button
-              type="button"
-              className={cn(
-                "grid w-full grid-cols-[16px_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-0.5 rounded-md px-2 py-2 text-left hover:bg-hover",
-                focusRing,
-              )}
-            >
+        {items.map((item) => {
+          const className = cn(
+            "grid w-full grid-cols-[16px_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-0.5 rounded-md px-2 py-2 text-left hover:bg-hover",
+            focusRing,
+          );
+          const content = (
+            <>
               {/* The icon and the time sit on the title's line, one text line tall. */}
               <span className="row-span-2 flex h-lh items-center text-sm">
                 <StatusIcon status={item.status} />
@@ -225,9 +227,22 @@ function NoticeList({ label, items }: { label: string; items: Notice[] }) {
               <span className="col-span-2 truncate text-xs text-muted">
                 {item.agent} · {item.detail}
               </span>
-            </button>
-          </li>
-        ))}
+            </>
+          );
+          return (
+            <li key={item.id}>
+              {item.to ? (
+                <ScreenLink to={item.to} className={className}>
+                  {content}
+                </ScreenLink>
+              ) : (
+                <button type="button" className={className}>
+                  {content}
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

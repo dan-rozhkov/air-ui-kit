@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ScreenPage } from "@/catalog/screen";
+import { ScreenLink, ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useState } from "react";
 import { AgentMark } from "@/catalog/agents";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
 import { HeaderDivider } from "@/catalog/work";
 import { Badge } from "@/ui/badge";
-import { Button } from "@/ui/button";
+import { Button, buttonClass } from "@/ui/button";
+import { cn } from "@/ui/cn";
 import { CheckIcon, ClockIcon, CommentIcon, FolderIcon, PencilIcon, SplitIcon } from "@/ui/icons";
 import { PromptInput } from "@/ui/prompt";
 import { StepList } from "@/ui/step-flow";
@@ -69,7 +70,9 @@ function RoutineDraft() {
               <CheckIcon className="text-success" />
               Nothing runs until you turn it on.
             </span>
-            <Button className="ml-auto">Open routine</Button>
+            <ScreenLink to="/routines" className={cn(buttonClass({}), "ml-auto")}>
+              Open routines
+            </ScreenLink>
           </>
         ) : (
           <>

@@ -1,7 +1,67 @@
-import { useLocation } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useLocation, useRouter } from "@tanstack/react-router";
+import type { ComponentProps, MouseEvent, ReactNode } from "react";
 import { cn, focusRing } from "@/ui/cn";
 import { DisplayText } from "@/ui/display-text";
+
+/** Whole screens put together from the components, in the catalog's order. */
+export const screens = [
+  { to: "/inbox", label: "Inbox screen" },
+  { to: "/chat", label: "Agent chat screen" },
+  { to: "/schedule", label: "Task timeline screen" },
+  { to: "/review", label: "Review screen" },
+  { to: "/overview", label: "Project overview screen" },
+  { to: "/routines", label: "Routine screen" },
+  { to: "/routine-draft", label: "Routine draft screen" },
+] as const;
+
+export type ScreenPath = (typeof screens)[number]["to"];
+
+/**
+ * Props for a link from one screen to another. A screen open alone goes to the next
+ * screen alone, inside the app. A screen in the catalog's iframe opens the catalog page
+ * of the next screen, so the title and the sidebar follow.
+ */
+export function useScreenLink() {
+  const router = useRouter();
+  return (to: ScreenPath): ComponentProps<"a"> => {
+    if (window.self !== window.top) return { href: to, target: "_top" };
+    const href = `${to}?frame=1`;
+    return {
+      href,
+      onClick: (event: MouseEvent) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        void router.navigate({ href });
+      },
+    };
+  };
+}
+
+/**
+ * A link to another screen, styled by the caller. It also works as a `render` element
+ * for a toolbar button: the part's own click handler runs before the navigation.
+ */
+export function ScreenLink({
+  to,
+  children,
+  onClick,
+  ...props
+}: { to: ScreenPath } & ComponentProps<"a">) {
+  const link = useScreenLink()(to);
+  return (
+    <a
+      {...props}
+      href={link.href}
+      target={link.target}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) link.onClick?.(event);
+      }}
+    >
+      {children}
+    </a>
+  );
+}
 
 /** `?frame=1` shows a screen alone, without the catalog around it. */
 export function useFrame() {

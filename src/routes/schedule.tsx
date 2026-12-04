@@ -3,7 +3,7 @@ import { ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useState } from "react";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
 import { AskCard, HeaderDivider, Property, TaskBar } from "@/catalog/work";
-import { NOW, OwnerMark, ownerName, type Step, steps, t } from "@/catalog/schedule";
+import { NOW, OwnerMark, ownerName, rounding, type Step, steps, t } from "@/catalog/schedule";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { formatClock, Gantt } from "@/ui/gantt";
@@ -126,7 +126,12 @@ function StepPanel({ step, onClose }: { step: Step; onClose: () => void }) {
       className="flex w-[460px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
     >
       <div className="min-h-0 flex-1 overflow-auto px-pad pt-3 pb-pad">
-        <TaskBar path={`shop-api / ${step.task}`} onClose={onClose} className="-mx-2" />
+        <TaskBar
+          path={`shop-api / ${step.task}`}
+          open={step.task === rounding ? "/chat" : undefined}
+          onClose={onClose}
+          className="-mx-2"
+        />
         <h2 className="mt-2 text-xl font-semibold text-balance">
           <DisplayText>{step.title}</DisplayText>
         </h2>

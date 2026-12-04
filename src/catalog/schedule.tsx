@@ -11,7 +11,7 @@ export type Owner = { agent: AgentName } | { person: string };
 
 export type Step = Omit<GanttStep, "owner"> & { owner: Owner; task: string };
 
-const rounding = "Fix discount rounding";
+export const rounding = "Fix discount rounding";
 
 export const steps: Step[] = [
   {
