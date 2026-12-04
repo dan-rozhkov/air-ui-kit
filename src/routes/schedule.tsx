@@ -24,7 +24,6 @@ import { StatusIcon, statusLabels, type WorkStatus } from "@/ui/status-icon";
 import { Timeline, TimelineItem } from "@/ui/timeline";
 import { Toolbar, ToolbarButton } from "@/ui/toolbar";
 import { Tooltip } from "@/ui/tooltip";
-import { DisplayText } from "@/ui/display-text";
 
 export const Route = createFileRoute("/schedule")({ component: SchedulePage });
 
@@ -132,9 +131,7 @@ function StepPanel({ step, onClose }: { step: Step; onClose: () => void }) {
           onClose={onClose}
           className="-mx-2"
         />
-        <h2 className="mt-2 text-xl font-semibold text-balance">
-          <DisplayText>{step.title}</DisplayText>
-        </h2>
+        <h2 className="mt-2 text-xl font-semibold text-balance">{step.title}</h2>
         <dl className="mt-3 grid grid-cols-[128px_minmax(0,1fr)] text-sm">
           <Property label="Status" icon={<StatusIcon status={step.status} />}>
             {statusLabels[step.status as WorkStatus]}

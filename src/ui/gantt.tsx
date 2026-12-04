@@ -187,7 +187,8 @@ export function Gantt({
                       className={cn(
                         "absolute top-1/2 z-20 inline-flex h-7 min-w-max -translate-y-1/2 items-center gap-2 rounded-md border border-popup-border bg-card pr-3 pl-2 whitespace-nowrap shadow-xs",
                         "transition-colors duration-100 group-hover/step:bg-hover motion-reduce:transition-none",
-                        "group-aria-current/step:border-accent",
+                        // The active bar takes the focus ring: 2px outline, 1px off the edge.
+                        "group-aria-current/step:outline-solid group-aria-current/step:outline-2 group-aria-current/step:outline-offset-1 group-aria-current/step:outline-focus",
                         quiet && "text-muted",
                       )}
                       style={{

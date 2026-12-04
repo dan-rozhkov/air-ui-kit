@@ -33,7 +33,6 @@ GRID = 50
 # Data whose field a screen renders through DisplayText.
 SOURCES = [
     ("src/catalog/routines.tsx", "name"),
-    ("src/catalog/schedule.tsx", "title"),
 ]
 
 
