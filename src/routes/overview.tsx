@@ -15,8 +15,6 @@ import {
   chartAxis,
   chartBarRadius,
   chartGap,
-  CountTable,
-  DayColumns,
   SeriesLegend,
   useChartAnimation,
 } from "@/ui/chart";
@@ -24,20 +22,10 @@ import { cn, focusRing } from "@/ui/cn";
 import { Gantt } from "@/ui/gantt";
 import { ArrowUpRightIcon, CheckIcon, FolderIcon, PullRequestIcon } from "@/ui/icons";
 import { ReviewCard } from "@/ui/review-card";
-import { StatusIcon, statusLabels, type WorkStatus } from "@/ui/status-icon";
+import { StatusIcon, statusColors, type WorkStatus } from "@/ui/status-icon";
 import { SegmentedControl } from "@/ui/segmented";
 
 export const Route = createFileRoute("/overview")({ component: OverviewPage });
-
-const week = [
-  { label: "Fri", value: 2 },
-  { label: "Sat", value: 0 },
-  { label: "Sun", value: 0 },
-  { label: "Mon", value: 4 },
-  { label: "Tue", value: 3 },
-  { label: "Wed", value: 1 },
-  { label: "Thu", value: 2, current: true },
-];
 
 const counts: { status: WorkStatus; value: number }[] = [
   { status: "needs", value: 5 },
@@ -48,21 +36,34 @@ const counts: { status: WorkStatus; value: number }[] = [
   { status: "done", value: 12 },
 ];
 
-const needsYou: { title: string; end: ReactNode; to: ScreenPath }[] = [
+const needsYou: { title: string; note: string; end: ReactNode; to: ScreenPath }[] = [
   {
     title: "Pick a rounding rule for refunds",
+    note: "Claude asked · 36 min ago",
     end: <OwnerMark owner={{ agent: "Claude" }} />,
     to: "/schedule",
   },
-  { title: "Approve merging shop-api #312", end: <Badge tone="error">Today</Badge>, to: "/inbox" },
+  {
+    title: "Approve merging shop-api #312",
+    note: "Merge approval · checks passed",
+    end: <Badge tone="error">Today</Badge>,
+    to: "/inbox",
+  },
   {
     title: "Check the delay email copy",
+    note: "Claude · deliverable review",
     end: <OwnerMark owner={{ agent: "Claude" }} />,
     to: "/review",
   },
-  { title: "Let Codex run npm ci in Docker", end: <Badge tone="warning">3h</Badge>, to: "/inbox" },
+  {
+    title: "Let Codex run npm ci in Docker",
+    note: "Permission · waits 3 hours",
+    end: <Badge tone="warning">3h</Badge>,
+    to: "/inbox",
+  },
   {
     title: "Confirm the key rotation window",
+    note: "Mira Holm asked · 1 h ago",
     end: <OwnerMark owner={{ person: "Mira Holm" }} />,
     to: "/inbox",
   },
@@ -101,6 +102,13 @@ const pullConfig = {
   opened: { label: "Opened", color: "var(--color-chart-1)" },
   merged: { label: "Merged", color: "var(--color-chart-2)" },
 } satisfies ChartConfig;
+
+const totalHours = agentHours.reduce(
+  (sum, d) => sum + agentKeys.reduce((day, key) => day + d[key], 0),
+  0,
+);
+const mergedCount = pullRequests.reduce((sum, d) => sum + d.merged, 0);
+const openedCount = pullRequests.reduce((sum, d) => sum + d.opened, 0);
 
 const checks = [
   { name: "Unit tests", detail: "412 passed" },
@@ -161,66 +169,89 @@ function Card({
   );
 }
 
-function TaskStats() {
-  const total = counts.reduce((sum, c) => sum + c.value, 0);
+/** A figure on the top row: a label, a big number with its unit, and one line of context. */
+function Stat({
+  label,
+  value,
+  unit,
+  note,
+  to,
+  action,
+}: {
+  label: string;
+  value: ReactNode;
+  unit: string;
+  note: ReactNode;
+  to?: ScreenPath;
+  action: string;
+}) {
   return (
     <section
-      aria-label="Tasks this week"
-      className="flex min-h-0 flex-col rounded-lg border border-separator bg-card p-pad-lg"
+      aria-label={label}
+      className="flex min-w-0 flex-col rounded-lg border border-separator bg-card p-pad-lg"
     >
-      <div className="flex items-start gap-3">
-        <p className="flex items-baseline gap-2">
-          <span className="text-[28px] leading-8 font-semibold tracking-tight tabular-nums">
-            {total}
-          </span>
-          <span className="text-lg text-muted">tasks</span>
-        </p>
-        <ScreenLink
-          to="/schedule"
-          aria-label="Open all tasks"
-          className={cn(openArrow, "-mr-1.5 ml-auto")}
-        >
-          <ArrowUpRightIcon />
-        </ScreenLink>
+      <div className="-mt-1 flex items-center gap-3">
+        <h2 className="text-sm font-medium">{label}</h2>
+        {to ? (
+          <ScreenLink
+            to={to}
+            aria-label={action}
+            className={cn(openArrow, "-my-1 -mr-1.5 ml-auto")}
+          >
+            <ArrowUpRightIcon />
+          </ScreenLink>
+        ) : (
+          <button
+            type="button"
+            aria-label={action}
+            className={cn(openArrow, "-my-1 -mr-1.5 ml-auto")}
+          >
+            <ArrowUpRightIcon />
+          </button>
+        )}
       </div>
-      <p className="mt-1 text-sm text-muted">
-        <b className="font-medium text-fg tabular-nums">12</b> completed, last 7 days
+      <p className="mt-3 flex items-baseline gap-2">
+        <span className="text-[28px] leading-8 font-semibold tracking-tight tabular-nums">
+          {value}
+        </span>
+        <span className="text-sm text-muted">{unit}</span>
       </p>
-      <DayColumns aria-label="Completed tasks per day" days={week} height={120} className="mt-6" />
-      <CountTable
-        caption="Tasks by status"
-        columns={["Status", "Task count"]}
-        className="mt-auto pt-5"
-        rows={counts.map((c) => ({
-          key: c.status,
-          label: statusLabels[c.status],
-          value: c.value,
-          icon: <StatusIcon status={c.status} />,
-        }))}
-      />
+      <p className="mt-1 truncate text-sm text-muted">{note}</p>
     </section>
+  );
+}
+
+/** Tasks by status as one bar, each status its share of the width. */
+function StatusBar() {
+  const total = counts.reduce((sum, c) => sum + c.value, 0);
+  return (
+    <span className="flex items-center gap-2">
+      <span aria-hidden className="flex h-1.5 w-24 gap-0.5 overflow-hidden rounded-full">
+        {counts.map((c) => (
+          <span
+            key={c.status}
+            className="h-full"
+            style={{
+              width: `${(c.value / total) * 100}%`,
+              background: statusColors[c.status],
+            }}
+          />
+        ))}
+      </span>
+      <b className="font-medium text-fg tabular-nums">12</b> done
+    </span>
   );
 }
 
 function AgentTime() {
   const animate = useChartAnimation();
-  const total = agentHours.reduce(
-    (sum, d) => sum + agentKeys.reduce((day, key) => day + d[key], 0),
-    0,
-  );
   const last = agentKeys.at(-1);
   return (
-    <Card title="Agent time" action="Open usage">
-      <p className="-mt-1 flex items-baseline gap-2">
-        <span className="text-[28px] leading-8 font-semibold tracking-tight tabular-nums">
-          {total}
-        </span>
-        <span className="text-sm text-muted">hours, last 7 days</span>
-      </p>
+    <Card title="Agent hours per day" action="Open usage">
       <ChartContainer
         config={agentConfig}
         aria-label="Agent hours per day"
-        className="mt-4 aspect-auto min-h-0 flex-1"
+        className="aspect-auto min-h-0 flex-1"
       >
         <BarChart data={agentHours} margin={{ left: 0, right: 0, top: 4, bottom: 0 }}>
           <CartesianGrid vertical={false} />
@@ -248,19 +279,12 @@ function AgentTime() {
 
 function PullRequests() {
   const animate = useChartAnimation();
-  const merged = pullRequests.reduce((sum, d) => sum + d.merged, 0);
   return (
-    <Card title="Pull requests" action="Open pull requests">
-      <p className="-mt-1 flex items-baseline gap-2">
-        <span className="text-[28px] leading-8 font-semibold tracking-tight tabular-nums">
-          {merged}
-        </span>
-        <span className="text-sm text-muted">merged, last 7 days</span>
-      </p>
+    <Card title="Pull requests per day" action="Open pull requests">
       <ChartContainer
         config={pullConfig}
         aria-label="Pull requests opened and merged per day"
-        className="mt-4 aspect-auto min-h-0 flex-1"
+        className="aspect-auto min-h-0 flex-1"
       >
         <LineChart data={pullRequests} margin={{ left: 0, right: 12, top: 4, bottom: 0 }}>
           <CartesianGrid vertical={false} />
@@ -271,11 +295,15 @@ function PullRequests() {
             <Line
               key={key}
               dataKey={key}
-              type="monotone"
+              type="linear"
               stroke={`var(--color-${key})`}
               strokeWidth={2}
-              dot={false}
-              activeDot={{ r: 4, stroke: "var(--chart-surface)", strokeWidth: 2 }}
+              dot={{ r: 2.5, strokeWidth: 0, fill: `var(--color-${key})` }}
+              activeDot={{
+                r: 4,
+                stroke: "var(--chart-surface)",
+                strokeWidth: 2,
+              }}
               isAnimationActive={animate}
             />
           ))}
@@ -319,66 +347,85 @@ function OverviewPanel() {
         />
         <Button className="ml-auto">New task</Button>
       </header>
-      <div className="grid min-h-0 flex-1 grid-cols-[380px_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-3 px-3 pb-3">
-        <div className="row-span-2 grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-3">
-          <TaskStats />
-          <Card title="Needs you" action="Open the inbox" to="/inbox">
-            <ul aria-label="Needs you" className="-mx-2 -mb-2 grid">
-              {needsYou.map((item) => (
-                <li key={item.title}>
-                  <ScreenLink
-                    to={item.to}
-                    className={cn(
-                      "flex h-10 w-full items-center gap-2.5 rounded-md px-2 text-left text-sm hover:bg-hover",
-                      focusRing,
-                    )}
-                  >
-                    <StatusIcon status="needs" />
-                    <span className="min-w-0 flex-1 truncate">{item.title}</span>
-                    {item.end}
-                  </ScreenLink>
-                </li>
-              ))}
-            </ul>
-          </Card>
+      <div className="grid min-h-0 flex-1 grid-cols-12 grid-rows-[auto_auto_minmax(0,1fr)] gap-3 px-3 pb-3">
+        <div className="col-span-3">
+          <Stat
+            label="Tasks"
+            value={23}
+            unit="this week"
+            note={<StatusBar />}
+            to="/schedule"
+            action="Open all tasks"
+          />
+        </div>
+        <div className="col-span-3">
+          <Stat
+            label="Needs you"
+            value={5}
+            unit="asks"
+            note="1 due today, 1 in 3 hours"
+            to="/inbox"
+            action="Open the inbox"
+          />
+        </div>
+        <div className="col-span-3">
+          <Stat
+            label="Agent time"
+            value={totalHours}
+            unit="hours"
+            note="Claude 13, Codex 5.5, Junie 2.5"
+            action="Open usage"
+          />
+        </div>
+        <div className="col-span-3">
+          <Stat
+            label="Pull requests"
+            value={mergedCount}
+            unit="merged"
+            note={`${openedCount} opened, last 7 days`}
+            action="Open pull requests"
+          />
         </div>
         <Card
           title="Today"
           action="Open the timeline"
           to="/schedule"
-          className="col-span-3 overflow-hidden pb-0"
+          className="col-span-8 overflow-hidden pb-0"
         >
           <div className="-mx-pad-lg border-t border-separator">
             <Gantt
               aria-label="Steps today"
               from={t(11, 50)}
-              to={t(19, 40)}
+              to={t(20, 20)}
               now={NOW}
-              steps={steps.map((step) => ({ ...step, owner: <OwnerMark owner={step.owner} /> }))}
+              steps={steps.map((step) => ({
+                ...step,
+                owner: <OwnerMark owner={step.owner} />,
+              }))}
             />
           </div>
         </Card>
         <ReviewCard
-          className="min-h-0"
-          source={{ icon: <PullRequestIcon />, label: "Ship the cart API timeout fix" }}
+          className="col-span-4 min-h-0"
+          source={{
+            icon: <PullRequestIcon />,
+            label: "Ship the cart API timeout fix",
+          }}
           kind="Merge approval"
           kindIcon={<Badge tone="error">Today</Badge>}
           title="Merge shop-api #312 into main"
           description="Raises the cart API timeout to 8 s and retries once."
           actions={<AskActions ready={verdict !== null} />}
         >
-          <div className="grid gap-1">
-            <h4 className="text-xs font-medium text-muted">Checks</h4>
-            <ul aria-label="Checks" className="grid text-sm">
-              {checks.map((check) => (
-                <li key={check.name} className="flex h-8 items-center gap-2.5">
-                  <CheckIcon className="text-success" />
-                  {check.name}
-                  <span className="ml-auto text-muted">{check.detail}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul aria-label="Checks" className="grid text-sm">
+            {checks.map((check) => (
+              <li key={check.name} className="flex h-8 items-center gap-2.5">
+                <CheckIcon className="text-success" />
+                {check.name}
+                <span className="ml-auto text-muted">{check.detail}</span>
+              </li>
+            ))}
+          </ul>
           <AnswerList
             answers={["Merge into main", "Request changes"]}
             value={verdict}
@@ -386,8 +433,34 @@ function OverviewPanel() {
             other="What should change?"
           />
         </ReviewCard>
-        <AgentTime />
-        <PullRequests />
+        <Card title="Needs you" action="Open the inbox" to="/inbox" className="col-span-4">
+          <ul aria-label="Needs you" className="-mx-2 -mb-2 grid">
+            {needsYou.map((item) => (
+              <li key={item.title}>
+                <ScreenLink
+                  to={item.to}
+                  className={cn(
+                    "flex h-13 w-full items-center gap-2.5 rounded-md px-2 text-left text-sm hover:bg-hover",
+                    focusRing,
+                  )}
+                >
+                  <StatusIcon status="needs" />
+                  <span className="grid min-w-0 flex-1">
+                    <span className="truncate">{item.title}</span>
+                    <span className="truncate text-xs text-muted">{item.note}</span>
+                  </span>
+                  {item.end}
+                </ScreenLink>
+              </li>
+            ))}
+          </ul>
+        </Card>
+        <div className="col-span-4 grid min-h-0">
+          <AgentTime />
+        </div>
+        <div className="col-span-4 grid min-h-0">
+          <PullRequests />
+        </div>
       </div>
     </section>
   );

@@ -85,6 +85,65 @@ export const steps: Step[] = [
   },
 ];
 
+/** Steps of the other tasks in shop-api today, for the full timeline under the rounding fix. */
+export const otherSteps: Step[] = [
+  {
+    id: "emails",
+    title: "Draft the order delay emails",
+    status: "done",
+    start: t(12, 10),
+    end: t(13, 30),
+    owner: { agent: "Claude" },
+    task: "Email buyers when an order is delayed",
+  },
+  {
+    id: "copy",
+    title: "Check the delay email copy",
+    status: "needs",
+    start: t(13, 30),
+    end: t(15, 40),
+    owner: { person: currentUser },
+    task: "Email buyers when an order is delayed",
+    after: ["emails"],
+  },
+  {
+    id: "docs",
+    title: "Document the cart API",
+    status: "review",
+    start: t(12, 40),
+    end: t(14, 50),
+    owner: { agent: "Gemini" },
+    task: "Document the cart API",
+  },
+  {
+    id: "flaky",
+    title: "Find the flaky OrderTest",
+    status: "progress",
+    start: t(13, 20),
+    end: t(16, 40),
+    owner: { agent: "Codex" },
+    task: "Find the flaky OrderTest",
+  },
+  {
+    id: "docker",
+    title: "Let Codex run npm ci in Docker",
+    status: "needs",
+    start: t(14, 50),
+    end: t(16, 0),
+    owner: { person: currentUser },
+    task: "Upgrade Ktor to 3.2",
+  },
+  {
+    id: "keys",
+    title: "Rotate the payments API keys",
+    status: "queued",
+    start: t(16, 20),
+    end: t(17, 40),
+    owner: { agent: "Junie" },
+    task: "Rotate the payments API keys",
+  },
+];
+
 export const NOW = t(15, 10);
 
 export function OwnerMark({ owner, size = "sm" }: { owner: Owner; size?: "sm" | "md" }) {

@@ -705,7 +705,7 @@ test("timeline screen shows dependencies from the display options", async ({ pag
   await expect(steps.locator('[data-slot="gantt-link"]')).toHaveCount(0);
   await page.getByRole("button", { name: "Display options" }).click();
   await page.getByRole("menuitemcheckbox", { name: "Show dependencies" }).click();
-  await expect(steps.locator('[data-slot="gantt-link"]')).toHaveCount(6);
+  await expect(steps.locator('[data-slot="gantt-link"]')).toHaveCount(7);
   await expect(page.getByRole("menuitemcheckbox", { name: "Show dependencies" })).toHaveAttribute(
     "aria-checked",
     "true",
@@ -728,9 +728,10 @@ test("review screen lists notifications in the right sidebar", async ({ page }) 
   );
 });
 
-test("overview screen counts tasks by status", async ({ page }) => {
+test("overview screen sums up the week and lists what needs you", async ({ page }) => {
   await page.goto("/overview?frame=1");
-  await expect(page.getByRole("table", { name: "Tasks by status" })).toContainText("Done");
+  await expect(page.getByRole("list", { name: "Needs you" }).getByRole("listitem")).toHaveCount(5);
+  await expect(page.getByRole("list", { name: "Checks" })).toContainText("Unit tests");
   await expect(page.getByRole("region", { name: "Steps today" })).toBeVisible();
 });
 
@@ -765,7 +766,7 @@ test("routine screen changes a step's agent and filters runs", async ({ page }) 
     page.getByRole("button", { name: "Who does Draft a PR after Clear fix" }),
   ).toContainText("Gemini");
   const runs = page.getByRole("table", { name: "Latest runs" });
-  await expect(runs.getByRole("row")).toHaveCount(9);
+  await expect(runs.getByRole("row")).toHaveCount(15);
   await page.getByRole("tab", { name: /Needs attention/ }).click();
   await expect(runs.getByRole("row")).toHaveCount(2);
   await expect(runs).toContainText("Refund rounding question");

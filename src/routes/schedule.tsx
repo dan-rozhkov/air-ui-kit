@@ -9,7 +9,8 @@ import {
   ownerName,
   rounding,
   type Step,
-  steps as today,
+  otherSteps,
+  steps as roundingSteps,
   t,
 } from "@/catalog/schedule";
 import { Badge } from "@/ui/badge";
@@ -223,7 +224,7 @@ function StepPanel({ step, onClose }: { step: Step; onClose: () => void }) {
 function SchedulePage() {
   const [selected, setSelected] = useState("rule");
   const [details, setDetails] = useState(false);
-  const [steps, setSteps] = useState(today);
+  const [steps, setSteps] = useState([...roundingSteps, ...otherSteps]);
   const step = steps.find((s) => s.id === selected) ?? (steps[0] as Step);
   return (
     <ScreenPage title="Task timeline screen" testId="schedule-screen">

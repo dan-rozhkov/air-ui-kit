@@ -268,7 +268,38 @@ const groups: Group[] = [
       },
     ],
   },
-  { status: "snoozed", label: "Snoozed", count: 3, open: false, rows: [] },
+  {
+    status: "snoozed",
+    label: "Snoozed",
+    count: 3,
+    open: true,
+    rows: [
+      {
+        id: "a11y",
+        title: "Audit checkout for screen readers",
+        owner: { kind: "agent", name: "Claude" },
+        ownerLabel: "",
+        action: "Claude",
+        note: "Back on Monday",
+      },
+      {
+        id: "locale",
+        title: "Add Polish to the storefront",
+        owner: { kind: "person", name: "Mira Holm" },
+        ownerLabel: "",
+        action: "Mira Holm",
+        note: "Back after the release",
+      },
+      {
+        id: "cache",
+        title: "Cache the product search",
+        owner: { kind: "agent", name: "Codex" },
+        ownerLabel: "",
+        action: "Codex",
+        note: "Back Dec 10",
+      },
+    ],
+  },
   { status: "done", label: "Done", count: 27, open: false, rows: [] },
 ];
 

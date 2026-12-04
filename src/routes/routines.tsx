@@ -19,6 +19,7 @@ import { Badge } from "@/ui/badge";
 import { Button, buttonClass } from "@/ui/button";
 import { Chip, ChipButton } from "@/ui/chip";
 import { ChipPicker } from "@/ui/chip-picker";
+import { DayColumns } from "@/ui/chart";
 import { cn, focusRing } from "@/ui/cn";
 import {
   ClockIcon,
@@ -265,13 +266,33 @@ function RoutineFlow({ routine }: { routine: Routine }) {
         ))}
         <AddStep />
       </StepFlow>
-      <Button variant="ghost" className="mt-4 -ml-2.5 min-w-0 gap-2 px-2.5 text-muted">
-        <PencilIcon />
-        Edit the request
-      </Button>
+      <h3 className="mt-7 mb-2 text-sm font-medium">Request</h3>
+      <div className="rounded-lg border border-separator bg-card p-pad-lg">
+        <p className="text-sm text-pretty">
+          When a new issue opens in shop-api, read the triage runbook and sort it. Clear fixes go to
+          Junie as a draft PR, deeper problems to Codex to reproduce, and the rest get an answer.
+          Tell Mira what you found.
+        </p>
+        <Button variant="ghost" className="mt-2 -mb-1 -ml-2.5 min-w-0 gap-2 px-2.5 text-muted">
+          <PencilIcon />
+          Edit the request
+        </Button>
+      </div>
+      <h3 className="mt-7 mb-3 text-sm font-medium">Runs this week</h3>
+      <DayColumns aria-label="Runs per day this week" days={runsWeek} height={72} />
     </div>
   );
 }
+
+const runsWeek = [
+  { label: "Fri", value: 21 },
+  { label: "Sat", value: 4 },
+  { label: "Sun", value: 3 },
+  { label: "Mon", value: 26 },
+  { label: "Tue", value: 19 },
+  { label: "Wed", value: 23 },
+  { label: "Thu", value: 14, current: true },
+];
 
 /** A number on a quiet tile: total runs, average time. */
 function Figure({ label, value, unit }: { label: string; value: string; unit?: string }) {

@@ -246,4 +246,28 @@ export const triageRuns: Run[] = [
   { id: "r6", title: "Broken link in API docs", source: "#336", outcome: "completed", when: "5h" },
   { id: "r7", title: "Orders page 0 returns 500", source: "#335", outcome: "stopped", when: "6h" },
   { id: "r8", title: "Upload fails over 2 GB", source: "#334", outcome: "completed", when: "8h" },
+  { id: "r9", title: "Search ignores accents", source: "#333", outcome: "completed", when: "9h" },
+  {
+    id: "r10",
+    title: "Tax line missing on invoice",
+    source: "#332",
+    outcome: "completed",
+    when: "11h",
+  },
+  { id: "r11", title: "Wishlist count is stale", source: "#331", outcome: "completed", when: "1d" },
+  {
+    id: "r12",
+    title: "Gift card balance shows NaN",
+    source: "#330",
+    outcome: "completed",
+    when: "1d",
+  },
+  { id: "r13", title: "Duplicate order emails", source: "#329", outcome: "stopped", when: "1d" },
+  {
+    id: "r14",
+    title: "Sort by price is reversed",
+    source: "#328",
+    outcome: "completed",
+    when: "2d",
+  },
 ];
