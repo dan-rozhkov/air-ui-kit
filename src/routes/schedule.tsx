@@ -3,7 +3,15 @@ import { ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useState } from "react";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
 import { AskCard, HeaderDivider, Property, TaskBar } from "@/catalog/work";
-import { NOW, OwnerMark, ownerName, rounding, type Step, steps, t } from "@/catalog/schedule";
+import {
+  NOW,
+  OwnerMark,
+  ownerName,
+  rounding,
+  type Step,
+  steps as today,
+  t,
+} from "@/catalog/schedule";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { formatClock, Gantt } from "@/ui/gantt";
@@ -38,11 +46,15 @@ function ViewLabel({ icon, label }: { icon: ReactNode; label: string }) {
 }
 
 function TimelinePanel({
+  steps,
   selected,
   onSelect,
+  onMove,
 }: {
+  steps: Step[];
   selected: string;
   onSelect: (id: string) => void;
+  onMove: (id: string, start: number, end: number | undefined) => void;
 }) {
   const [view, setView] = useState("timeline");
   return (
@@ -92,6 +104,8 @@ function TimelinePanel({
           now={NOW}
           selected={selected}
           onSelect={onSelect}
+          dependencies
+          onMove={onMove}
           steps={steps.map((step) => ({ ...step, owner: <OwnerMark owner={step.owner} /> }))}
         />
       </div>
@@ -195,12 +209,17 @@ function StepPanel({ step, onClose }: { step: Step; onClose: () => void }) {
 function SchedulePage() {
   const [selected, setSelected] = useState("rule");
   const [details, setDetails] = useState(false);
+  const [steps, setSteps] = useState(today);
   const step = steps.find((s) => s.id === selected) ?? (steps[0] as Step);
   return (
     <ScreenPage title="Task timeline screen" testId="schedule-screen">
       <AirRail active="tasks" />
       <TimelinePanel
+        steps={steps}
         selected={selected}
+        onMove={(id, start, end) =>
+          setSteps((all) => all.map((s) => (s.id === id ? { ...s, start, end } : s)))
+        }
         onSelect={(id) => {
           setSelected(id);
           setDetails(true);

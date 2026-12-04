@@ -3,7 +3,8 @@ import { currentUser } from "@/catalog/air-shell";
 import { Avatar } from "@/ui/avatar";
 import type { GanttStep } from "@/ui/gantt";
 
-// Today's steps across shop-api, for the timeline and overview screens.
+// Today's steps across shop-api, for the timeline and overview screens. `after` names the
+// steps each one waits for.
 
 export const t = (h: number, m: number) => h * 60 + m;
 
@@ -19,7 +20,7 @@ export const steps: Step[] = [
     title: "Read the cart tests",
     status: "done",
     start: t(12, 0),
-    end: t(13, 30),
+    end: t(13, 0),
     owner: { agent: "Claude" },
     task: rounding,
   },
@@ -28,18 +29,20 @@ export const steps: Step[] = [
     title: "Reproduce the cent-off total",
     status: "done",
     start: t(13, 0),
-    end: t(14, 30),
+    end: t(13, 50),
     owner: { agent: "Claude" },
     task: rounding,
+    after: ["read"],
   },
   {
     id: "patch",
     title: "Patch the rounding in Discount.kt",
     status: "done",
-    start: t(13, 30),
+    start: t(13, 50),
     end: t(15, 5),
     owner: { agent: "Claude" },
     task: rounding,
+    after: ["repro"],
   },
   {
     id: "rule",
@@ -49,24 +52,27 @@ export const steps: Step[] = [
     end: t(16, 20),
     owner: { person: currentUser },
     task: rounding,
+    after: ["repro"],
   },
   {
     id: "suite",
     title: "Run the checkout test suite",
     status: "progress",
-    start: t(14, 50),
+    start: t(15, 5),
     end: t(16, 30),
     owner: { agent: "Codex" },
     task: rounding,
+    after: ["patch"],
   },
   {
     id: "pr",
     title: "Review PR #318, the rounding fix",
     status: "review",
-    start: t(15, 30),
-    end: t(17, 20),
+    start: t(16, 30),
+    end: t(17, 40),
     owner: { person: "Mira Holm" },
     task: rounding,
+    after: ["suite", "rule"],
   },
   {
     id: "ktor",
@@ -90,3 +96,67 @@ export function ownerName(owner: Owner) {
   if ("agent" in owner) return owner.agent;
   return owner.person === currentUser ? "You" : owner.person;
 }
+
+// The rounding fix as a plan: each step waits for the ones in `after`. Short titles, so
+// they fit bars that keep to their time.
+export const plan: Step[] = [
+  {
+    id: "read",
+    title: "Read the tests",
+    status: "done",
+    start: t(12, 0),
+    end: t(13, 30),
+    owner: { agent: "Claude" },
+    task: rounding,
+  },
+  {
+    id: "repro",
+    title: "Reproduce",
+    status: "done",
+    start: t(13, 30),
+    end: t(14, 40),
+    owner: { agent: "Claude" },
+    task: rounding,
+    after: ["read"],
+  },
+  {
+    id: "rule",
+    title: "Refund rule",
+    status: "needs",
+    start: t(14, 40),
+    end: t(15, 55),
+    owner: { person: currentUser },
+    task: rounding,
+    after: ["repro"],
+  },
+  {
+    id: "patch",
+    title: "Patch Discount.kt",
+    status: "progress",
+    start: t(14, 50),
+    end: t(16, 20),
+    owner: { agent: "Claude" },
+    task: rounding,
+    after: ["repro"],
+  },
+  {
+    id: "suite",
+    title: "Run tests",
+    status: "queued",
+    start: t(16, 20),
+    end: t(17, 30),
+    owner: { agent: "Codex" },
+    task: rounding,
+    after: ["rule", "patch"],
+  },
+  {
+    id: "pr",
+    title: "Review PR #318",
+    status: "todo",
+    start: t(17, 30),
+    end: t(18, 50),
+    owner: { person: "Mira Holm" },
+    task: rounding,
+    after: ["suite"],
+  },
+];

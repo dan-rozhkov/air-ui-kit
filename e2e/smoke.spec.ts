@@ -641,10 +641,38 @@ test("gantt selects a step and reads its status and start", async ({ page }) => 
   await page.goto("/gantt");
   const steps = page.getByRole("region", { name: "Steps today" });
   const row = steps.getByRole("button", {
-    name: /Run the checkout test suite, In progress, 2:50 PM to 4:30 PM/,
+    name: /Run the checkout test suite, In progress, 3:05 PM to 4:30 PM/,
   });
   await row.click();
   await expect(row).toHaveAttribute("aria-current", "true");
+});
+
+test("gantt draws dependencies and moves a step by keys and by drag", async ({ page }) => {
+  await page.goto("/gantt");
+  const plan = page.getByRole("region", { name: "Rounding fix plan" });
+  await expect(plan.locator('[data-slot="gantt-link"]')).toHaveCount(6);
+  await page.getByRole("switch", { name: "Show dependencies" }).click();
+  await expect(plan.locator('[data-slot="gantt-link"]')).toHaveCount(0);
+  await page.getByRole("switch", { name: "Show dependencies" }).click();
+
+  const suite = plan.getByRole("button", { name: /^Run tests, Queued, 4:20 PM to 5:30 PM/ });
+  await suite.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(
+    plan.getByRole("button", { name: /^Run tests, Queued, 4:30 PM to 5:40 PM, after Refund rule/ }),
+  ).toBeFocused();
+
+  const bar = plan.locator('[data-slot="gantt-bar"]').nth(4);
+  const box = (await bar.boundingBox())!;
+  await page.mouse.move(box.x + 20, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x - 180, box.y + box.height / 2, { steps: 8 });
+  await page.mouse.up();
+  const moved = plan.getByRole("button", { name: /^Run tests, Queued/ });
+  await expect(moved).toHaveAttribute("aria-current", "true");
+  await expect(moved).not.toHaveAccessibleName(/4:30 PM to 5:40 PM/);
+  // It now starts before the steps it waits for end: those arrows are marked late.
+  await expect(plan.locator('[data-slot="gantt-link"] path[stroke-dasharray]')).not.toHaveCount(0);
 });
 
 test("review card offers approve and request changes", async ({ page }) => {

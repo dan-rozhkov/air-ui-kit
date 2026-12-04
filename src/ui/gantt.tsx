@@ -1,4 +1,13 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn, focusRing } from "./cn";
 import { ListIcon } from "./icons";
 import { StatusIcon, statusLabels, type WorkStatus } from "./status-icon";
@@ -13,6 +22,8 @@ export type GanttStep = {
   end?: number;
   /** Shown at the end of the bar, like an agent mark or an avatar. */
   owner?: ReactNode;
+  /** Ids of the steps this one waits for. With `dependencies`, an arrow runs from each to it. */
+  after?: string[];
 };
 
 type GanttProps = {
@@ -33,8 +44,42 @@ type GanttProps = {
   fade?: boolean;
   selected?: string;
   onSelect?: (id: string) => void;
+  /** Draw an arrow from the end of each step to the start of every step that waits for it. */
+  dependencies?: boolean;
+  /**
+   * Makes the bars movable along the time scale: drag a bar, or focus its row and press
+   * the left or right arrow. Called once, on release, with the new start and end.
+   */
+  onMove?: (id: string, start: number, end: number | undefined) => void;
+  /** Minutes a moved bar snaps to. 10 by default. */
+  snap?: number;
   className?: string;
 };
+
+/** Row height in px: the rows are h-11. */
+const ROW = 44;
+/** How far an arrow runs out of a bar before it turns, in px. */
+const STUB = 10;
+/** Arrowhead length, in px. */
+const TIP = 5;
+
+/** An orthogonal polyline with its corners rounded. */
+function elbow(points: [number, number][], radius = 4) {
+  let d = `M${points[0]![0]},${points[0]![1]}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const [px, py] = points[i - 1]!;
+    const [x, y] = points[i]!;
+    const [nx, ny] = points[i + 1]!;
+    const r = Math.min(radius, Math.abs(x - px + y - py) / 2, Math.abs(nx - x + ny - y) / 2);
+    const inX = Math.sign(x - px);
+    const inY = Math.sign(y - py);
+    const outX = Math.sign(nx - x);
+    const outY = Math.sign(ny - y);
+    d += ` L${x - inX * r},${y - inY * r} Q${x},${y} ${x + outX * r},${y + outY * r}`;
+  }
+  const [lx, ly] = points[points.length - 1]!;
+  return `${d} L${lx},${ly}`;
+}
 
 /** "1:30 PM", or "1:30" without the period. */
 export function formatClock(minutes: number, period = true) {
@@ -61,6 +106,9 @@ export function Gantt({
   fade,
   selected,
   onSelect,
+  dependencies,
+  onMove,
+  snap = 10,
   className,
 }: GanttProps) {
   const span = to - from;
@@ -78,6 +126,115 @@ export function Gantt({
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+  // A drag moves one bar by whole snaps; the parent hears of it once, on release.
+  const [drag, setDrag] = useState<{ id: string; x: number; delta: number } | null>(null);
+  const dragged = useRef(false);
+  const shift = (step: GanttStep, delta: number) => {
+    const length = (step.end ?? step.start) - step.start;
+    const start = Math.min(Math.max(step.start + delta, from), to - length);
+    return { start, end: step.end === undefined ? undefined : start + length };
+  };
+  const placed = steps.map((step) =>
+    drag?.id === step.id ? { ...step, ...shift(step, drag.delta) } : step,
+  );
+  const moving = drag && drag.delta !== 0 ? placed.find((step) => step.id === drag.id) : undefined;
+
+  const grab = (step: GanttStep) => (event: PointerEvent<HTMLElement>) => {
+    if (!onMove || event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragged.current = false;
+    setDrag({ id: step.id, x: event.clientX, delta: 0 });
+  };
+  const pull = (event: PointerEvent<HTMLElement>) => {
+    if (!drag || !width) return;
+    const dx = event.clientX - drag.x;
+    if (Math.abs(dx) > 3) dragged.current = true;
+    const delta = Math.round(((dx / width) * span) / snap) * snap;
+    if (delta !== drag.delta) setDrag({ ...drag, delta });
+  };
+  const drop = (step: GanttStep) => () => {
+    if (!drag) return;
+    const next = shift(step, drag.delta);
+    setDrag(null);
+    if (!dragged.current) return;
+    onSelect?.(step.id);
+    if (next.start !== step.start) onMove?.(step.id, next.start, next.end);
+  };
+  const nudge = (step: GanttStep) => (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (!onMove || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+    event.preventDefault();
+    const next = shift(step, event.key === "ArrowLeft" ? -snap : snap);
+    if (next.start !== step.start) onMove(step.id, next.start, next.end);
+  };
+
+  // Arrows leave a bar where it ends on screen, and a bar is never narrower than its text,
+  // so the bar widths are watched.
+  const bars = useRef(new Map<string, HTMLElement>());
+  const [barWidths, setBarWidths] = useState<Record<string, number>>({});
+  const ids = steps.map((step) => step.id).join(" ");
+  useLayoutEffect(() => {
+    if (!dependencies) return;
+    const observer = new ResizeObserver((entries) =>
+      setBarWidths((widths) => {
+        let next = widths;
+        for (const { target } of entries) {
+          const node = target as HTMLElement;
+          const id = node.dataset.step ?? "";
+          if (widths[id] === node.offsetWidth) continue;
+          if (next === widths) next = { ...widths };
+          next[id] = node.offsetWidth;
+        }
+        return next;
+      }),
+    );
+    for (const node of bars.current.values()) observer.observe(node);
+    return () => observer.disconnect();
+  }, [dependencies, ids]);
+  const px = (minutes: number) => ((minutes - from) / span) * width;
+  const rowOf = new Map(placed.map((step, i) => [step.id, i]));
+  const links =
+    dependencies && width
+      ? placed.flatMap((target, i) =>
+          (target.after ?? []).flatMap((id) => {
+            const j = rowOf.get(id);
+            const source = j === undefined ? undefined : placed[j];
+            if (!source || j === undefined) return [];
+            const x1 = px(source.start) + (barWidths[source.id] ?? 0);
+            const y1 = j * ROW + ROW / 2;
+            const x2 = px(target.start);
+            const y2 = i * ROW + ROW / 2;
+            const points: [number, number][] =
+              x2 - STUB >= x1 + STUB
+                ? [
+                    [x1, y1],
+                    [x1 + STUB, y1],
+                    [x1 + STUB, y2],
+                    [x2, y2],
+                  ]
+                : // The target starts left of the source's end: turn back between the rows.
+                  [
+                    [x1, y1],
+                    [x1 + STUB, y1],
+                    [x1 + STUB, y2 + (y2 > y1 ? -ROW / 2 : ROW / 2)],
+                    [x2 - STUB, y2 + (y2 > y1 ? -ROW / 2 : ROW / 2)],
+                    [x2 - STUB, y2],
+                    [x2, y2],
+                  ];
+            return [
+              {
+                key: `${source.id}-${target.id}`,
+                // The line stops where the arrowhead starts.
+                d: elbow([...points.slice(0, -1), [x2 - TIP, y2]]),
+                tip: { x: x2, y: y2 },
+                late: target.start < (source.end ?? source.start),
+                active: selected === source.id || selected === target.id,
+              },
+            ];
+          }),
+        )
+      : [];
+  const titles = new Map(steps.map((step) => [step.id, step.title]));
+
   const stride = width ? Math.max(1, Math.ceil(88 / ((tick / span) * width))) : 1;
   const labels = ticks.filter(
     (t, i) =>
@@ -107,16 +264,23 @@ export function Gantt({
           {heading}
         </span>
         <span ref={scale} className="relative h-row">
-          {labels.map((t) => (
+          {/* While a bar moves, the scale reads its new start and end instead. */}
+          {(moving
+            ? [moving.start, ...(moving.end === undefined ? [] : [moving.end])]
+            : labels
+          ).map((t) => (
             <span
               key={t}
-              className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap tabular-nums"
+              className={cn(
+                "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap tabular-nums",
+                moving && "font-medium text-fg",
+              )}
               style={{ left: at(t) }}
             >
               {formatClock(t)}
             </span>
           ))}
-          {now !== undefined ? (
+          {now !== undefined && !moving ? (
             <span
               className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 font-medium text-accent tabular-nums"
               style={{ left: at(now) }}
@@ -151,16 +315,55 @@ export function Gantt({
               style={{ left: at(now) }}
             />
           ) : null}
+          {links.length ? (
+            <svg
+              data-slot="gantt-links"
+              className="absolute inset-0 size-full overflow-visible text-muted"
+              fill="none"
+            >
+              {/* The selected step's arrows go last, so they cross over the others. */}
+              {links
+                .toSorted((a, b) => Number(a.active) - Number(b.active))
+                .map((link) => (
+                  <g
+                    key={link.key}
+                    data-slot="gantt-link"
+                    className={cn(link.active && "text-accent", link.late && "text-error")}
+                  >
+                    <path
+                      d={link.d}
+                      stroke="currentColor"
+                      strokeWidth={link.active ? 1.5 : 1}
+                      strokeDasharray={link.late ? "3 3" : undefined}
+                    />
+                    <path
+                      d={`M${link.tip.x},${link.tip.y} l${-TIP},-3.5 v7 z`}
+                      fill="currentColor"
+                    />
+                  </g>
+                ))}
+            </svg>
+          ) : null}
         </div>
         <ol className="col-span-2 grid grid-cols-subgrid content-start">
-          {steps.map((step) => {
+          {placed.map((step) => {
+            const original = steps.find((s) => s.id === step.id) ?? step;
+            const waits = dependencies
+              ? (step.after ?? []).flatMap((id) => titles.get(id) ?? [])
+              : [];
             const quiet = step.status === "todo" || step.status === "queued";
             return (
               <li key={step.id} className="col-span-2 grid grid-cols-subgrid">
                 <button
                   type="button"
                   aria-current={step.id === selected || undefined}
-                  onClick={() => onSelect?.(step.id)}
+                  aria-keyshortcuts={onMove ? "ArrowLeft ArrowRight" : undefined}
+                  onClick={() => {
+                    // A drag ends in a click; the drag has handled it.
+                    if (dragged.current) dragged.current = false;
+                    else onSelect?.(step.id);
+                  }}
+                  onKeyDown={nudge(original)}
                   className={cn(
                     "group/step col-span-2 grid h-11 grid-cols-subgrid text-left",
                     focusRing,
@@ -168,7 +371,7 @@ export function Gantt({
                   )}
                 >
                   <span className="sr-only">
-                    {`${step.title}, ${statusLabels[step.status]}, ${formatClock(step.start)}${step.end ? ` to ${formatClock(step.end)}` : ""}`}
+                    {`${step.title}, ${statusLabels[step.status]}, ${formatClock(step.start)}${step.end ? ` to ${formatClock(step.end)}` : ""}${waits.length ? `, after ${waits.join(", ")}` : ""}`}
                   </span>
                   {/* A task row as on My Work: a rounded highlight inset from the column. */}
                   <span aria-hidden="true" className="flex min-w-0 items-center px-2">
@@ -184,12 +387,28 @@ export function Gantt({
                   </span>
                   <span aria-hidden="true" className="relative min-w-0 overflow-hidden">
                     <span
+                      ref={(node) => {
+                        if (node) bars.current.set(step.id, node);
+                        else bars.current.delete(step.id);
+                      }}
+                      data-slot="gantt-bar"
+                      data-step={step.id}
+                      data-dragging={drag?.id === step.id || undefined}
+                      onPointerDown={grab(original)}
+                      onPointerMove={pull}
+                      onPointerUp={drop(original)}
+                      onPointerCancel={() => setDrag(null)}
                       className={cn(
                         "absolute top-1/2 z-20 inline-flex h-7 min-w-max -translate-y-1/2 items-center gap-2 rounded-md border border-popup-border bg-card pr-3 pl-2 whitespace-nowrap shadow-xs",
-                        "transition-colors duration-100 group-hover/step:bg-hover motion-reduce:transition-none",
+                        // Hover lays the overlay grey over the card, so arrows never show through.
+                        "transition-colors duration-100 group-hover/step:bg-[linear-gradient(var(--color-hover),var(--color-hover))] motion-reduce:transition-none",
+                        onMove &&
+                          "cursor-grab touch-pan-y select-none data-dragging:cursor-grabbing data-dragging:shadow-md",
                         // The active bar takes the focus ring: 2px outline, 1px off the edge.
                         "group-aria-current/step:outline-solid group-aria-current/step:outline-2 group-aria-current/step:outline-offset-1 group-aria-current/step:outline-focus",
                         quiet && "text-muted",
+                        // With arrows the bar keeps to its time exactly and clips its title.
+                        dependencies && step.end !== undefined && "min-w-14",
                       )}
                       style={{
                         left: at(step.start),
@@ -197,8 +416,12 @@ export function Gantt({
                       }}
                     >
                       <StatusIcon status={step.status} />
-                      <span className="flex-1">{step.title}</span>
-                      {step.owner ? <span className="-mr-1.5 flex">{step.owner}</span> : null}
+                      <span className={cn("flex-1", dependencies && "min-w-0 truncate")}>
+                        {step.title}
+                      </span>
+                      {step.owner ? (
+                        <span className="-mr-1.5 flex shrink-0">{step.owner}</span>
+                      ) : null}
                     </span>
                   </span>
                 </button>
