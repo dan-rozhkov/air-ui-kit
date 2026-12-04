@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { cn, focusRing } from "./cn";
 import { ListIcon } from "./icons";
 import { StatusIcon, statusLabels, type WorkStatus } from "./status-icon";
@@ -174,18 +175,22 @@ export function Gantt({
   const ids = steps.map((step) => step.id).join(" ");
   useLayoutEffect(() => {
     if (!dependencies) return;
+    // The observer reports after layout and before paint; flushSync draws the arrows in
+    // that same frame, so they never show for a frame from the bar's start.
     const observer = new ResizeObserver((entries) =>
-      setBarWidths((widths) => {
-        let next = widths;
-        for (const { target } of entries) {
-          const node = target as HTMLElement;
-          const id = node.dataset.step ?? "";
-          if (widths[id] === node.offsetWidth) continue;
-          if (next === widths) next = { ...widths };
-          next[id] = node.offsetWidth;
-        }
-        return next;
-      }),
+      flushSync(() =>
+        setBarWidths((widths) => {
+          let next = widths;
+          for (const { target } of entries) {
+            const node = target as HTMLElement;
+            const id = node.dataset.step ?? "";
+            if (widths[id] === node.offsetWidth) continue;
+            if (next === widths) next = { ...widths };
+            next[id] = node.offsetWidth;
+          }
+          return next;
+        }),
+      ),
     );
     for (const node of bars.current.values()) observer.observe(node);
     return () => observer.disconnect();
@@ -198,8 +203,9 @@ export function Gantt({
           (target.after ?? []).flatMap((id) => {
             const j = rowOf.get(id);
             const source = j === undefined ? undefined : placed[j];
-            if (!source || j === undefined) return [];
-            const x1 = px(source.start) + (barWidths[source.id] ?? 0);
+            const measured = source && barWidths[source.id];
+            if (!source || j === undefined || !measured) return [];
+            const x1 = px(source.start) + measured;
             const y1 = j * ROW + ROW / 2;
             const x2 = px(target.start);
             const y2 = i * ROW + ROW / 2;
@@ -311,7 +317,7 @@ export function Gantt({
           {now !== undefined ? (
             <span
               data-slot="gantt-now"
-              className="absolute inset-y-0 z-10 w-px bg-muted"
+              className="absolute inset-y-0 z-10 w-px bg-accent/40"
               style={{ left: at(now) }}
             />
           ) : null}

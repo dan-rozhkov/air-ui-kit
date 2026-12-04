@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ScreenLink, ScreenPage, type ScreenPath } from "@/catalog/screen";
 import { type ReactNode, useState } from "react";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
 import { NOW, OwnerMark, steps, t } from "@/catalog/schedule";
 import { AnswerList, AskActions, HeaderDivider } from "@/catalog/work";
@@ -85,6 +85,22 @@ const agentConfig = {
   Junie: { label: "Junie", color: "var(--color-chart-3)" },
 } satisfies ChartConfig;
 const agentKeys = Object.keys(agentConfig) as (keyof typeof agentConfig)[];
+
+/** Pull requests opened and merged per day; the same week again. */
+const pullRequests = [
+  { day: "Fri", opened: 2, merged: 1 },
+  { day: "Sat", opened: 0, merged: 0 },
+  { day: "Sun", opened: 1, merged: 0 },
+  { day: "Mon", opened: 4, merged: 2 },
+  { day: "Tue", opened: 3, merged: 3 },
+  { day: "Wed", opened: 1, merged: 2 },
+  { day: "Thu", opened: 2, merged: 1 },
+];
+
+const pullConfig = {
+  opened: { label: "Opened", color: "var(--color-chart-1)" },
+  merged: { label: "Merged", color: "var(--color-chart-2)" },
+} satisfies ChartConfig;
 
 const checks = [
   { name: "Unit tests", detail: "412 passed" },
@@ -230,6 +246,46 @@ function AgentTime() {
   );
 }
 
+function PullRequests() {
+  const animate = useChartAnimation();
+  const merged = pullRequests.reduce((sum, d) => sum + d.merged, 0);
+  return (
+    <Card title="Pull requests" action="Open pull requests">
+      <p className="-mt-1 flex items-baseline gap-2">
+        <span className="text-[28px] leading-8 font-semibold tracking-tight tabular-nums">
+          {merged}
+        </span>
+        <span className="text-sm text-muted">merged, last 7 days</span>
+      </p>
+      <ChartContainer
+        config={pullConfig}
+        aria-label="Pull requests opened and merged per day"
+        className="mt-4 aspect-auto min-h-0 flex-1"
+      >
+        <LineChart data={pullRequests} margin={{ left: 0, right: 12, top: 4, bottom: 0 }}>
+          <CartesianGrid vertical={false} />
+          <XAxis dataKey="day" interval={0} {...chartAxis} />
+          <YAxis width={28} domain={[0, 4]} ticks={[0, 2, 4]} {...chartAxis} />
+          <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
+          {(["opened", "merged"] as const).map((key) => (
+            <Line
+              key={key}
+              dataKey={key}
+              type="monotone"
+              stroke={`var(--color-${key})`}
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 4, stroke: "var(--chart-surface)", strokeWidth: 2 }}
+              isAnimationActive={animate}
+            />
+          ))}
+        </LineChart>
+      </ChartContainer>
+      <SeriesLegend config={pullConfig} indicator="line" className="mt-3" />
+    </Card>
+  );
+}
+
 function OverviewPanel() {
   const [section, setSection] = useState("overview");
   const [verdict, setVerdict] = useState<number | null>(null);
@@ -263,7 +319,7 @@ function OverviewPanel() {
         />
         <Button className="ml-auto">New task</Button>
       </header>
-      <div className="grid min-h-0 flex-1 grid-cols-[380px_minmax(0,1fr)_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-3 px-3 pb-3">
+      <div className="grid min-h-0 flex-1 grid-cols-[380px_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-3 px-3 pb-3">
         <div className="row-span-2 grid min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-3">
           <TaskStats />
           <Card title="Needs you" action="Open the inbox" to="/inbox">
@@ -290,17 +346,15 @@ function OverviewPanel() {
           title="Today"
           action="Open the timeline"
           to="/schedule"
-          className="col-span-2 overflow-hidden pb-0"
+          className="col-span-3 overflow-hidden pb-0"
         >
           <div className="-mx-pad-lg border-t border-separator">
             <Gantt
               aria-label="Steps today"
               from={t(11, 50)}
-              to={t(17, 50)}
+              to={t(19, 40)}
               now={NOW}
-              steps={steps
-                .slice(0, 6)
-                .map((step) => ({ ...step, owner: <OwnerMark owner={step.owner} /> }))}
+              steps={steps.map((step) => ({ ...step, owner: <OwnerMark owner={step.owner} /> }))}
             />
           </div>
         </Card>
@@ -333,6 +387,7 @@ function OverviewPanel() {
           />
         </ReviewCard>
         <AgentTime />
+        <PullRequests />
       </div>
     </section>
   );
