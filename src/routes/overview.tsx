@@ -140,7 +140,7 @@ function Card({
     <section
       aria-label={typeof title === "string" ? title : undefined}
       className={cn(
-        "flex min-h-0 flex-col rounded-lg border border-separator bg-card p-pad-lg",
+        "flex min-h-0 flex-col rounded-lg border border-separator bg-panel p-pad-lg",
         className,
       )}
     >
@@ -188,7 +188,7 @@ function Stat({
   return (
     <section
       aria-label={label}
-      className="flex min-w-0 flex-col rounded-lg border border-separator bg-card p-pad-lg"
+      className="flex min-w-0 flex-col rounded-lg border border-separator bg-panel p-pad-lg"
     >
       <div className="-mt-1 flex items-center gap-3">
         <h2 className="text-sm font-medium">{label}</h2>
@@ -406,7 +406,7 @@ function OverviewPanel() {
           </div>
         </Card>
         <ReviewCard
-          className="col-span-4 min-h-0"
+          className="col-span-4 min-h-0 bg-panel"
           source={{
             icon: <PullRequestIcon />,
             label: "Ship the cart API timeout fix",
