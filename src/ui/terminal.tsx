@@ -82,7 +82,7 @@ export function Terminal({ "aria-label": label, lines, prompt, className }: Term
         tabIndex={0}
         className="size-full outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
       >
-        <ScrollAreaContent className="px-3 py-2.5 font-mono text-[12.5px] leading-5 text-console-fg">
+        <ScrollAreaContent className="px-3 py-2.5 font-mono text-xs leading-5 text-console-fg">
           {lines.map((line, i) => (
             <div key={`${i}:${line}`} className="min-h-5 whitespace-pre-wrap break-all">
               {parseAnsi(line).map((s, j) => (

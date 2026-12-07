@@ -31,6 +31,7 @@ Vite, React 19 with the React Compiler, strict TypeScript, Tailwind 4, TanStack 
    - Style the state through the SDK's attributes (`data-checked:`, `data-highlighted:`, `data-open:`) and not through React state.
    - Take Int UI colours from the theme JSON keys, such as `SegmentedButton` or `Badge`, mapped to the existing tokens (`bg-panel`, `bg-surface`, `text-muted`, `border-border`, `bg-selection`, `text-error` and so on).
    - Use the size tokens so the density switch works: `h-control`, `w-control`, `size-control`, `h-row`, `p-pad`, `px-pad-lg`, `text-xs`, `text-sm`, `rounded-sm|md|lg`. Do not hard-code 28px or 24px heights.
+   - Three type sizes and no more: `text-xs` (secondary text, code, terminal), `text-sm` (body, labels, panel headings), `text-lg` (page and screen titles, big numbers). The theme has no other sizes; do not add `text-[…px]`. Rank inside a size with weight and colour.
    - For focus, use `focusRing` from `src/ui/cn.ts`. In Tailwind 4 a custom outline needs `outline-solid`.
    - `cn()` runs tailwind-merge, so a `className` passed in overrides the wrapper's class of the same kind. A new `--color-*` in `index.css` must also go in `themeColors` in `cn.ts`; `cn.test.ts` checks this.
    - Respect `motion-reduce:`.

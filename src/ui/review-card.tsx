@@ -53,7 +53,7 @@ export function ReviewCard({
       </header>
       <div className="flex flex-1 flex-col gap-pad p-pad-lg">
         <div className="grid gap-1.5">
-          <h3 className="text-xl font-semibold text-balance">{title}</h3>
+          <h3 className="text-lg font-semibold text-balance">{title}</h3>
           {description ? <p className="text-sm text-muted text-pretty">{description}</p> : null}
         </div>
         {children}

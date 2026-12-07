@@ -106,7 +106,7 @@ const merge = extendTailwindMerge({
     theme: {
       color: themeColors,
       font: ["sans", "mono", "display"],
-      text: ["xs", "sm", "base", "lg", "xl"],
+      text: ["xs", "sm", "lg"],
       radius: ["sm", "md", "lg", "xl"],
       spacing: ["control", "row", "pad", "pad-lg"],
     },

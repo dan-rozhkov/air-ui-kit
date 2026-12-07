@@ -43,18 +43,16 @@
      (src/*.local.css) overrides the utility. */
   --font-display: var(--font-sans);
 
-  /* Int UI sizes: 13px body, 12px small, 16px header. Density-dependent ones read
-     the --ui-* variables below. */
+  /* Three type sizes and no more: text-xs for secondary text, text-sm for body,
+     text-lg for titles and big numbers. xs and sm follow the density. Tailwind's
+     other sizes are switched off so they can't creep back. */
+  --text-*: initial;
   --text-xs: var(--ui-text-xs);
   --text-xs--line-height: var(--ui-text-xs-lh);
   --text-sm: var(--ui-text-sm);
   --text-sm--line-height: var(--ui-text-sm-lh);
-  --text-base: var(--ui-text-sm);
-  --text-base--line-height: 20px;
-  --text-lg: 16px;
-  --text-lg--line-height: 20px;
-  --text-xl: 20px;
-  --text-xl--line-height: 24px;
+  --text-lg: 20px;
+  --text-lg--line-height: 24px;
 
   /* Swing "arc" is a diameter: Component.arc 8 = 4px radius. */
   --radius-sm: var(--ui-radius-sm);

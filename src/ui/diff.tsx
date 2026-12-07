@@ -888,7 +888,7 @@ export function DiffView({
       ) : null}
       <div
         ref={bodyRef}
-        className="min-h-0 flex-1 overflow-y-auto font-mono text-[12.5px] leading-5 text-editor-fg"
+        className="min-h-0 flex-1 overflow-y-auto font-mono text-xs leading-5 text-editor-fg"
       >
         {split ? (
           <div

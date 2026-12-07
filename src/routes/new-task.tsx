@@ -113,7 +113,7 @@ function TasksSidebar() {
       className="flex w-[300px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
     >
       <header className="grid gap-1 px-pad pt-3 pb-2">
-        <h2 className="text-base font-semibold">Tasks</h2>
+        <h2 className="text-sm font-semibold">Tasks</h2>
         {/* This screen is the new task, so the button shows as pressed and goes nowhere. */}
         <Button
           variant="ghost"
@@ -248,7 +248,7 @@ function NewTaskForm() {
       className="flex min-w-0 flex-1 flex-col items-center justify-center overflow-auto rounded-lg border border-separator bg-panel px-8 pb-[10vh]"
     >
       <div className="grid w-full max-w-[720px] gap-3">
-        <h1 className="text-[40px] leading-none">
+        <h1 className="text-lg">
           <DisplayText>new task</DisplayText>
         </h1>
         <div className="-ml-1.5 flex items-center gap-1">

@@ -120,7 +120,7 @@ const taskStatus: Record<Phase, TaskStatus> = {
 
 /** Inline code in agent text: mono, in the editor's keyword colour, no fill. */
 function C({ children }: { children: ReactNode }) {
-  return <code className="font-mono text-[0.92em] text-syntax-keyword">{children}</code>;
+  return <code className="font-mono text-syntax-keyword">{children}</code>;
 }
 
 function Spinner({ className }: { className?: string }) {
@@ -241,7 +241,7 @@ function RanCommand({
       >
         <TerminalIcon className="shrink-0 text-muted" />
         <span className="shrink-0 text-muted">Ran</span>
-        <code className="min-w-0 truncate font-mono text-[12.5px]">{command}</code>
+        <code className="min-w-0 truncate font-mono text-xs">{command}</code>
         <span className="ml-auto flex shrink-0 items-center gap-2">
           <Badge tone="success">Exit 0</Badge>
           <span className="text-xs text-muted tabular-nums">{time}</span>
@@ -359,7 +359,7 @@ function TasksSidebar({ phase }: { phase: Phase }) {
       className="flex w-[300px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
     >
       <header className="grid gap-1 px-pad pt-3 pb-2">
-        <h2 className="text-base font-semibold">Tasks</h2>
+        <h2 className="text-sm font-semibold">Tasks</h2>
         <Button
           variant="ghost"
           render={<ScreenLink to="/new-task" />}

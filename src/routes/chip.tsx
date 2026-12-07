@@ -12,9 +12,7 @@ function ChipPage() {
     <Page title="Chip">
       <Section title="What a step or a run refers to">
         <Chip icon={<AgentMark name="Claude" className="size-4 [&_svg]:size-2.5" />}>Claude</Chip>
-        <Chip icon={<Avatar name="Mira Holm" size="sm" className="size-4 text-[7px]" />}>
-          Mira Holm
-        </Chip>
+        <Chip icon={<Avatar name="Mira Holm" size="sm" className="size-4" />}>Mira Holm</Chip>
         <Chip icon={<HashIcon />}>shop-api-bugs</Chip>
         <Chip icon={<IssueIcon />}>GitHub #341</Chip>
         <Chip>Text only</Chip>

@@ -79,7 +79,7 @@ function TaskPanel() {
       <TaskBar path="shop-api / Emails" className="h-12 shrink-0 px-2" />
       <div className="min-h-0 flex-1 overflow-auto">
         <div className="mx-auto max-w-[760px] px-pad pt-10 pb-pad">
-          <h2 className="text-xl font-semibold">Email buyers when an order is delayed</h2>
+          <h2 className="text-lg font-semibold">Email buyers when an order is delayed</h2>
           <p className="mt-1 flex gap-3 text-xs text-muted">
             <span>Created Nov 28</span>
             <span>Updated 12 min ago</span>

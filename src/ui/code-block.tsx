@@ -132,7 +132,7 @@ export function CodeBlock({
       <span aria-live="polite" className="sr-only">
         {copied ? "Copied" : ""}
       </span>
-      <pre className="overflow-x-auto py-2.5 font-mono text-[12.5px] leading-5 text-editor-fg">
+      <pre className="overflow-x-auto py-2.5 font-mono text-xs leading-5 text-editor-fg">
         <code className="grid min-w-max">
           {lines.map((line, i) => (
             <span key={i} className="flex pr-3">

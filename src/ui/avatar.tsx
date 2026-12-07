@@ -24,10 +24,11 @@ function initials(name: string) {
   ).toUpperCase();
 }
 
+// Initials are part of the picture, not a type size: they take 42% of the circle at any size.
 const sizes = {
-  sm: "size-5 text-[9px]",
-  md: "size-6 text-[10px]",
-  lg: "size-8 text-xs",
+  sm: "size-5",
+  md: "size-6",
+  lg: "size-8",
 };
 
 type AvatarProps = {
@@ -43,14 +44,14 @@ export function Avatar({ name, src, size = "md", className }: AvatarProps) {
     <SdkAvatar
       title={name}
       className={cn(
-        "relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold text-white select-none",
+        "@container relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold text-white select-none",
         sizes[size],
         palette[hash(name) % palette.length],
         className,
       )}
     >
       {src ? <AvatarImage src={src} alt={name} className="size-full object-cover" /> : null}
-      <AvatarFallback aria-label={name} className="leading-none">
+      <AvatarFallback aria-label={name} className="text-[42cqw] leading-none">
         {initials(name)}
       </AvatarFallback>
     </SdkAvatar>
@@ -79,11 +80,11 @@ export function AvatarGroup({
       {rest > 0 ? (
         <li
           className={cn(
-            "relative inline-grid shrink-0 place-items-center rounded-full bg-hover leading-none font-medium text-muted ring-2 ring-panel",
+            "@container relative inline-grid shrink-0 place-items-center rounded-full bg-hover leading-none font-medium text-muted ring-2 ring-panel",
             sizes[size],
           )}
         >
-          +{rest}
+          <span className="text-[42cqw]">+{rest}</span>
         </li>
       ) : null}
     </ul>

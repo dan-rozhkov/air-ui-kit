@@ -87,7 +87,7 @@ export function PermissionRequest({
             <span className="font-semibold">{title}</span>
           </header>
           <Collapsible className="grid gap-1.5">
-            <div className="flex min-w-0 items-start gap-1 rounded-md border border-code-block-border bg-code-block-bg px-2.5 py-2 font-mono text-[12.5px] leading-5">
+            <div className="flex min-w-0 items-start gap-1 rounded-md border border-code-block-border bg-code-block-bg px-2.5 py-2 font-mono text-xs leading-5">
               <span aria-hidden="true" className="text-muted select-none">
                 $
               </span>

@@ -225,7 +225,7 @@ function CreditsByModel() {
                 const { cx = 0, cy = 0 } = viewBox;
                 return (
                   <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle">
-                    <tspan x={cx} y={cy - 6} className="fill-fg text-lg font-semibold">
+                    <tspan x={cx} y={cy - 8} className="fill-fg text-lg font-semibold">
                       {compact(total)}
                     </tspan>
                     <tspan x={cx} y={cy + 14} className="fill-muted text-xs">

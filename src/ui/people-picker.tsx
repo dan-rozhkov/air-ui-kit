@@ -63,11 +63,7 @@ export function PeoplePicker({
                 value={value}
                 className="inline-flex h-5 items-center gap-1.5 rounded-sm bg-hover pr-0.5 pl-0.5 text-sm outline-none data-highlighted:bg-selection"
               >
-                <Avatar
-                  name={state.labels[index] ?? value}
-                  size="sm"
-                  className="size-4 text-[8px]"
-                />
+                <Avatar name={state.labels[index] ?? value} size="sm" className="size-4" />
                 {state.labels[index]}
                 <ComboboxChipRemove
                   aria-label={`Remove ${state.labels[index]}`}

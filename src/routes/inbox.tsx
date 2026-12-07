@@ -536,7 +536,7 @@ function DetailsPanel({
           width={width}
           className="-mx-2"
         />
-        <h2 className="mt-2 text-xl font-semibold">Fix discount rounding at checkout</h2>
+        <h2 className="mt-2 text-lg font-semibold">Fix discount rounding at checkout</h2>
         <p className="mt-1 flex gap-3 text-xs text-muted">
           <span>Created Dec 1</span>
           <span>Updated 25 min ago</span>

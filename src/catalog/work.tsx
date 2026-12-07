@@ -156,7 +156,7 @@ export function AskCard({
           <ChevronDownIcon />
         </Button>
       </header>
-      <h3 className="text-base font-medium text-pretty">{question}</h3>
+      <h3 className="text-sm font-medium text-pretty">{question}</h3>
       <AnswerList
         answers={answers}
         value={answer}

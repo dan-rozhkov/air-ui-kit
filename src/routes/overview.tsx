@@ -228,9 +228,7 @@ function Stat({
         </span>
       </header>
       <p className="mt-3 flex items-baseline gap-2">
-        <span className="text-[28px] leading-8 font-semibold tracking-tight tabular-nums">
-          {value}
-        </span>
+        <span className="text-lg font-semibold tracking-tight tabular-nums">{value}</span>
         <span className="text-sm text-muted">{unit}</span>
       </p>
       <p className="mt-1 truncate text-sm text-muted">{note}</p>

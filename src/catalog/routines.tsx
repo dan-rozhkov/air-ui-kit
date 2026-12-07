@@ -26,7 +26,7 @@ export function runnerIcon(runner: Runner): ReactNode {
   return runner in { Claude: 1, Codex: 1, Junie: 1, Gemini: 1 } ? (
     <AgentMark name={runner as AgentName} className="size-4 [&_svg]:size-2.5" />
   ) : (
-    <Avatar name={runner} size="sm" className="size-4 text-[7px]" />
+    <Avatar name={runner} size="sm" className="size-4" />
   );
 }
 
