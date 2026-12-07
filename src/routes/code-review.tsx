@@ -464,7 +464,7 @@ function EditorPanel({
   return (
     <section
       aria-label="Editor"
-      className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
+      className="flex min-w-0 flex-1 flex-col overflow-x-auto overflow-y-hidden rounded-lg border border-separator bg-panel"
     >
       <header className="flex h-12 shrink-0 items-center gap-1 border-b border-separator px-1.5">
         <ScreenLink

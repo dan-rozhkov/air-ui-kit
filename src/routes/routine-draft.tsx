@@ -99,7 +99,7 @@ function Conversation() {
   return (
     <section
       aria-label="Chat"
-      className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
+      className="flex min-w-0 flex-1 flex-col overflow-x-auto overflow-y-hidden rounded-lg border border-separator bg-panel"
     >
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-separator px-3">
         <span className="flex items-center gap-1.5 pl-1 text-sm text-muted">

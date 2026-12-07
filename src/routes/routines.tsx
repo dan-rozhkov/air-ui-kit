@@ -456,7 +456,7 @@ function RoutinesPage() {
       <AirRail active="routines" />
       <section
         aria-label="Routine"
-        className="flex min-w-0 flex-1 overflow-hidden rounded-lg border border-separator bg-panel"
+        className="flex min-w-0 flex-1 overflow-x-auto overflow-y-hidden rounded-lg border border-separator bg-panel"
       >
         <RoutineList value={current} onValueChange={setCurrent} />
         <div key={routine.id} className="flex min-w-0 flex-1">

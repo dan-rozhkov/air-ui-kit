@@ -67,7 +67,7 @@ function TaskPanel() {
   return (
     <section
       aria-label="Task"
-      className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
+      className="flex min-w-0 flex-1 flex-col overflow-x-auto overflow-y-hidden rounded-lg border border-separator bg-panel"
     >
       <TaskBar path="shop-api / Emails" className="h-12 shrink-0 px-2" />
       <div className="min-h-0 flex-1 overflow-auto">

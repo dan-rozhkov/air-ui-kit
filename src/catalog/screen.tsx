@@ -123,7 +123,7 @@ export function ScreenPage({
       <div
         data-testid={testId}
         style={{ minHeight: height }}
-        className="flex h-dvh w-full min-w-[1480px] gap-2 bg-bg p-2"
+        className="flex h-dvh w-full min-w-0 gap-2 overflow-x-hidden bg-bg p-2"
       >
         {children}
       </div>

@@ -320,7 +320,7 @@ function OverviewPanel() {
   return (
     <section
       aria-label="Project"
-      className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
+      className="flex min-w-0 flex-1 flex-col overflow-x-auto overflow-y-hidden rounded-lg border border-separator bg-panel"
     >
       <header className="flex items-center gap-2 px-3 pt-3 pb-2">
         <Button variant="ghost" className="min-w-0 gap-2 px-2.5">

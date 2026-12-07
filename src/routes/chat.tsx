@@ -554,7 +554,7 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
   return (
     <section
       aria-label="Chat"
-      className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
+      className="flex min-w-0 flex-1 flex-col overflow-x-auto overflow-y-hidden rounded-lg border border-separator bg-panel"
     >
       <TaskHeader phase={phase} />
       <div ref={scroller} className="min-h-0 flex-1 overflow-auto">
