@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AirRail, type SideTool, SideToolbar } from "@/catalog/air-shell";
 import { changedFiles, diffs } from "@/catalog/changes";
 import { projectFiles } from "@/catalog/project";
+import { ExpandButton, type PanelWidth } from "@/catalog/work";
 import { ClaudeLogo, CodexLogo, GeminiLogo, JunieLogo } from "@/ui/agent-icons";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
@@ -812,16 +813,20 @@ function ChangesTool() {
   );
 }
 
-function ToolPanel({ tool }: { tool: ToolName }) {
+function ToolPanel({ tool, width }: { tool: ToolName; width: PanelWidth }) {
   const label = toolList.find((t) => t.value === tool)?.label ?? "";
   return (
     <section
       aria-label={label}
-      className="flex w-[420px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
+      className={cn(
+        "flex w-[420px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel",
+        width.expanded && "w-auto min-w-0 flex-1",
+      )}
     >
       <header className="flex h-10 shrink-0 items-center gap-2 pr-1.5 pl-pad">
         <h2 className="text-sm font-semibold">{label}</h2>
         <Toolbar aria-label={`${label} actions`} className="ml-auto">
+          <ExpandButton {...width} />
           <Tooltip content="More">
             <ToolbarButton aria-label="More">
               <MoreIcon />
@@ -878,13 +883,15 @@ function ToolPanel({ tool }: { tool: ToolName }) {
 function ChatPage() {
   const [phase, setPhase] = useState<Phase>("waiting");
   const [tools, setTools] = useState(true);
+  const [expanded, setExpanded] = useState(false);
+  const wide = tools && expanded;
   const [tool, setTool] = useState<ToolName>("changes");
   return (
     <ScreenPage title="Agent chat screen" testId="chat-screen">
       <AirRail active="tasks" />
-      <TasksSidebar phase={phase} />
-      <Chat phase={phase} onPhase={setPhase} />
-      {tools ? <ToolPanel tool={tool} /> : null}
+      {wide ? null : <TasksSidebar phase={phase} />}
+      {wide ? null : <Chat phase={phase} onPhase={setPhase} />}
+      {tools ? <ToolPanel tool={tool} width={{ expanded, onExpandedChange: setExpanded }} /> : null}
       <SideToolbar
         panel={{ label: "Tools panel", shown: tools, onShownChange: setTools }}
         tools={toolList}

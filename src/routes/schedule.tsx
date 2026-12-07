@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ScreenLink, ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useState } from "react";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
-import { AskCard, HeaderDivider, Property, TaskBar } from "@/catalog/work";
+import { AskCard, HeaderDivider, type PanelWidth, Property, TaskBar } from "@/catalog/work";
 import {
   NOW,
   OwnerMark,
@@ -15,6 +15,7 @@ import {
 } from "@/catalog/schedule";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
+import { cn } from "@/ui/cn";
 import { formatClock, Gantt } from "@/ui/gantt";
 import { Menu, MenuCheckboxItem, MenuContent, MenuTrigger } from "@/ui/menu";
 import {
@@ -140,7 +141,15 @@ const actions: Record<
   ],
 };
 
-function StepPanel({ step, onClose }: { step: Step; onClose: () => void }) {
+function StepPanel({
+  step,
+  onClose,
+  width,
+}: {
+  step: Step;
+  onClose: () => void;
+  width: PanelWidth;
+}) {
   const list = actions[step.id] ?? [
     {
       title: `Started ${step.title.toLowerCase()}`,
@@ -151,13 +160,17 @@ function StepPanel({ step, onClose }: { step: Step; onClose: () => void }) {
   return (
     <section
       aria-label="Step details"
-      className="flex w-[460px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
+      className={cn(
+        "flex w-[460px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel",
+        width.expanded && "w-auto min-w-0 flex-1",
+      )}
     >
       <div className="min-h-0 flex-1 overflow-auto px-pad pt-3 pb-pad">
         <TaskBar
           path={`shop-api / ${step.task}`}
           open={step.task === rounding ? "/chat" : undefined}
           onClose={onClose}
+          width={width}
           className="-mx-2"
         />
         <h2 className="mt-2 text-xl font-semibold text-balance">{step.title}</h2>
@@ -224,23 +237,32 @@ function StepPanel({ step, onClose }: { step: Step; onClose: () => void }) {
 function SchedulePage() {
   const [selected, setSelected] = useState("rule");
   const [details, setDetails] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [steps, setSteps] = useState([...roundingSteps, ...otherSteps]);
   const step = steps.find((s) => s.id === selected) ?? (steps[0] as Step);
   return (
     <ScreenPage title="Task timeline screen" testId="schedule-screen">
       <AirRail active="tasks" />
-      <TimelinePanel
-        steps={steps}
-        selected={selected}
-        onMove={(id, start, end) =>
-          setSteps((all) => all.map((s) => (s.id === id ? { ...s, start, end } : s)))
-        }
-        onSelect={(id) => {
-          setSelected(id);
-          setDetails(true);
-        }}
-      />
-      {details ? <StepPanel step={step} onClose={() => setDetails(false)} /> : null}
+      {details && expanded ? null : (
+        <TimelinePanel
+          steps={steps}
+          selected={selected}
+          onMove={(id, start, end) =>
+            setSteps((all) => all.map((s) => (s.id === id ? { ...s, start, end } : s)))
+          }
+          onSelect={(id) => {
+            setSelected(id);
+            setDetails(true);
+          }}
+        />
+      )}
+      {details ? (
+        <StepPanel
+          step={step}
+          onClose={() => setDetails(false)}
+          width={{ expanded, onExpandedChange: setExpanded }}
+        />
+      ) : null}
       <SideToolbar panel={{ label: "Step details", shown: details, onShownChange: setDetails }} />
     </ScreenPage>
   );

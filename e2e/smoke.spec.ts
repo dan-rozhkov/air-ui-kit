@@ -538,6 +538,30 @@ test("inbox screen collapses a group and answers an ask", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Task details" })).toBeVisible();
 });
 
+for (const screen of [
+  { path: "/inbox", main: "Inbox", side: "Task details" },
+  { path: "/schedule", main: "Tasks", side: "Step details", open: "Step details" },
+  { path: "/chat", main: "Chat", side: "Changes" },
+  { path: "/review", main: "Task", side: "Notifications" },
+]) {
+  test(`${screen.path} widens the side panel to the whole window and back`, async ({ page }) => {
+    await page.goto(`${screen.path}?frame=1`);
+    if (screen.open) await page.getByRole("button", { name: screen.open }).click();
+    const main = page.getByRole("region", { name: screen.main, exact: true });
+    const side = page.getByRole("region", { name: screen.side, exact: true });
+    await expect(main).toBeVisible();
+    const narrow = (await side.boundingBox())?.width ?? 0;
+
+    await side.getByRole("button", { name: "Expand panel" }).click();
+    await expect(main).toBeHidden();
+    expect((await side.boundingBox())?.width ?? 0).toBeGreaterThan(narrow + 300);
+
+    await side.getByRole("button", { name: "Collapse panel" }).click();
+    await expect(main).toBeVisible();
+    await expect(side.getByRole("button", { name: "Expand panel" })).toBeVisible();
+  });
+}
+
 test("agent chat screen expands a tool call, allows a command and sends a follow-up", async ({
   page,
 }) => {

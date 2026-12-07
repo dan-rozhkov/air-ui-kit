@@ -479,3 +479,15 @@ export const ArrowLeftIcon = (p: IconProps) => (
     <path d="M13 8H3M7 4 3 8l4 4" />
   </Icon>
 );
+/** Two arrows pointing out to the corners: widen a side panel to the whole window. */
+export const MaximizeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" />
+  </Icon>
+);
+/** Two arrows pointing in from the corners: bring a widened side panel back. */
+export const MinimizeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M13 6.5H9.5V3M9.5 6.5l4-4M3 9.5h3.5V13M6.5 9.5l-4 4" />
+  </Icon>
+);

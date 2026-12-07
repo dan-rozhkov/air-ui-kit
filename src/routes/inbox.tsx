@@ -3,7 +3,7 @@ import { ScreenLink, ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useState } from "react";
 import { type AgentName, AgentMark } from "@/catalog/agents";
 import { AirRail, currentUser, SideToolbar } from "@/catalog/air-shell";
-import { AskCard, HeaderDivider, Property, TaskBar } from "@/catalog/work";
+import { AskCard, HeaderDivider, type PanelWidth, Property, TaskBar } from "@/catalog/work";
 import { Avatar } from "@/ui/avatar";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
@@ -510,15 +510,32 @@ const answers = [
   "Follow the payment provider's rule",
 ];
 
-function DetailsPanel({ onClose, onAnswer }: { onClose: () => void; onAnswer: () => void }) {
+function DetailsPanel({
+  onClose,
+  onAnswer,
+  width,
+}: {
+  onClose: () => void;
+  onAnswer: () => void;
+  width: PanelWidth;
+}) {
   const [answered, setAnswered] = useState(false);
   return (
     <section
       aria-label="Task details"
-      className="flex w-[460px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
+      className={cn(
+        "flex w-[460px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel",
+        width.expanded && "w-auto min-w-0 flex-1",
+      )}
     >
       <div className="min-h-0 flex-1 overflow-auto px-pad pt-3">
-        <TaskBar path="shop-api / Checkout" open="/chat" onClose={onClose} className="-mx-2" />
+        <TaskBar
+          path="shop-api / Checkout"
+          open="/chat"
+          onClose={onClose}
+          width={width}
+          className="-mx-2"
+        />
         <h2 className="mt-2 text-xl font-semibold">Fix discount rounding at checkout</h2>
         <p className="mt-1 flex gap-3 text-xs text-muted">
           <span>Created Dec 1</span>
@@ -614,13 +631,15 @@ function DetailsPanel({ onClose, onAnswer }: { onClose: () => void; onAnswer: ()
 
 function InboxPage() {
   const [details, setDetails] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const [answer, setAnswer] = useState<"open" | "moving" | "moved">("open");
   return (
     <ScreenPage title="Inbox screen" testId="inbox-screen">
       <AirRail active="inbox" />
-      <InboxPanel answer={answer} />
+      {details && expanded ? null : <InboxPanel answer={answer} />}
       {details ? (
         <DetailsPanel
+          width={{ expanded, onExpandedChange: setExpanded }}
           onClose={() => setDetails(false)}
           onAnswer={() => {
             setAnswer("moving");

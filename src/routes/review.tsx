@@ -3,7 +3,14 @@ import { ScreenLink, ScreenPage, type ScreenPath } from "@/catalog/screen";
 import { useId, useState } from "react";
 import { AgentMark, type AgentName } from "@/catalog/agents";
 import { AirRail, currentUser, SideToolbar } from "@/catalog/air-shell";
-import { AnswerList, AskActions, PanelHeader, Property, TaskBar } from "@/catalog/work";
+import {
+  AnswerList,
+  AskActions,
+  PanelHeader,
+  type PanelWidth,
+  Property,
+  TaskBar,
+} from "@/catalog/work";
 import { Avatar } from "@/ui/avatar";
 import { cn, focusRing } from "@/ui/cn";
 import { DocumentIcon, MailIcon, SettingsIcon } from "@/ui/icons";
@@ -249,14 +256,18 @@ function NoticeList({ label, items }: { label: string; items: Notice[] }) {
 }
 
 /** The right sidebar: what waits on you first, then what the agents did. */
-function NotificationsPanel() {
+function NotificationsPanel({ width }: { width: PanelWidth }) {
   return (
     <section
       aria-label="Notifications"
-      className="flex w-[340px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
+      className={cn(
+        "flex w-[340px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel",
+        width.expanded && "w-auto min-w-0 flex-1",
+      )}
     >
       <PanelHeader
         title="Notifications"
+        width={width}
         actions={
           <Tooltip content="Notification settings">
             <ToolbarButton aria-label="Notification settings">
@@ -275,11 +286,12 @@ function NotificationsPanel() {
 
 function ReviewPage() {
   const [notices, setNotices] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   return (
     <ScreenPage title="Review screen" testId="review-screen">
       <AirRail active="inbox" />
-      <TaskPanel />
-      {notices ? <NotificationsPanel /> : null}
+      {notices && expanded ? null : <TaskPanel />}
+      {notices ? <NotificationsPanel width={{ expanded, onExpandedChange: setExpanded }} /> : null}
       <SideToolbar
         panel={{ label: "Task details", shown: false, onShownChange: () => {} }}
         notifications={{ shown: notices, onShownChange: setNotices }}

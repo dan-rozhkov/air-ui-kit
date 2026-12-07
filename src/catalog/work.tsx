@@ -10,6 +10,8 @@ import {
   ChevronUpIcon,
   CloseIcon,
   FolderIcon,
+  MaximizeIcon,
+  MinimizeIcon,
   PencilIcon,
   ReturnIcon,
   UserPlusIcon,
@@ -184,16 +186,37 @@ export function AskCard({
 }
 
 /** The top line of an open task: previous and next, where it lives, follow and close. */
+/** Whether a side panel fills the window, and how to change that. */
+export type PanelWidth = { expanded: boolean; onExpandedChange: (expanded: boolean) => void };
+
+/**
+ * The header button that widens a side panel to the whole window, hiding the main
+ * panel, and brings it back. It goes first among the header's buttons on the right.
+ */
+export function ExpandButton({ expanded, onExpandedChange }: PanelWidth) {
+  const label = expanded ? "Collapse panel" : "Expand panel";
+  return (
+    <Tooltip content={label}>
+      <ToolbarButton aria-label={label} onClick={() => onExpandedChange(!expanded)}>
+        {expanded ? <MinimizeIcon /> : <MaximizeIcon />}
+      </ToolbarButton>
+    </Tooltip>
+  );
+}
+
 export function TaskBar({
   path,
   open,
   onClose,
+  width,
   className,
 }: {
   path: ReactNode;
   /** The screen with the task's agent chat, where the kit has one. */
   open?: ScreenPath;
   onClose?: () => void;
+  /** Where the bar heads a side panel that can fill the window. */
+  width?: PanelWidth;
   className?: string;
 }) {
   return (
@@ -211,6 +234,7 @@ export function TaskBar({
         <span className="truncate">{path}</span>
       </span>
       <Toolbar aria-label="Task actions" className="ml-auto">
+        {width ? <ExpandButton {...width} /> : null}
         {open ? (
           <Tooltip content="Open task">
             <ToolbarButton render={<ScreenLink to={open} />} aria-label="Open task">
@@ -234,12 +258,22 @@ export function TaskBar({
 }
 
 /** A side panel's top line: its name, then its icon buttons on the right. */
-export function PanelHeader({ title, actions }: { title: string; actions?: ReactNode }) {
+export function PanelHeader({
+  title,
+  actions,
+  width,
+}: {
+  title: string;
+  actions?: ReactNode;
+  /** Where the panel can fill the window: the expand button goes first. */
+  width?: PanelWidth;
+}) {
   return (
     <header className="flex h-10 shrink-0 items-center gap-2 pr-1.5 pl-pad">
       <h2 className="text-sm font-semibold">{title}</h2>
-      {actions ? (
+      {actions || width ? (
         <Toolbar aria-label={`${title} actions`} className="ml-auto">
+          {width ? <ExpandButton {...width} /> : null}
           {actions}
         </Toolbar>
       ) : null}
