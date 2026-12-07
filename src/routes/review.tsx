@@ -287,14 +287,22 @@ function NotificationsPanel({ width }: { width: PanelWidth }) {
 function ReviewPage() {
   const [notices, setNotices] = useState(true);
   const [expanded, setExpanded] = useState(false);
+  // A panel that closes comes back at its own width.
+  const showNotices = (shown: boolean) => {
+    setNotices(shown);
+    if (!shown) setExpanded(false);
+  };
   return (
     <ScreenPage title="Review screen" testId="review-screen">
       <AirRail active="inbox" />
-      {notices && expanded ? null : <TaskPanel />}
+      {/* Kept mounted while the notifications fill the window, so the answer stays picked. */}
+      <div className={notices && expanded ? "hidden" : "contents"}>
+        <TaskPanel />
+      </div>
       {notices ? <NotificationsPanel width={{ expanded, onExpandedChange: setExpanded }} /> : null}
       <SideToolbar
         panel={{ label: "Task details", shown: false, onShownChange: () => {} }}
-        notifications={{ shown: notices, onShownChange: setNotices }}
+        notifications={{ shown: notices, onShownChange: showNotices }}
       />
     </ScreenPage>
   );

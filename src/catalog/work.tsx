@@ -185,7 +185,6 @@ export function AskCard({
   );
 }
 
-/** The top line of an open task: previous and next, where it lives, follow and close. */
 /** Whether a side panel fills the window, and how to change that. */
 export type PanelWidth = { expanded: boolean; onExpandedChange: (expanded: boolean) => void };
 
@@ -204,6 +203,7 @@ export function ExpandButton({ expanded, onExpandedChange }: PanelWidth) {
   );
 }
 
+/** The top line of an open task: previous and next, where it lives, follow and close. */
 export function TaskBar({
   path,
   open,

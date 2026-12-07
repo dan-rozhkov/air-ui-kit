@@ -238,12 +238,18 @@ function SchedulePage() {
   const [selected, setSelected] = useState("rule");
   const [details, setDetails] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  // A panel that closes comes back at its own width.
+  const showDetails = (shown: boolean) => {
+    setDetails(shown);
+    if (!shown) setExpanded(false);
+  };
   const [steps, setSteps] = useState([...roundingSteps, ...otherSteps]);
   const step = steps.find((s) => s.id === selected) ?? (steps[0] as Step);
   return (
     <ScreenPage title="Task timeline screen" testId="schedule-screen">
       <AirRail active="tasks" />
-      {details && expanded ? null : (
+      {/* Kept mounted while the step fills the window, so the timeline keeps its view. */}
+      <div className={details && expanded ? "hidden" : "contents"}>
         <TimelinePanel
           steps={steps}
           selected={selected}
@@ -252,18 +258,18 @@ function SchedulePage() {
           }
           onSelect={(id) => {
             setSelected(id);
-            setDetails(true);
+            showDetails(true);
           }}
         />
-      )}
+      </div>
       {details ? (
         <StepPanel
           step={step}
-          onClose={() => setDetails(false)}
+          onClose={() => showDetails(false)}
           width={{ expanded, onExpandedChange: setExpanded }}
         />
       ) : null}
-      <SideToolbar panel={{ label: "Step details", shown: details, onShownChange: setDetails }} />
+      <SideToolbar panel={{ label: "Step details", shown: details, onShownChange: showDetails }} />
     </ScreenPage>
   );
 }

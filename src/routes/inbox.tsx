@@ -632,22 +632,30 @@ function DetailsPanel({
 function InboxPage() {
   const [details, setDetails] = useState(true);
   const [expanded, setExpanded] = useState(false);
+  // A panel that closes comes back at its own width.
+  const showDetails = (shown: boolean) => {
+    setDetails(shown);
+    if (!shown) setExpanded(false);
+  };
   const [answer, setAnswer] = useState<"open" | "moving" | "moved">("open");
   return (
     <ScreenPage title="Inbox screen" testId="inbox-screen">
       <AirRail active="inbox" />
-      {details && expanded ? null : <InboxPanel answer={answer} />}
+      {/* Kept mounted while the details fill the window, so the list keeps its scope and selection. */}
+      <div className={details && expanded ? "hidden" : "contents"}>
+        <InboxPanel answer={answer} />
+      </div>
       {details ? (
         <DetailsPanel
           width={{ expanded, onExpandedChange: setExpanded }}
-          onClose={() => setDetails(false)}
+          onClose={() => showDetails(false)}
           onAnswer={() => {
             setAnswer("moving");
             setTimeout(() => setAnswer("moved"), 320);
           }}
         />
       ) : null}
-      <SideToolbar panel={{ label: "Task details", shown: details, onShownChange: setDetails }} />
+      <SideToolbar panel={{ label: "Task details", shown: details, onShownChange: showDetails }} />
     </ScreenPage>
   );
 }

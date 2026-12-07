@@ -884,23 +884,31 @@ function ChatPage() {
   const [phase, setPhase] = useState<Phase>("waiting");
   const [tools, setTools] = useState(true);
   const [expanded, setExpanded] = useState(false);
+  // A panel that closes comes back at its own width.
+  const showTools = (shown: boolean) => {
+    setTools(shown);
+    if (!shown) setExpanded(false);
+  };
   const wide = tools && expanded;
   const [tool, setTool] = useState<ToolName>("changes");
   return (
     <ScreenPage title="Agent chat screen" testId="chat-screen">
       <AirRail active="tasks" />
-      {wide ? null : <TasksSidebar phase={phase} />}
-      {wide ? null : <Chat phase={phase} onPhase={setPhase} />}
+      {/* Kept mounted while the tools fill the window, so the chat keeps its follow-ups. */}
+      <div className={wide ? "hidden" : "contents"}>
+        <TasksSidebar phase={phase} />
+        <Chat phase={phase} onPhase={setPhase} />
+      </div>
       {tools ? <ToolPanel tool={tool} width={{ expanded, onExpandedChange: setExpanded }} /> : null}
       <SideToolbar
-        panel={{ label: "Tools panel", shown: tools, onShownChange: setTools }}
+        panel={{ label: "Tools panel", shown: tools, onShownChange: showTools }}
         tools={toolList}
         open={tools ? tool : null}
         onToggle={(t) => {
-          if (tools && t === tool) setTools(false);
+          if (tools && t === tool) showTools(false);
           else {
             setTool(t);
-            setTools(true);
+            showTools(true);
           }
         }}
       />
