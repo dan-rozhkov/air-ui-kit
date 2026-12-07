@@ -206,7 +206,7 @@ function RoutineFlow({ routine }: { routine: Routine }) {
     <div className="min-w-0 flex-1 overflow-y-auto px-8 pt-7 pb-8">
       <header className="grid gap-1">
         <div className="flex items-center gap-3">
-          <h2 className="text-xl font-semibold">
+          <h2 className="text-lg font-semibold">
             <DisplayText>{routine.name}</DisplayText>
           </h2>
           <Button variant="ghost" icon aria-label="Routine actions" className="-mr-1.5 ml-auto">
@@ -278,8 +278,13 @@ function RoutineFlow({ routine }: { routine: Routine }) {
           Edit the request
         </Button>
       </div>
-      <h3 className="mt-7 mb-3 text-sm font-medium">Runs this week</h3>
-      <DayColumns aria-label="Runs per day this week" days={runsWeek} height={72} />
+      <section
+        aria-label="Runs this week"
+        className="mt-7 grid gap-4 rounded-lg border border-separator bg-card p-pad-lg"
+      >
+        <h3 className="-mt-1 text-sm font-medium">Runs this week</h3>
+        <DayColumns aria-label="Runs per day this week" days={runsWeek} height={72} />
+      </section>
     </div>
   );
 }
@@ -300,7 +305,7 @@ function Figure({ label, value, unit }: { label: string; value: string; unit?: s
     <section aria-label={label} className="grid gap-3 rounded-lg bg-card p-pad">
       <h3 className="text-xs text-muted">{label}</h3>
       <p className="flex items-baseline gap-1.5">
-        <span className="text-[28px] leading-8 tracking-tight tabular-nums">{value}</span>
+        <span className="text-lg tracking-tight tabular-nums">{value}</span>
         {unit ? <span className="text-sm text-muted">{unit}</span> : null}
       </p>
     </section>
