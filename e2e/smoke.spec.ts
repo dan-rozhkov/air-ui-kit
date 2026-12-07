@@ -792,6 +792,45 @@ test("overview screen sums up the week and lists what needs you", async ({ page 
   await expect(page.getByRole("region", { name: "Steps today" })).toBeVisible();
 });
 
+test("overview screen hides a widget and shows it again", async ({ page }) => {
+  await page.goto("/overview?frame=1");
+  const chart = page.getByRole("heading", { name: "Agent hours per day" });
+  await page.getByRole("button", { name: "Agent hours per day widget options" }).click();
+  await page.getByRole("menuitem", { name: "Hide widget" }).click();
+  await expect(chart).toHaveCount(0);
+  const widgets = page.getByRole("button", { name: "Widgets 1 hidden" });
+  await expect(widgets).toBeFocused();
+  await widgets.click();
+  const item = page.getByRole("menuitemcheckbox", { name: "Agent hours per day" });
+  await expect(item).not.toBeChecked();
+  await item.click();
+  await expect(item).toBeChecked();
+  await expect(chart).toBeVisible();
+});
+
+test("overview screen moves widgets from their menu and by dragging", async ({ page }) => {
+  await page.goto("/overview?frame=1");
+  const titles = page.getByRole("region", { name: "Project" }).getByRole("heading", { level: 2 });
+  await expect(titles.first()).toHaveText("Tasks");
+  await page.getByRole("button", { name: "Tasks widget options" }).click();
+  await page.getByRole("menuitem", { name: "Move later" }).click();
+  await expect(titles.nth(0)).toHaveText("Needs you");
+  await expect(titles.nth(1)).toHaveText("Tasks");
+
+  // A widget dragged by its top line takes the place of the one it is dropped on.
+  const from = await page.getByRole("heading", { name: "Agent time" }).boundingBox();
+  const to = await titles.first().boundingBox();
+  if (!from || !to) throw new Error("The widget titles are not on screen");
+  await page.mouse.move(from.x + 10, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + 10, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(titles.first()).toHaveText("Agent time");
+  await page.getByRole("button", { name: /^Widgets/ }).click();
+  await page.getByRole("menuitem", { name: "Reset layout" }).click();
+  await expect(titles.first()).toHaveText("Tasks");
+});
+
 test("chips name what a step uses", async ({ page }) => {
   await page.goto("/chip");
   await expect(page.getByText("shop-api-bugs")).toBeVisible();
