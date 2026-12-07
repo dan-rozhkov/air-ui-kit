@@ -186,3 +186,229 @@ export const consumers: Consumer[] = [
 ];
 
 export const consumerTotal = (c: Consumer) => agentKeys.reduce((sum, key) => sum + c[key], 0);
+
+// The Usage screen: the Air Teams "AI adoption and usage" and "Credit consumption"
+// reports for the same organisation.
+
+/** A time range filter, and how the charts group it: per day or per month. */
+export const usageRanges = [
+  { value: "7", label: "Last 7 days" },
+  { value: "30", label: "Last 30 days" },
+  { value: "180", label: "Last 6 months" },
+];
+
+export const usageTools = [
+  { value: "all", label: "All tools" },
+  { value: "ide", label: "JetBrains IDEs" },
+  { value: "air", label: "JetBrains Air" },
+  { value: "gateway", label: "Air Gateway" },
+];
+
+/** The share of credits each tool takes, for a tool filter that changes the numbers. */
+export const toolShare: Record<string, number> = { all: 1, ide: 0.34, air: 0.57, gateway: 0.09 };
+
+/** The period each range covers, as the details panel prints it. */
+export const rangePeriod: Record<string, string> = {
+  "7": "Nov 27 – Dec 3, 2026",
+  "30": "Nov 4 – Dec 3, 2026",
+  "180": "Jun 7 – Dec 3, 2026",
+};
+
+/** How a range scales a month of credits. */
+export const rangeScale: Record<string, number> = { "7": 0.27, "30": 1, "180": 5.4 };
+
+export const dailyAccess = dailyCredits.map((day, i) => {
+  const weekday = new Date(`${day.date}T00:00:00Z`).getUTCDay();
+  const weekend = weekday === 0 || weekday === 6;
+  return {
+    date: day.date,
+    access: 58 + Math.floor(i / 10),
+    active: weekend ? 7 + (i % 4) : 33 + Math.round(6 * Math.sin(i / 2.1)) + (i >= 23 ? 4 : 0),
+  };
+});
+
+const monthGrowth = [0.62, 0.7, 0.78, 0.86, 0.95, 1];
+export const monthlyCredits = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((month, m) => {
+  const row: { month: string } & Record<AgentKey, number> = {
+    month,
+    junie: 0,
+    claude: 0,
+    codex: 0,
+    gemini: 0,
+    other: 0,
+  };
+  agentKeys.forEach((key, k) => {
+    const wave = 1 + 0.08 * Math.sin(m + k);
+    row[key] = Math.round(base[key] * 22 * (monthGrowth[m] as number) * wave);
+  });
+  return row;
+});
+
+export const limitConfig = {
+  hits: {
+    label: "Total number of AI consumers who hit their limit",
+    color: "var(--color-chart-1)",
+  },
+} satisfies ChartConfig;
+
+const hitPattern = [
+  0, 0, 1, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 2, 1, 3, 0, 0, 2, 1,
+];
+export const dailyLimitHits = dailyCredits.map((day, i) => ({
+  date: day.date,
+  hits: hitPattern[i] ?? 0,
+}));
+export const monthlyLimitHits = [
+  { month: "Jul", hits: 2 },
+  { month: "Aug", hits: 3 },
+  { month: "Sep", hits: 5 },
+  { month: "Oct", hits: 4 },
+  { month: "Nov", hits: 9 },
+  { month: "Dec", hits: 6 },
+];
+
+/** One row of "AI credit limit hits": a person, or a service account and who made it. */
+export type LimitHit = {
+  id: string;
+  name: string;
+  email?: string;
+  createdBy?: string;
+  date: string;
+};
+
+export const limitHits: LimitHit[] = [
+  { id: "h1", name: "Mira Holm", email: "mira@shop.dev", date: "2026-12-02" },
+  { id: "h2", name: "ci-review-bot", createdBy: "Ben Okafor", date: "2026-12-02" },
+  { id: "h3", name: "Tomás Rey", email: "tomas@shop.dev", date: "2026-11-29" },
+  { id: "h4", name: "Mira Holm", email: "mira@shop.dev", date: "2026-11-29" },
+  { id: "h5", name: "Priya Nair", email: "priya@shop.dev", date: "2026-11-28" },
+  { id: "h6", name: "ci-review-bot", createdBy: "Ben Okafor", date: "2026-11-28" },
+  { id: "h7", name: "Aiko Sato", email: "aiko@shop.dev", date: "2026-11-27" },
+  { id: "h8", name: "Tomás Rey", email: "tomas@shop.dev", date: "2026-11-21" },
+];
+
+/** Every AI consumer on the Usage screen: the people above, then more of the team. */
+export type Principal = Consumer & {
+  kind: "user" | "service";
+  /** The group the principal sits in, by id. */
+  group: string;
+  /** The day they last ran out of credits this period, if they did. */
+  limitHit?: string;
+};
+
+export const principals: Principal[] = [
+  ...consumers.map((c): Principal => {
+    const extra: Record<string, Pick<Principal, "group" | "limitHit">> = {
+      mira: { group: "payments", limitHit: "Dec 2" },
+      tomas: { group: "catalog", limitHit: "Nov 29" },
+      aiko: { group: "web", limitHit: "Nov 27" },
+      ben: { group: "platform" },
+      lena: { group: "payments" },
+      ci: { group: "platform", limitHit: "Dec 2" },
+    };
+    return {
+      ...c,
+      kind: c.id === "ci" ? "service" : "user",
+      ...(extra[c.id] ?? { group: "platform" }),
+    };
+  }),
+  {
+    id: "priya",
+    name: "Priya Nair",
+    email: "priya@shop.dev",
+    kind: "user",
+    group: "catalog",
+    limitHit: "Nov 28",
+    junie: 1120,
+    claude: 940,
+    codex: 160,
+    gemini: 0,
+    other: 40,
+  },
+  {
+    id: "jonas",
+    name: "Jonas Berg",
+    email: "jonas@shop.dev",
+    kind: "user",
+    group: "web",
+    junie: 880,
+    claude: 0,
+    codex: 0,
+    gemini: 520,
+    other: 90,
+  },
+  {
+    id: "sofia",
+    name: "Sofia Marin",
+    email: "sofia@shop.dev",
+    kind: "user",
+    group: "web",
+    junie: 310,
+    claude: 450,
+    codex: 0,
+    gemini: 0,
+    other: 0,
+  },
+  {
+    id: "deploy",
+    name: "release-bot",
+    email: "Service account",
+    kind: "service",
+    group: "platform",
+    junie: 0,
+    claude: 0,
+    codex: 380,
+    gemini: 0,
+    other: 0,
+  },
+];
+
+/** Groups and subgroups, as the "Groups" view nests them. */
+export type UsageGroup = { id: string; name: string; parent?: string };
+
+export const usageGroups: UsageGroup[] = [
+  { id: "backend", name: "Backend" },
+  { id: "payments", name: "Payments", parent: "backend" },
+  { id: "catalog", name: "Catalog", parent: "backend" },
+  { id: "web", name: "Web" },
+  { id: "platform", name: "Platform" },
+];
+
+/** The principals in a group, its subgroups' included. */
+export function groupMembers(id: string): Principal[] {
+  const ids = new Set([id, ...usageGroups.filter((g) => g.parent === id).map((g) => g.id)]);
+  return principals.filter((p) => ids.has(p.group));
+}
+
+/** A group's credits per agent: the sum over its members. */
+export function groupCredits(id: string): Record<AgentKey, number> {
+  const sum = { junie: 0, claude: 0, codex: 0, gemini: 0, other: 0 };
+  for (const member of groupMembers(id)) for (const key of agentKeys) sum[key] += member[key];
+  return sum;
+}
+
+/** A session in the details panel: when it started, what it worked on, what it took. */
+export type UsageSession = { id: string; start: string; task: string; credits: number };
+
+const sessionTasks = [
+  "Fix discount rounding at checkout",
+  "Paginate the orders endpoint",
+  "Upgrade Ktor to 3.2",
+  "Find the flaky OrderTest",
+  "Draft the order delay emails",
+  "Review PR #318, the rounding fix",
+];
+const sessionStarts = ["Dec 2, 10:14 AM", "Nov 29, 3:40 PM", "Nov 27, 9:05 AM", "Nov 24, 1:22 PM"];
+
+/** The four sessions that took the most of a principal's credits. */
+export function topSessions(principal: Principal): UsageSession[] {
+  const total = consumerTotal(principal);
+  const shares = [0.14, 0.09, 0.07, 0.05];
+  const offset = principal.id.length % sessionTasks.length;
+  return shares.map((share, i) => ({
+    id: `${principal.id}-${i}`,
+    start: sessionStarts[i] as string,
+    task: sessionTasks[(offset + i) % sessionTasks.length] as string,
+    credits: Math.round(total * share),
+  }));
+}

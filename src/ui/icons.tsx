@@ -397,6 +397,12 @@ export const CalendarIcon = (p: IconProps) => (
     <path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" />
   </Icon>
 );
+/** An arrow down onto a tray: download a file, like a CSV. */
+export const DownloadIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M2.5 13.5h11" />
+  </Icon>
+);
 /** An envelope, for an email. */
 export const MailIcon = (p: IconProps) => (
   <Icon {...p}>

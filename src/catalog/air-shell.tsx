@@ -30,7 +30,7 @@ const views: { value: AirView; label: string; icon: ReactNode; to?: ScreenPath }
   { value: "recent", label: "Recent", icon: <ClockIcon /> },
   { value: "projects", label: "Projects", icon: <FolderIcon />, to: "/overview" },
   { value: "routines", label: "Routines", icon: <RepeatIcon />, to: "/routines" },
-  { value: "usage", label: "Usage", icon: <BarChartIcon /> },
+  { value: "usage", label: "Usage", icon: <BarChartIcon />, to: "/usage" },
 ];
 
 // The letter "a" from JetBrains Modul (the Air display face) at weight 250, kept as an

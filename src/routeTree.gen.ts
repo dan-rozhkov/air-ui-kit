@@ -59,6 +59,7 @@ import { Route as TimelineRouteImport } from './routes/timeline'
 import { Route as ToastRouteImport } from './routes/toast'
 import { Route as ToolbarRouteImport } from './routes/toolbar'
 import { Route as TreeRouteImport } from './routes/tree'
+import { Route as UsageRouteImport } from './routes/usage'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -310,6 +311,11 @@ const TreeRoute = TreeRouteImport.update({
   path: '/tree',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UsageRoute = UsageRouteImport.update({
+  id: '/usage',
+  path: '/usage',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -362,6 +368,7 @@ export interface FileRoutesByFullPath {
   '/toast': typeof ToastRoute
   '/toolbar': typeof ToolbarRoute
   '/tree': typeof TreeRoute
+  '/usage': typeof UsageRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -414,6 +421,7 @@ export interface FileRoutesByTo {
   '/toast': typeof ToastRoute
   '/toolbar': typeof ToolbarRoute
   '/tree': typeof TreeRoute
+  '/usage': typeof UsageRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -467,6 +475,7 @@ export interface FileRoutesById {
   '/toast': typeof ToastRoute
   '/toolbar': typeof ToolbarRoute
   '/tree': typeof TreeRoute
+  '/usage': typeof UsageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -521,6 +530,7 @@ export interface FileRouteTypes {
     | '/toast'
     | '/toolbar'
     | '/tree'
+    | '/usage'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -573,6 +583,7 @@ export interface FileRouteTypes {
     | '/toast'
     | '/toolbar'
     | '/tree'
+    | '/usage'
   id:
     | '__root__'
     | '/'
@@ -625,6 +636,7 @@ export interface FileRouteTypes {
     | '/toast'
     | '/toolbar'
     | '/tree'
+    | '/usage'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -678,6 +690,7 @@ export interface RootRouteChildren {
   ToastRoute: typeof ToastRoute
   ToolbarRoute: typeof ToolbarRoute
   TreeRoute: typeof TreeRoute
+  UsageRoute: typeof UsageRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1032,6 +1045,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TreeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/usage': {
+      id: '/usage'
+      path: '/usage'
+      fullPath: '/usage'
+      preLoaderRoute: typeof UsageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1086,6 +1106,7 @@ const rootRouteChildren: RootRouteChildren = {
   ToastRoute: ToastRoute,
   ToolbarRoute: ToolbarRoute,
   TreeRoute: TreeRoute,
+  UsageRoute: UsageRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

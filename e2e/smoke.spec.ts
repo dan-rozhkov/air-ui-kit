@@ -72,6 +72,7 @@ test("sidebar opens every component page", async ({ page }) => {
     "Project overview screen",
     "Routine screen",
     "Routine draft screen",
+    "Usage screen",
   ]) {
     await page.getByRole("navigation").getByRole("link", { name, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
@@ -940,4 +941,51 @@ test("code review screen opens a file, takes a note and discards the review", as
   await page.keyboard.press("Escape");
   await expect(review.getByRole("button", { name: /Review scope/ })).toHaveText(/2 commits/);
   await expect(files.getByRole("treeitem", { name: /DiscountTest\.kt/ })).toBeVisible();
+});
+
+test("usage screen charts adoption and filters by agent", async ({ page }) => {
+  await page.goto("/usage?frame=1");
+  await expect(
+    page.getByRole("navigation", { name: "Air" }).getByRole("link", { name: "Usage" }),
+  ).toHaveAttribute("aria-current", "page");
+  const credits = page.getByRole("region", { name: "AI credit consumption" });
+  await expect(
+    page.getByRole("figure", { name: "Principals with AI access and active AI consumers" }),
+  ).toBeVisible();
+  await credits.getByRole("combobox", { name: "Agent" }).click();
+  await page.getByRole("option", { name: "Codex" }).click();
+  await expect(credits.locator('[data-slot="chart-legend"] li')).toHaveCount(1);
+  await expect(
+    page.getByRole("table", { name: "AI credit limit hits" }).getByRole("row"),
+  ).toHaveCount(9);
+  await page.getByRole("combobox", { name: "Time range" }).click();
+  await page.getByRole("option", { name: "Last 7 days" }).click();
+  await expect(
+    page.getByRole("table", { name: "AI credit limit hits" }).getByRole("row"),
+  ).toHaveCount(8);
+});
+
+test("usage screen opens a principal's and a group's consumption details", async ({ page }) => {
+  await page.goto("/usage?frame=1");
+  await page.getByRole("tab", { name: "Credit consumption" }).click();
+  await page.getByRole("button", { name: /Mira Holm/ }).click();
+  const details = page.getByRole("region", { name: "Consumption details" });
+  await expect(details.getByRole("heading", { name: "Mira Holm" })).toBeVisible();
+  await expect(details.getByRole("link", { name: "Contact" })).toHaveAttribute(
+    "href",
+    "mailto:mira@shop.dev",
+  );
+  await expect(
+    details.getByRole("list", { name: "Sessions with most AI credits used" }).getByRole("listitem"),
+  ).toHaveCount(4);
+
+  await page.getByRole("tab", { name: "Groups" }).click();
+  await page.getByRole("button", { name: "Collapse Backend" }).click();
+  await expect(page.getByRole("button", { name: /^Payments/ })).toBeHidden();
+  await page.getByRole("button", { name: /^Web/ }).click();
+  await expect(details.getByRole("heading", { name: "Web" })).toBeVisible();
+  await details.getByRole("textbox", { name: "Search users" }).fill("jonas");
+  await expect(details.getByRole("list", { name: "Users" }).getByRole("listitem")).toHaveCount(1);
+  await details.getByRole("button", { name: "Close details" }).click();
+  await expect(details).toBeHidden();
 });

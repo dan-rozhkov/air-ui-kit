@@ -28,6 +28,8 @@ type DataTableProps<T> = {
   onSelectedChange?: (ids: string[]) => void;
   /** A label for each row's checkbox, like the run's name. */
   rowLabel?: (row: T) => string;
+  /** The row whose details show elsewhere, like in a side panel: it keeps the selection fill. */
+  current?: string | null;
   /** Shown when there are no rows. */
   empty?: ReactNode;
   striped?: boolean;
@@ -59,6 +61,7 @@ export function DataTable<T>({
   selected,
   onSelectedChange,
   rowLabel,
+  current,
   empty = "Nothing here yet",
   striped,
   className,
@@ -152,10 +155,12 @@ export function DataTable<T>({
                 <tr
                   key={id}
                   aria-selected={selectable ? isChosen : undefined}
+                  aria-current={id === current || undefined}
                   className={cn(
                     "border-b border-separator last:border-b-0 hover:bg-hover",
                     striped && "even:bg-table-stripe",
-                    isChosen && "bg-selection-inactive hover:bg-selection-inactive",
+                    (isChosen || id === current) &&
+                      "bg-selection-inactive hover:bg-selection-inactive",
                   )}
                 >
                   {selectable ? (
