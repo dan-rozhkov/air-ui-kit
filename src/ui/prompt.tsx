@@ -44,7 +44,7 @@ type PromptInputProps = {
   start?: ReactNode;
   /** Controls before the send button. */
   end?: ReactNode;
-  /** The text sits in an editor well and starts five lines tall, as on the New Task page. */
+  /** The whole box is an editor well and the text starts five lines tall, as on the New Task page. */
   well?: boolean;
   className?: string;
 };
@@ -123,6 +123,8 @@ export function PromptInput({
     <div
       className={cn(
         "grid gap-1 rounded-lg border border-border bg-surface p-2 focus-within:border-focus focus-within:outline-1 focus-within:outline-focus",
+        // The code block well: Gray1 in dark, Gray13 in light, so it shows on a white panel.
+        well && "bg-code-block-bg",
         className,
       )}
     >
@@ -170,8 +172,7 @@ export function PromptInput({
           }}
           className={cn(
             "field-sizing-content block max-h-48 min-h-[2lh] w-full resize-none bg-transparent px-1.5 pt-1 text-sm outline-none placeholder:text-disabled",
-            // The code block well: Gray1 in dark, Gray13 in light, so it shows on a white box.
-            well && "max-h-80 min-h-[calc(5lh+16px)] rounded-md bg-code-block-bg p-2",
+            well && "max-h-80 min-h-[5lh]",
           )}
         />
         <TriggerMenuContent
