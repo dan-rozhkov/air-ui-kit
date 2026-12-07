@@ -14,7 +14,6 @@ import {
   MinimizeIcon,
   PencilIcon,
   ReturnIcon,
-  UserPlusIcon,
 } from "@/ui/icons";
 import { Input } from "@/ui/input";
 import { Toolbar, ToolbarButton } from "@/ui/toolbar";
@@ -203,7 +202,7 @@ export function ExpandButton({ expanded, onExpandedChange }: PanelWidth) {
   );
 }
 
-/** The top line of an open task: previous and next, where it lives, follow and close. */
+/** The top line of an open task: previous and next, where it lives, open and close. */
 export function TaskBar({
   path,
   open,
@@ -238,15 +237,11 @@ export function TaskBar({
         {open ? (
           <Tooltip content="Open task">
             <ToolbarButton render={<ScreenLink to={open} />} aria-label="Open task">
-              <ArrowUpRightIcon />
+              {/* The toolbar's 1px stroke; the widgets' corner arrows keep their heavier one. */}
+              <ArrowUpRightIcon strokeWidth="1" />
             </ToolbarButton>
           </Tooltip>
         ) : null}
-        <Tooltip content="Add followers">
-          <ToolbarButton aria-label="Add followers">
-            <UserPlusIcon />
-          </ToolbarButton>
-        </Tooltip>
         <Tooltip content="Close">
           <ToolbarButton aria-label="Close" onClick={onClose}>
             <CloseIcon />
