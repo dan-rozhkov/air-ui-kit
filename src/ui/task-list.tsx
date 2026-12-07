@@ -38,12 +38,14 @@ type TaskListProps = {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
+  /** A click or Enter on a row opens its task. The arrow keys only select. */
+  onOpen?: (value: string) => void;
   className?: string;
 };
 
 // The task sidebar: two-line rows, the agent's logo, status on the right.
 // Arrow keys move and select, typing jumps to a title.
-export function TaskList({ tasks, onValueChange, className, ...props }: TaskListProps) {
+export function TaskList({ tasks, onValueChange, onOpen, className, ...props }: TaskListProps) {
   return (
     <Listbox
       onValueChange={(value) => {
@@ -59,6 +61,14 @@ export function TaskList({ tasks, onValueChange, className, ...props }: TaskList
             key={task.value}
             value={task.value}
             label={task.title}
+            onClick={onOpen ? () => onOpen(task.value) : undefined}
+            onKeyDown={
+              onOpen
+                ? (event) => {
+                    if (event.key === "Enter") onOpen(task.value);
+                  }
+                : undefined
+            }
             className={cn(
               "grid cursor-default grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 rounded-md px-2.5 py-2 outline-none select-none",
               "hover:bg-hover data-selected:bg-selection-inactive group-focus-within/listbox:data-selected:bg-selection",

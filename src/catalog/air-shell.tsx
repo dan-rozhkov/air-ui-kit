@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ScreenLink, type ScreenPath } from "@/catalog/screen";
 import { Avatar } from "@/ui/avatar";
+import { cn, focusRing } from "@/ui/cn";
 import {
   BarChartIcon,
   BellIcon,
@@ -46,8 +47,11 @@ export function AirMark({ className }: { className?: string }) {
   );
 }
 
-/** Left rail: the app mark, one icon per view (the open one pressed), the user at the bottom. */
-export function AirRail({ active }: { active: AirView }) {
+/**
+ * Left rail: the app mark, which opens a new task, one icon per view (the open one
+ * pressed), the user at the bottom.
+ */
+export function AirRail({ active }: { active: AirView | "new-task" }) {
   return (
     // Both strips keep the Comfortable spacing at either density.
     <nav
@@ -55,9 +59,19 @@ export function AirRail({ active }: { active: AirView }) {
       data-density="comfortable"
       className="flex w-11 shrink-0 flex-col items-center gap-1 py-1"
     >
-      <span className="mb-1 grid size-control place-items-center">
-        <AirMark className="size-4.5" />
-      </span>
+      <Tooltip content="New task" side="right">
+        <ScreenLink
+          to="/new-task"
+          aria-label="New task"
+          aria-current={active === "new-task" ? "page" : undefined}
+          className={cn(
+            "mb-1 grid size-control place-items-center rounded-md hover:bg-hover aria-[current=page]:bg-pressed",
+            focusRing,
+          )}
+        >
+          <AirMark className="size-4.5" />
+        </ScreenLink>
+      </Tooltip>
       <Toolbar aria-label="Views" orientation="vertical">
         {views.map((view) => (
           <Tooltip key={view.value} content={view.label} side="right">
@@ -90,8 +104,8 @@ export function SideToolbar<T extends string>({
   onToggle,
   notifications,
 }: {
-  /** The side panel's name and whether it is showing. */
-  panel: { label: string; shown: boolean; onShownChange: (shown: boolean) => void };
+  /** The side panel's name and whether it is showing. Leave it out where there is no side panel. */
+  panel?: { label: string; shown: boolean; onShownChange: (shown: boolean) => void };
   tools?: SideTool<T>[];
   /** The tool whose panel is showing, or null when none is. */
   open?: T | null;
@@ -106,16 +120,18 @@ export function SideToolbar<T extends string>({
       data-density="comfortable"
       className="w-10 shrink-0 justify-start py-1"
     >
-      <Tooltip content={panel.shown ? `Hide ${panel.label}` : `Show ${panel.label}`} side="left">
-        <ToolbarToggle
-          aria-label={panel.label}
-          pressed={panel.shown}
-          onPressedChange={panel.onShownChange}
-        >
-          <PanelRightIcon />
-        </ToolbarToggle>
-      </Tooltip>
-      {tools.length ? <ToolbarSeparator /> : null}
+      {panel ? (
+        <Tooltip content={panel.shown ? `Hide ${panel.label}` : `Show ${panel.label}`} side="left">
+          <ToolbarToggle
+            aria-label={panel.label}
+            pressed={panel.shown}
+            onPressedChange={panel.onShownChange}
+          >
+            <PanelRightIcon />
+          </ToolbarToggle>
+        </Tooltip>
+      ) : null}
+      {panel && tools.length ? <ToolbarSeparator /> : null}
       {tools.map((tool) => (
         <Tooltip key={tool.value} content={tool.label} side="left">
           <ToolbarToggle

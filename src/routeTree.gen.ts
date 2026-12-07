@@ -33,6 +33,7 @@ import { Route as InputRouteImport } from './routes/input'
 import { Route as InviteRouteImport } from './routes/invite'
 import { Route as MenuRouteImport } from './routes/menu'
 import { Route as MeterRouteImport } from './routes/meter'
+import { Route as NewTaskRouteImport } from './routes/new-task'
 import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as PermissionRouteImport } from './routes/permission'
 import { Route as ProgressRouteImport } from './routes/progress'
@@ -177,6 +178,11 @@ const MenuRoute = MenuRouteImport.update({
 const MeterRoute = MeterRouteImport.update({
   id: '/meter',
   path: '/meter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewTaskRoute = NewTaskRouteImport.update({
+  id: '/new-task',
+  path: '/new-task',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OverviewRoute = OverviewRouteImport.update({
@@ -330,6 +336,7 @@ export interface FileRoutesByFullPath {
   '/invite': typeof InviteRoute
   '/menu': typeof MenuRoute
   '/meter': typeof MeterRoute
+  '/new-task': typeof NewTaskRoute
   '/overview': typeof OverviewRoute
   '/permission': typeof PermissionRoute
   '/progress': typeof ProgressRoute
@@ -381,6 +388,7 @@ export interface FileRoutesByTo {
   '/invite': typeof InviteRoute
   '/menu': typeof MenuRoute
   '/meter': typeof MeterRoute
+  '/new-task': typeof NewTaskRoute
   '/overview': typeof OverviewRoute
   '/permission': typeof PermissionRoute
   '/progress': typeof ProgressRoute
@@ -433,6 +441,7 @@ export interface FileRoutesById {
   '/invite': typeof InviteRoute
   '/menu': typeof MenuRoute
   '/meter': typeof MeterRoute
+  '/new-task': typeof NewTaskRoute
   '/overview': typeof OverviewRoute
   '/permission': typeof PermissionRoute
   '/progress': typeof ProgressRoute
@@ -486,6 +495,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/menu'
     | '/meter'
+    | '/new-task'
     | '/overview'
     | '/permission'
     | '/progress'
@@ -537,6 +547,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/menu'
     | '/meter'
+    | '/new-task'
     | '/overview'
     | '/permission'
     | '/progress'
@@ -588,6 +599,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/menu'
     | '/meter'
+    | '/new-task'
     | '/overview'
     | '/permission'
     | '/progress'
@@ -640,6 +652,7 @@ export interface RootRouteChildren {
   InviteRoute: typeof InviteRoute
   MenuRoute: typeof MenuRoute
   MeterRoute: typeof MeterRoute
+  NewTaskRoute: typeof NewTaskRoute
   OverviewRoute: typeof OverviewRoute
   PermissionRoute: typeof PermissionRoute
   ProgressRoute: typeof ProgressRoute
@@ -835,6 +848,13 @@ declare module '@tanstack/react-router' {
       path: '/meter'
       fullPath: '/meter'
       preLoaderRoute: typeof MeterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/new-task': {
+      id: '/new-task'
+      path: '/new-task'
+      fullPath: '/new-task'
+      preLoaderRoute: typeof NewTaskRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/overview': {
@@ -1040,6 +1060,7 @@ const rootRouteChildren: RootRouteChildren = {
   InviteRoute: InviteRoute,
   MenuRoute: MenuRoute,
   MeterRoute: MeterRoute,
+  NewTaskRoute: NewTaskRoute,
   OverviewRoute: OverviewRoute,
   PermissionRoute: PermissionRoute,
   ProgressRoute: ProgressRoute,

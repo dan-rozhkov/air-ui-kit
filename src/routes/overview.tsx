@@ -345,7 +345,9 @@ function OverviewPanel() {
             { value: "files", label: "Files" },
           ]}
         />
-        <Button className="ml-auto">New task</Button>
+        <Button render={<ScreenLink to="/new-task" />} className="ml-auto">
+          New task
+        </Button>
       </header>
       <div className="grid min-h-0 flex-1 grid-cols-12 grid-rows-[auto_auto_minmax(0,1fr)] gap-3 px-3 pb-3">
         <div className="col-span-3">

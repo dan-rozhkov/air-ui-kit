@@ -63,6 +63,7 @@ test("sidebar opens every component page", async ({ page }) => {
     "Chip",
     "Chip picker",
     "Step flow",
+    "New task screen",
     "Inbox screen",
     "Agent chat screen",
     "Task timeline screen",
@@ -618,6 +619,38 @@ test("sidebar hides for a whole-screen view and stays hidden after a reload", as
   await expect(nav).toBeHidden();
   await toggle.click();
   await expect(nav.getByRole("link", { name: "Agent chat screen" })).toBeVisible();
+});
+
+test("the app mark opens the new task screen, and a sent task opens its chat", async ({ page }) => {
+  await page.goto("/chat?frame=1");
+  await page
+    .getByRole("navigation", { name: "Air" })
+    .getByRole("link", { name: "New task" })
+    .click();
+  await expect(page).toHaveURL(/\/new-task\?frame=1$/);
+
+  const form = page.getByRole("main", { name: "New task" });
+  await form.getByRole("button", { name: "Repository: shop-api" }).click();
+  await page.getByRole("menuitem", { name: "storefront" }).click();
+  await expect(form.getByRole("button", { name: "Repository: storefront" })).toBeVisible();
+  await form.getByRole("button", { name: "Permission mode: Plan" }).click();
+  await page.getByRole("menuitem", { name: "Auto-Edit" }).click();
+  await expect(form.getByRole("button", { name: "Permission mode: Auto-Edit" })).toBeVisible();
+
+  const send = form.getByRole("button", { name: "Send" });
+  await expect(send).toBeDisabled();
+  await form.getByRole("textbox", { name: "Task" }).fill("Add a dark theme to checkout");
+  await send.click();
+  await expect(page).toHaveURL(/\/chat\?frame=1$/);
+
+  for (const from of ["/inbox", "/schedule", "/overview"]) {
+    await page.goto(`${from}?frame=1`);
+    await page.getByRole("link", { name: "New task", exact: true }).last().click();
+    await expect(page).toHaveURL(/\/new-task\?frame=1$/);
+  }
+
+  await page.getByRole("option", { name: "Upgrade Ktor to 3.2" }).click();
+  await expect(page).toHaveURL(/\/chat\?frame=1$/);
 });
 
 test("pill tabs follow the arrow keys", async ({ page }) => {

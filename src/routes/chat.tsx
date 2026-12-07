@@ -359,7 +359,11 @@ function TasksSidebar({ phase }: { phase: Phase }) {
     >
       <header className="grid gap-1 px-pad pt-3 pb-2">
         <h2 className="text-base font-semibold">Tasks</h2>
-        <Button variant="ghost" className="-ml-2 justify-start gap-2 px-2">
+        <Button
+          variant="ghost"
+          render={<ScreenLink to="/new-task" />}
+          className="-ml-2 justify-start gap-2 px-2"
+        >
           <PlusIcon />
           New Task
         </Button>

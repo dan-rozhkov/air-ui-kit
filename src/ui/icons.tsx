@@ -100,6 +100,12 @@ export const BranchIcon = (p: IconProps) => (
     <path d="M4.5 5v6M11.5 7c0 2.5-2 3-5.5 3.8" />
   </Icon>
 );
+/** A repository: a closed book. */
+export const RepoIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3.5 12.5v-9A1.5 1.5 0 0 1 5 2h7.5v9H5a1.5 1.5 0 0 0-1.5 1.5Zm0 0A1.5 1.5 0 0 0 5 14h7.5M6 5h4" />
+  </Icon>
+);
 export const PlusIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M8 3.5v9M3.5 8h9" />

@@ -12,6 +12,7 @@ import { DisplayText } from "@/ui/display-text";
 
 /** Whole screens put together from the components, in the catalog's order. */
 export const screens = [
+  { to: "/new-task", label: "New task screen" },
   { to: "/inbox", label: "Inbox screen" },
   { to: "/chat", label: "Agent chat screen" },
   { to: "/schedule", label: "Task timeline screen" },
@@ -42,6 +43,15 @@ export function useScreenLink() {
         void router.navigate({ href });
       },
     };
+  };
+}
+
+/** Opens another screen from code, like a link would: for a sent form, not for a click on a link. */
+export function useOpenScreen() {
+  const router = useRouter();
+  return (to: ScreenPath) => {
+    if (window.self !== window.top) window.top?.location.assign(to);
+    else void router.navigate({ href: `${to}?frame=1` });
   };
 }
 

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ScreenPage } from "@/catalog/screen";
+import { ScreenLink, ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useState } from "react";
 import { type AgentName, AgentMark } from "@/catalog/agents";
 import { AirRail, currentUser, SideToolbar } from "@/catalog/air-shell";
@@ -491,7 +491,7 @@ function InboxPanel({ answer }: { answer: "open" | "moving" | "moved" }) {
             </ToolbarButton>
           </Tooltip>
         </Toolbar>
-        <Button>New task</Button>
+        <Button render={<ScreenLink to="/new-task" />}>New task</Button>
       </header>
       <ul aria-label="Tasks" className="min-h-0 flex-1 overflow-auto px-2 pb-2">
         {groups.map((group) => (

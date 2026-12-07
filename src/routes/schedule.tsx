@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ScreenPage } from "@/catalog/screen";
+import { ScreenLink, ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useState } from "react";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
 import { AskCard, HeaderDivider, Property, TaskBar } from "@/catalog/work";
@@ -108,7 +108,7 @@ function TimelinePanel({
             </MenuContent>
           </Menu>
         </Toolbar>
-        <Button>New task</Button>
+        <Button render={<ScreenLink to="/new-task" />}>New task</Button>
       </header>
       <div className="min-h-0 flex-1 overflow-hidden">
         <Gantt
