@@ -769,6 +769,22 @@ test("timeline screen shows dependencies from the display options", async ({ pag
   );
 });
 
+test("timeline screen scrolls the gantt sideways and keeps the step list in place", async ({
+  page,
+}) => {
+  await page.goto("/schedule?frame=1");
+  const steps = page.getByRole("region", { name: "Steps today" });
+  const scroller = steps.locator("xpath=..");
+  const title = steps.getByText("Step", { exact: true });
+  const before = await title.boundingBox();
+  const { scrolled } = await scroller.evaluate((node) => {
+    node.scrollLeft = 400;
+    return { scrolled: node.scrollLeft };
+  });
+  expect(scrolled).toBeGreaterThan(0);
+  expect((await title.boundingBox())?.x).toBe(before?.x);
+});
+
 test("review screen lists notifications in the right sidebar", async ({ page }) => {
   await page.goto("/review?frame=1");
   const notices = page.getByRole("region", { name: "Notifications" });

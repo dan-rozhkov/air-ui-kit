@@ -41,6 +41,13 @@ type GanttProps = {
   heading?: string;
   /** The list column's width in px. 280 by default. */
   listWidth?: number;
+  /**
+   * The narrowest an hour of the scale may get, in px. Set it and a scale that does not
+   * fit scrolls sideways in the parent while the list column stays put; the parent
+   * needs \`overflow-x-auto\` and the panel's background behind the gantt. Without it the
+   * scale squeezes into whatever width there is.
+   */
+  hourWidth?: number;
   /** Fade the last rows out, for a list that goes on below. */
   fade?: boolean;
   selected?: string;
@@ -104,6 +111,7 @@ export function Gantt({
   now,
   heading = "Step",
   listWidth = 280,
+  hourWidth,
   fade,
   selected,
   onSelect,
@@ -249,7 +257,14 @@ export function Gantt({
       (to - t) / span > 0.05 &&
       (t - from) / span > 0.04,
   );
-  const track = { "--gantt-list": `${listWidth}px` } as CSSProperties;
+  const track = {
+    "--gantt-list": `${listWidth}px`,
+    "--gantt-scale": hourWidth ? `${Math.round((span / 60) * hourWidth)}px` : "0px",
+  } as CSSProperties;
+  // With a fixed hour the list column sticks to the left edge. A backing as tall as the
+  // body covers the bars and grid lines that scroll under it, and its right border stands
+  // in for the grid's own, which scrolls away.
+  const pinned = hourWidth ? "sticky left-0 z-30" : undefined;
 
   return (
     <section
@@ -257,7 +272,8 @@ export function Gantt({
       data-slot="gantt"
       style={track}
       className={cn(
-        "grid grid-cols-[var(--gantt-list)_minmax(0,1fr)] grid-rows-[auto_1fr] text-sm",
+        "grid grid-cols-[var(--gantt-list)_minmax(var(--gantt-scale),1fr)] grid-rows-[auto_1fr] text-sm",
+        hourWidth ? "w-max min-w-full" : undefined,
         className,
       )}
     >
@@ -265,7 +281,9 @@ export function Gantt({
         aria-hidden="true"
         className="col-span-2 grid grid-cols-subgrid border-b border-separator text-muted"
       >
-        <span className="flex h-row items-center gap-2 px-pad">
+        <span
+          className={cn("flex h-row items-center gap-2 px-pad", pinned && `${pinned} bg-panel`)}
+        >
           <ListIcon />
           {heading}
         </span>
@@ -351,7 +369,13 @@ export function Gantt({
             </svg>
           ) : null}
         </div>
-        <ol className="col-span-2 grid grid-cols-subgrid content-start">
+        {hourWidth ? (
+          <div
+            aria-hidden="true"
+            className="sticky left-0 z-25 col-start-1 row-start-1 border-r border-separator bg-panel"
+          />
+        ) : null}
+        <ol className="col-span-2 col-start-1 row-start-1 grid grid-cols-subgrid content-start">
           {placed.map((step) => {
             const original = steps.find((s) => s.id === step.id) ?? step;
             const waits = dependencies
@@ -380,7 +404,7 @@ export function Gantt({
                     {`${step.title}, ${statusLabels[step.status]}, ${formatClock(step.start)}${step.end ? ` to ${formatClock(step.end)}` : ""}${waits.length ? `, after ${waits.join(", ")}` : ""}`}
                   </span>
                   {/* A task row as on My Work: a rounded highlight inset from the column. */}
-                  <span aria-hidden="true" className="flex min-w-0 items-center px-2">
+                  <span aria-hidden="true" className={cn("flex min-w-0 items-center px-2", pinned)}>
                     <span
                       className={cn(
                         "flex h-[calc(var(--ui-control)+4px)] min-w-0 flex-1 items-center gap-3 rounded-md px-2",

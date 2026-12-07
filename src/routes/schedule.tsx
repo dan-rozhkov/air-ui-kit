@@ -115,6 +115,7 @@ function TimelinePanel({
         <Gantt
           className="h-full"
           aria-label="Steps today"
+          hourWidth={240}
           from={t(11, 50)}
           to={t(18, 0)}
           now={NOW}
@@ -173,7 +174,7 @@ function StepPanel({
           width={width}
           className="-mx-2"
         />
-        <h2 className="mt-2 text-xl font-semibold text-balance">{step.title}</h2>
+        <h2 className="mt-2 text-lg font-semibold text-balance">{step.title}</h2>
         <dl className="mt-3 grid grid-cols-[128px_minmax(0,1fr)] text-sm">
           <Property label="Status" icon={<StatusIcon status={step.status} />}>
             {statusLabels[step.status as WorkStatus]}
