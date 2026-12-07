@@ -733,7 +733,7 @@ export function DiffView({
       </td>
     );
     const code = (
-      <td className="block min-w-0 flex-1 pr-4 pl-2 whitespace-pre">
+      <td className="relative block min-w-0 flex-1 pr-4 pl-2 whitespace-pre">
         {sr ? <span className="sr-only">{sr}</span> : null}
         <Code text={cell.line.text} language={language} words={cell.words} tone={cell.tone} />
       </td>

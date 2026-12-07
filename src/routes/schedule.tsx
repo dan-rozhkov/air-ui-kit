@@ -110,7 +110,7 @@ function TimelinePanel({
         </Toolbar>
         <Button render={<ScreenLink to="/new-task" />}>New task</Button>
       </header>
-      <div className="min-h-0 flex-1 overflow-hidden">
+      <div className="min-h-0 flex-1 overflow-auto">
         <Gantt
           className="h-full"
           aria-label="Steps today"

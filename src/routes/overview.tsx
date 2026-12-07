@@ -349,7 +349,7 @@ function OverviewPanel() {
           New task
         </Button>
       </header>
-      <div className="grid min-h-0 flex-1 grid-cols-12 grid-rows-[auto_auto_minmax(0,1fr)] gap-3 px-3 pb-3">
+      <div className="grid min-h-0 flex-1 grid-cols-12 grid-rows-[auto_minmax(min-content,auto)_minmax(min-content,1fr)] gap-3 overflow-auto px-3 pb-3">
         <div className="col-span-3">
           <Stat
             label="Tasks"
