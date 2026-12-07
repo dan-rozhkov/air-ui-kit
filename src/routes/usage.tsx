@@ -31,15 +31,13 @@ import {
   usageRanges,
   usageTools,
 } from "@/catalog/usage";
-import { PanelHeader, Property } from "@/catalog/work";
+import { HeaderDivider, PanelHeader, Property } from "@/catalog/work";
 import { Avatar } from "@/ui/avatar";
 import { Badge } from "@/ui/badge";
 import { Button, buttonClass } from "@/ui/button";
 import {
   BreakdownBar,
   ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   SeriesLegend,
@@ -84,34 +82,53 @@ const dateLabel = (iso: string) =>
     timeZone: "UTC",
   });
 
-/** A card on the panel: the title and its controls, then the chart or table. */
+const roundButton = cn(
+  "grid size-control shrink-0 place-items-center rounded-full bg-hover text-fg transition-colors hover:bg-pressed motion-reduce:transition-none",
+  focusRing,
+);
+
+/**
+ * A widget, as on the project overview: a bordered panel with its name, its controls
+ * and a round download button on the heading line, then the chart or table.
+ */
 function Card({
   title,
   actions,
   children,
+  className,
 }: {
   title: string;
   actions?: ReactNode;
   children: ReactNode;
+  className?: string;
 }) {
   return (
     <section
       aria-label={title}
-      className="grid gap-4 rounded-lg border border-separator bg-card p-pad-lg"
+      className={cn(
+        "flex min-w-0 flex-col rounded-lg border border-separator bg-panel p-pad-lg",
+        className,
+      )}
     >
-      <header className="-my-1 flex min-h-control items-center gap-2">
-        <h3 className="mr-auto text-sm font-medium">{title}</h3>
-        {actions}
-        <Tooltip content="Download CSV">
-          <Button variant="ghost" icon aria-label={`Download ${title} as CSV`} className="-mr-1.5">
-            <DownloadIcon />
-          </Button>
-        </Tooltip>
+      <header className="-mt-1 mb-4 flex shrink-0 items-center gap-1">
+        <h2 className="mr-2 text-sm font-medium">{title}</h2>
+        <span className="-my-1 -mr-1.5 ml-auto flex items-center gap-2">
+          {actions}
+          <Tooltip content="Download CSV">
+            <button type="button" aria-label={`Download ${title} as CSV`} className={roundButton}>
+              <DownloadIcon />
+            </button>
+          </Tooltip>
+        </span>
       </header>
       {children}
     </section>
   );
 }
+
+/** The series of a chart as config, for the legend under it. */
+const pick = (keys: readonly AgentKey[]) =>
+  Object.fromEntries(keys.map((key) => [key, agents[key]])) as Partial<typeof agents>;
 
 type Filters = { range: string; tool: string; principal: string };
 
@@ -202,36 +219,10 @@ function Adoption({ filters }: { filters: Filters }) {
   const [sort, setSort] = useState<Sort | null>({ key: "date", direction: "desc" });
 
   return (
-    <div className="grid gap-4">
-      <Card title="AI access and usage">
-        <ChartContainer
-          config={accessConfig}
-          aria-label="Principals with AI access and active AI consumers"
-          className="aspect-auto h-56 [--chart-surface:var(--color-card)]"
-        >
-          <BarChart data={access} barGap={2} margin={{ right: 0, top: 4 }}>
-            <CartesianGrid vertical={false} />
-            <XAxis dataKey={x} tickFormatter={tick} minTickGap={24} {...chartAxis} />
-            <YAxis width={40} allowDecimals={false} {...chartAxis} />
-            <ChartTooltip
-              content={<ChartTooltipContent labelFormatter={(l) => (tick ? tick(String(l)) : l)} />}
-            />
-            <ChartLegend content={<ChartLegendContent />} />
-            {(["access", "active"] as const).map((key) => (
-              <Bar
-                key={key}
-                dataKey={key}
-                fill={`var(--color-${key})`}
-                maxBarSize={16}
-                radius={[r, r, 0, 0]}
-                isAnimationActive={animate}
-              />
-            ))}
-          </BarChart>
-        </ChartContainer>
-      </Card>
+    <div className="grid grid-cols-12 gap-3">
       <Card
         title="AI credit consumption"
+        className="col-span-12"
         actions={
           <>
             <span className="mr-2 text-sm text-muted">
@@ -249,7 +240,7 @@ function Adoption({ filters }: { filters: Filters }) {
         <ChartContainer
           config={agents}
           aria-label="AI credits by agent"
-          className="aspect-auto h-64 [--chart-surface:var(--color-card)]"
+          className="aspect-auto h-64"
         >
           <BarChart data={credits} margin={{ right: 0, top: 4 }}>
             <CartesianGrid vertical={false} />
@@ -263,7 +254,6 @@ function Adoption({ filters }: { filters: Filters }) {
                 />
               }
             />
-            <ChartLegend content={<ChartLegendContent />} />
             {keys.map((key, i) => (
               <Bar
                 key={key}
@@ -278,12 +268,40 @@ function Adoption({ filters }: { filters: Filters }) {
             ))}
           </BarChart>
         </ChartContainer>
+        <SeriesLegend config={pick(keys)} className="mt-3" />
       </Card>
-      <Card title="Number of AI consumers who hit their AI credit limit">
+      <Card title="AI access and usage" className="col-span-6">
+        <ChartContainer
+          config={accessConfig}
+          aria-label="Principals with AI access and active AI consumers"
+          className="aspect-auto h-56"
+        >
+          <BarChart data={access} barGap={2} margin={{ right: 0, top: 4 }}>
+            <CartesianGrid vertical={false} />
+            <XAxis dataKey={x} tickFormatter={tick} minTickGap={24} {...chartAxis} />
+            <YAxis width={40} allowDecimals={false} {...chartAxis} />
+            <ChartTooltip
+              content={<ChartTooltipContent labelFormatter={(l) => (tick ? tick(String(l)) : l)} />}
+            />
+            {(["access", "active"] as const).map((key) => (
+              <Bar
+                key={key}
+                dataKey={key}
+                fill={`var(--color-${key})`}
+                maxBarSize={16}
+                radius={[r, r, 0, 0]}
+                isAnimationActive={animate}
+              />
+            ))}
+          </BarChart>
+        </ChartContainer>
+        <SeriesLegend config={accessConfig} className="mt-3" />
+      </Card>
+      <Card title="Number of AI consumers who hit their AI credit limit" className="col-span-6">
         <ChartContainer
           config={limitConfig}
           aria-label="AI consumers who hit their AI credit limit"
-          className="aspect-auto h-44 [--chart-surface:var(--color-card)]"
+          className="aspect-auto h-56"
         >
           <BarChart data={hits} margin={{ right: 0, top: 4 }}>
             <CartesianGrid vertical={false} />
@@ -292,7 +310,6 @@ function Adoption({ filters }: { filters: Filters }) {
             <ChartTooltip
               content={<ChartTooltipContent labelFormatter={(l) => (tick ? tick(String(l)) : l)} />}
             />
-            <ChartLegend content={<ChartLegendContent />} />
             <Bar
               dataKey="hits"
               fill="var(--color-hits)"
@@ -302,8 +319,9 @@ function Adoption({ filters }: { filters: Filters }) {
             />
           </BarChart>
         </ChartContainer>
+        <SeriesLegend config={limitConfig} className="mt-3" />
       </Card>
-      <Card title="AI credit limit hits">
+      <Card title="AI credit limit hits" className="col-span-12">
         <DataTable
           aria-label="AI credit limit hits"
           columns={hitColumns}
@@ -312,6 +330,7 @@ function Adoption({ filters }: { filters: Filters }) {
           sort={sort}
           onSortChange={setSort}
           empty="No one hit their limit in this period"
+          className="-mx-3 rounded-none border-0"
         />
       </Card>
     </div>
@@ -500,36 +519,42 @@ function Consumption({
   ]);
 
   return (
-    <Tabs value={view} onValueChange={(v) => setView(String(v))} className="grid gap-3">
-      <div className="flex items-center gap-3">
-        <TabsList variant="pill" aria-label="Group by">
-          <TabsTab value="principals">Principals</TabsTab>
-          <TabsTab value="groups">Groups</TabsTab>
-        </TabsList>
-        <SeriesLegend config={agents} className="ml-auto" />
-      </div>
-      <TabsPanel value="principals">
-        <DataTable
-          aria-label="AI credit consumption by principal"
-          columns={personColumns}
-          rows={sortRows(people, personColumns, sort)}
-          rowId={(p) => p.id}
-          sort={sort}
-          onSortChange={setSort}
-          current={opened?.kind === "principal" ? opened.id : null}
-        />
-      </TabsPanel>
-      <TabsPanel value="groups">
-        <DataTable
-          aria-label="AI credit consumption by group"
-          columns={groupColumns}
-          rows={groupRows}
-          rowId={(g) => g.id}
-          sort={sort}
-          onSortChange={setSort}
-          current={opened?.kind === "group" ? opened.id : null}
-        />
-      </TabsPanel>
+    <Tabs value={view} onValueChange={(v) => setView(String(v))}>
+      <Card
+        title="AI credit consumption report"
+        actions={
+          <TabsList variant="pill" aria-label="Group by">
+            <TabsTab value="principals">Principals</TabsTab>
+            <TabsTab value="groups">Groups</TabsTab>
+          </TabsList>
+        }
+      >
+        <SeriesLegend config={pick(agentKeys)} className="mb-3" />
+        <TabsPanel value="principals">
+          <DataTable
+            aria-label="AI credit consumption by principal"
+            columns={personColumns}
+            rows={sortRows(people, personColumns, sort)}
+            rowId={(p) => p.id}
+            sort={sort}
+            onSortChange={setSort}
+            current={opened?.kind === "principal" ? opened.id : null}
+            className="-mx-3 rounded-none border-0"
+          />
+        </TabsPanel>
+        <TabsPanel value="groups">
+          <DataTable
+            aria-label="AI credit consumption by group"
+            columns={groupColumns}
+            rows={groupRows}
+            rowId={(g) => g.id}
+            sort={sort}
+            onSortChange={setSort}
+            current={opened?.kind === "group" ? opened.id : null}
+            className="-mx-3 rounded-none border-0"
+          />
+        </TabsPanel>
+      </Card>
     </Tabs>
   );
 }
@@ -698,6 +723,9 @@ function Details({
   );
 }
 
+/** Filters in the header sit like its other controls: no border until hover. */
+const filterSelect = "min-w-0 border-transparent bg-transparent pl-2.5 hover:bg-hover";
+
 const principalOptions = [
   { value: "all", label: "All principals" },
   ...principals.map((p) => ({ value: p.id, label: p.name })),
@@ -718,46 +746,53 @@ function UsagePage() {
         value={report}
         onValueChange={(v) => setReport(String(v))}
         render={<main aria-label="Usage" />}
-        className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
+        className="flex min-w-0 flex-1 flex-col overflow-x-auto overflow-y-hidden rounded-lg border border-separator bg-panel"
       >
-        <header className="flex h-12 shrink-0 items-center gap-3 px-pad">
-          <h2 className="text-sm font-semibold">Usage</h2>
-          <TabsList variant="pill" aria-label="Report">
+        <header className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-2">
+          <h2 className="flex h-control shrink-0 items-center gap-2 px-2.5 text-sm font-medium">
+            <BarChartIcon className="text-muted" />
+            Usage
+          </h2>
+          <HeaderDivider />
+          <TabsList variant="pill" aria-label="Report" className="shrink-0">
             <TabsTab value="adoption">AI adoption and usage</TabsTab>
             <TabsTab value="consumption">Credit consumption</TabsTab>
           </TabsList>
-        </header>
-        <fieldset className="flex shrink-0 flex-wrap items-center gap-2 px-pad pb-3">
-          <legend className="sr-only">Filters</legend>
-          <Select
-            aria-label="Time range"
-            value={filters.range}
-            onValueChange={set("range")}
-            options={usageRanges}
-          />
-          <Select
-            aria-label="Tool"
-            value={filters.tool}
-            onValueChange={set("tool")}
-            options={usageTools}
-          />
-          <Select
-            aria-label="Principal"
-            value={filters.principal}
-            onValueChange={set("principal")}
-            options={principalOptions}
-          />
-          {report === "consumption" ? (
+          <fieldset className="ml-auto flex min-w-0 items-center gap-2">
+            <legend className="sr-only">Filters, times in UTC</legend>
             <Select
-              aria-label="Agent"
-              value={agent}
-              onValueChange={(v) => setAgent(v ?? "all")}
-              options={agentOptions}
+              aria-label="Time range"
+              className={filterSelect}
+              value={filters.range}
+              onValueChange={set("range")}
+              options={usageRanges}
             />
-          ) : null}
-          <span className="ml-auto text-xs text-muted">Times in UTC</span>
-        </fieldset>
-        <div className="min-h-0 flex-1 overflow-y-auto px-pad pb-pad">
+            <Select
+              aria-label="Tool"
+              className={filterSelect}
+              value={filters.tool}
+              onValueChange={set("tool")}
+              options={usageTools}
+            />
+            <Select
+              aria-label="Principal"
+              className={filterSelect}
+              value={filters.principal}
+              onValueChange={set("principal")}
+              options={principalOptions}
+            />
+            {report === "consumption" ? (
+              <Select
+                aria-label="Agent"
+                className={filterSelect}
+                value={agent}
+                onValueChange={(v) => setAgent(v ?? "all")}
+                options={agentOptions}
+              />
+            ) : null}
+          </fieldset>
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
           <TabsPanel value="adoption">
             <Adoption filters={filters} />
           </TabsPanel>
