@@ -7,7 +7,8 @@ import { Button } from "@/ui/button";
 import { ClaudeLogo, CodexLogo, GeminiLogo, JunieLogo } from "@/ui/agent-icons";
 import { ChevronDownIcon } from "@/ui/icons";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/ui/menu";
-import { PromptInput, PromptMessage, type PromptTrigger } from "@/ui/prompt";
+import { PromptContext, PromptInput, PromptMessage, type PromptTrigger } from "@/ui/prompt";
+import { SplitIcon } from "@/ui/icons";
 
 export const Route = createFileRoute("/prompt")({ component: PromptPage });
 
@@ -150,6 +151,30 @@ function PromptPage() {
           />
         </div>
       </Section>
+      <Section title="Pinned context: the step selected on a canvas, with a close button">
+        <ContextExample />
+      </Section>
     </Page>
+  );
+}
+
+function ContextExample() {
+  const [pinned, setPinned] = useState(true);
+  return (
+    <PromptInput
+      aria-label="Message about the step"
+      placeholder={pinned ? "Ask about or change Review…" : "Ask about the workflow…"}
+      triggers={[]}
+      onSubmit={() => {}}
+      className="w-full max-w-md"
+      context={
+        pinned ? (
+          <PromptContext icon={<SplitIcon />} title="Review" onRemove={() => setPinned(false)}>
+            Review every PR against the approved spec as an independent reviewer: read the diff, run
+            the tests, and leave comments the builder can act on.
+          </PromptContext>
+        ) : null
+      }
+    />
   );
 }

@@ -22,6 +22,7 @@ export const screens = [
   { to: "/routines", label: "Routine screen" },
   { to: "/routine-draft", label: "Routine draft screen" },
   { to: "/usage", label: "Usage screen" },
+  { to: "/workflows", label: "Workflow screen" },
 ] as const;
 
 export type ScreenPath = (typeof screens)[number]["to"];

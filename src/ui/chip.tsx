@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn, focusRing } from "./cn";
-import { ChevronDownIcon } from "./icons";
+import { ChevronDownIcon, CloseIcon } from "./icons";
 
 // A neutral reference to a thing: the agent a step runs as, the document it reads, the
 // person it notifies. Quieter than a Badge, which names a state. The height follows the
@@ -24,12 +24,34 @@ type ChipProps = {
   className?: string;
 };
 
-/** A thing a step or a run refers to: Claude, Triage runbook, #shop-api. */
-export function Chip({ icon, children, className }: ChipProps) {
+/**
+ * A thing a step or a run refers to: Claude, Triage runbook, #shop-api. With
+ * `onRemove` it ends in a small close button, for a skill or a document you can take off.
+ */
+export function Chip({
+  icon,
+  children,
+  className,
+  onRemove,
+  removeLabel,
+}: ChipProps & { onRemove?: () => void; removeLabel?: string }) {
   return (
-    <span data-slot="chip" className={cn(chipClass, className)}>
+    <span data-slot="chip" className={cn(chipClass, onRemove && "pr-0.5", className)}>
       {icon}
       <span className="truncate">{children}</span>
+      {onRemove ? (
+        <button
+          type="button"
+          aria-label={removeLabel ?? `Remove ${typeof children === "string" ? children : ""}`}
+          onClick={onRemove}
+          className={cn(
+            "-ml-0.5 grid size-[calc(var(--spacing-control)-12px)] place-items-center rounded-sm text-muted hover:bg-pressed hover:text-fg [&_svg]:size-3",
+            focusRing,
+          )}
+        >
+          <CloseIcon />
+        </button>
+      ) : null}
     </span>
   );
 }

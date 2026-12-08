@@ -60,6 +60,8 @@ import { Route as ToastRouteImport } from './routes/toast'
 import { Route as ToolbarRouteImport } from './routes/toolbar'
 import { Route as TreeRouteImport } from './routes/tree'
 import { Route as UsageRouteImport } from './routes/usage'
+import { Route as WorkflowCanvasRouteImport } from './routes/workflow-canvas'
+import { Route as WorkflowsRouteImport } from './routes/workflows'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -316,6 +318,16 @@ const UsageRoute = UsageRouteImport.update({
   path: '/usage',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkflowCanvasRoute = WorkflowCanvasRouteImport.update({
+  id: '/workflow-canvas',
+  path: '/workflow-canvas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkflowsRoute = WorkflowsRouteImport.update({
+  id: '/workflows',
+  path: '/workflows',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -369,6 +381,8 @@ export interface FileRoutesByFullPath {
   '/toolbar': typeof ToolbarRoute
   '/tree': typeof TreeRoute
   '/usage': typeof UsageRoute
+  '/workflow-canvas': typeof WorkflowCanvasRoute
+  '/workflows': typeof WorkflowsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -422,6 +436,8 @@ export interface FileRoutesByTo {
   '/toolbar': typeof ToolbarRoute
   '/tree': typeof TreeRoute
   '/usage': typeof UsageRoute
+  '/workflow-canvas': typeof WorkflowCanvasRoute
+  '/workflows': typeof WorkflowsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -476,6 +492,8 @@ export interface FileRoutesById {
   '/toolbar': typeof ToolbarRoute
   '/tree': typeof TreeRoute
   '/usage': typeof UsageRoute
+  '/workflow-canvas': typeof WorkflowCanvasRoute
+  '/workflows': typeof WorkflowsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -531,6 +549,8 @@ export interface FileRouteTypes {
     | '/toolbar'
     | '/tree'
     | '/usage'
+    | '/workflow-canvas'
+    | '/workflows'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -584,6 +604,8 @@ export interface FileRouteTypes {
     | '/toolbar'
     | '/tree'
     | '/usage'
+    | '/workflow-canvas'
+    | '/workflows'
   id:
     | '__root__'
     | '/'
@@ -637,6 +659,8 @@ export interface FileRouteTypes {
     | '/toolbar'
     | '/tree'
     | '/usage'
+    | '/workflow-canvas'
+    | '/workflows'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -691,6 +715,8 @@ export interface RootRouteChildren {
   ToolbarRoute: typeof ToolbarRoute
   TreeRoute: typeof TreeRoute
   UsageRoute: typeof UsageRoute
+  WorkflowCanvasRoute: typeof WorkflowCanvasRoute
+  WorkflowsRoute: typeof WorkflowsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1052,6 +1078,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UsageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/workflow-canvas': {
+      id: '/workflow-canvas'
+      path: '/workflow-canvas'
+      fullPath: '/workflow-canvas'
+      preLoaderRoute: typeof WorkflowCanvasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workflows': {
+      id: '/workflows'
+      path: '/workflows'
+      fullPath: '/workflows'
+      preLoaderRoute: typeof WorkflowsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1107,6 +1147,8 @@ const rootRouteChildren: RootRouteChildren = {
   ToolbarRoute: ToolbarRoute,
   TreeRoute: TreeRoute,
   UsageRoute: UsageRoute,
+  WorkflowCanvasRoute: WorkflowCanvasRoute,
+  WorkflowsRoute: WorkflowsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

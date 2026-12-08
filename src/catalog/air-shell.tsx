@@ -6,11 +6,11 @@ import {
   BarChartIcon,
   BellIcon,
   ChecklistIcon,
-  ClockIcon,
   FolderIcon,
   InboxIcon,
   PanelRightIcon,
   RepeatIcon,
+  SplitIcon,
 } from "@/ui/icons";
 import { Toolbar, ToolbarButton, ToolbarSeparator, ToolbarToggle } from "@/ui/toolbar";
 import { Tooltip } from "@/ui/tooltip";
@@ -21,13 +21,13 @@ import { Tooltip } from "@/ui/tooltip";
 /** The signed-in person in every screen mockup. */
 export const currentUser = "Lena Vogt";
 
-export type AirView = "inbox" | "tasks" | "recent" | "projects" | "routines" | "usage";
+export type AirView = "inbox" | "tasks" | "workflows" | "projects" | "routines" | "usage";
 
 /** `to`: the screen the view opens, where the kit has one. */
 const views: { value: AirView; label: string; icon: ReactNode; to?: ScreenPath }[] = [
   { value: "inbox", label: "Inbox", icon: <InboxIcon />, to: "/inbox" },
   { value: "tasks", label: "Tasks", icon: <ChecklistIcon />, to: "/schedule" },
-  { value: "recent", label: "Recent", icon: <ClockIcon /> },
+  { value: "workflows", label: "Workflows", icon: <SplitIcon />, to: "/workflows" },
   { value: "projects", label: "Projects", icon: <FolderIcon />, to: "/overview" },
   { value: "routines", label: "Routines", icon: <RepeatIcon />, to: "/routines" },
   { value: "usage", label: "Usage", icon: <BarChartIcon />, to: "/usage" },

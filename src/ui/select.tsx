@@ -7,11 +7,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@ui-sdk/react/select";
+import type { ReactNode } from "react";
 import { cn, focusRing } from "./cn";
 import { CheckIcon, ChevronDownIcon } from "./icons";
 import { popupContent, popupItem } from "./popup";
 
-type Option = { value: string; label: string; disabled?: boolean };
+type Option = {
+  value: string;
+  label: string;
+  disabled?: boolean;
+  /** A 16px icon before the label, in the list and in the field: a worker's mark. */
+  icon?: ReactNode;
+};
 
 type SelectProps = {
   options: Option[];
@@ -39,7 +46,19 @@ export function Select({ options, className, "aria-label": ariaLabel, ...props }
           className,
         )}
       >
-        <SelectValue className="truncate data-placeholder:text-disabled" />
+        <SelectValue className="flex min-w-0 items-center gap-2 truncate data-placeholder:text-disabled">
+          {(state) => {
+            const option = options.find((o) => o.value === state.value);
+            return (
+              <>
+                {option?.icon ? <span className="flex shrink-0">{option.icon}</span> : null}
+                <span className="truncate">
+                  {state.placeholder ? props.placeholder : state.label}
+                </span>
+              </>
+            );
+          }}
+        </SelectValue>
         <ChevronDownIcon className="text-muted" />
       </SelectTrigger>
       <SelectContent sideOffset={4} className={popupContent}>
@@ -50,6 +69,7 @@ export function Select({ options, className, "aria-label": ariaLabel, ...props }
             disabled={o.disabled}
             className={cn(popupItem, "pr-1.5")}
           >
+            {o.icon ? <span className="flex shrink-0">{o.icon}</span> : null}
             <SelectItemText className="flex-1 truncate">{o.label}</SelectItemText>
             <SelectItemIndicator className="flex text-fg">
               <CheckIcon />

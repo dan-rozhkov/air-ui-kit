@@ -228,7 +228,8 @@ test("prompt send is off while empty and turns into Stop while the agent runs", 
   page,
 }) => {
   await page.goto("/prompt");
-  const send = page.getByRole("button", { name: "Send" });
+  // The first example; the pinned-context example below has its own Send.
+  const send = page.getByRole("button", { name: "Send" }).first();
   await expect(send).toBeDisabled();
   const field = page.getByRole("textbox", { name: "Message to the agent" });
   await field.fill("Explain the cart flow");
@@ -239,7 +240,7 @@ test("prompt send is off while empty and turns into Stop while the agent runs", 
   );
   await expect(page.getByRole("status")).toContainText("Claude Agent is working");
   await page.getByRole("button", { name: "Stop" }).click();
-  await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
+  await expect(send).toBeDisabled();
   await expect(page.getByText("Claude Agent is working")).toBeHidden();
 });
 
@@ -988,4 +989,133 @@ test("usage screen opens a principal's and a group's consumption details", async
   await expect(details.getByRole("list", { name: "Users" }).getByRole("listitem")).toHaveCount(1);
   await details.getByRole("button", { name: "Close details" }).click();
   await expect(details).toBeHidden();
+});
+
+test("workflow canvas selects a step and turns the flow", async ({ page }) => {
+  await page.goto("/workflow-canvas");
+  const canvas = page.getByRole("region", { name: "Failing test steps" });
+  await expect(canvas.locator("[data-slot=workflow-node]")).toHaveCount(5);
+  await expect(canvas.getByRole("list", { name: "Outcomes" })).toContainText("Otherwise");
+  await expect(canvas.locator("[data-slot=workflow-edge][data-kind=return]")).toHaveCount(1);
+  await canvas.getByRole("button", { name: "Fix the code" }).click();
+  await expect(canvas.getByRole("button", { name: "Fix the code" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("radio", { name: "Detailed" }).click();
+  await expect(canvas).toContainText("Run the test fifty times");
+  await page.getByRole("radio", { name: "Left to right" }).click();
+  await expect(canvas.locator("[data-slot=workflow-edge]")).toHaveCount(5);
+});
+
+test("chip, select and prompt take the workflow variants", async ({ page }) => {
+  await page.goto("/chip");
+  await page.getByRole("button", { name: "Remove autobuild-qa" }).click();
+  await expect(page.getByRole("button", { name: "Remove autobuild-qa" })).toHaveCount(0);
+  await page.goto("/prompt");
+  const context = page.getByRole("region", { name: "Context: Review" });
+  await expect(context).toContainText("Review every PR against the approved spec");
+  await context.getByRole("button", { name: "Remove Review from the message" }).click();
+  await expect(context).toBeHidden();
+  await page.goto("/select");
+  await page.getByRole("combobox", { name: "Owner" }).click();
+  await page.getByRole("option", { name: "Tester" }).click();
+  await expect(page.getByRole("combobox", { name: "Owner" })).toHaveText(/Tester/);
+});
+
+test("workflow screen edits a step and switches workflows", async ({ page }) => {
+  await page.goto("/workflows?frame=1");
+  await expect(page.getByRole("link", { name: "Workflows" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  const canvas = page.getByRole("region", { name: "Hotfix steps" });
+  const settings = page.getByRole("region", { name: "Step settings" });
+  const chat = page.getByRole("region", { name: "Workflow chat" });
+  await expect(settings.getByRole("heading", { name: "Touches payments?" })).toBeVisible();
+  await expect(settings.getByRole("checkbox", { name: "Route by condition" })).toBeChecked();
+  await expect(settings.getByRole("combobox", { name: "Decided by" })).toHaveText(/Automatic/);
+  await expect(chat.getByRole("region", { name: "Context: Touches payments?" })).toContainText(
+    "Check the diff for files under payments/",
+  );
+
+  // Selecting another step moves the settings and the chat context with it.
+  await canvas.getByRole("button", { name: "Watch the error rate" }).click();
+  await expect(settings.getByRole("heading", { name: "Watch the error rate" })).toBeVisible();
+  await expect(settings.getByRole("combobox", { name: "On fail, return to" })).toHaveText(/Patch/);
+  await expect(chat.getByRole("textbox", { name: "Message" })).toHaveAttribute(
+    "placeholder",
+    "Ask about or change Watch the error rate…",
+  );
+
+  // A gate change redraws the card.
+  await settings.getByRole("combobox", { name: "Gate" }).click();
+  await page.getByRole("option", { name: "User approval" }).click();
+  const watch = canvas
+    .locator("[data-slot=workflow-node]")
+    .filter({ hasText: "Watch the error rate" });
+  await expect(watch).toContainText("User approval");
+
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect(page.getByRole("status", { name: "Zoom level" })).toHaveText("100%");
+
+  await page.getByRole("button", { name: /Workflow: Hotfix/ }).click();
+  await page.getByRole("menuitem", { name: "API change" }).click();
+  await expect(page.getByRole("region", { name: "API change steps" })).toContainText(
+    "Contract tests",
+  );
+});
+
+test("every screen has the same rail, marks its view and links each view", async ({ page }) => {
+  // Each screen and the rail item that shows as current on it.
+  const screens: [string, string][] = [
+    ["/new-task", "New task"],
+    ["/inbox", "Inbox"],
+    ["/review", "Inbox"],
+    ["/chat", "Tasks"],
+    ["/schedule", "Tasks"],
+    ["/code-review", "Tasks"],
+    ["/routine-draft", "Tasks"],
+    ["/workflows", "Workflows"],
+    ["/overview", "Projects"],
+    ["/routines", "Routines"],
+    ["/usage", "Usage"],
+  ];
+  // Each rail link and the screen it opens.
+  const links: [string, string][] = [
+    ["New task", "/new-task"],
+    ["Inbox", "/inbox"],
+    ["Tasks", "/schedule"],
+    ["Workflows", "/workflows"],
+    ["Projects", "/overview"],
+    ["Routines", "/routines"],
+    ["Usage", "/usage"],
+  ];
+  for (const [path, current] of screens) {
+    await page.goto(`${path}?frame=1`);
+    const rail = page.getByRole("navigation", { name: "Air" });
+    await expect(rail.getByRole("link")).toHaveCount(links.length);
+    await expect(rail.getByRole("link", { name: "Recent" })).toHaveCount(0);
+    for (const [name, to] of links) {
+      const link = rail.getByRole("link", { name, exact: true });
+      await expect(link, `${name} on ${path}`).toHaveAttribute("href", `${to}?frame=1`);
+      if (name === current) await expect(link).toHaveAttribute("aria-current", "page");
+      else await expect(link).not.toHaveAttribute("aria-current", "page");
+    }
+  }
+  // Every link opens its screen, from the Workflow screen and back.
+  for (const [name, to] of links) {
+    await page.goto("/workflows?frame=1");
+    await page
+      .getByRole("navigation", { name: "Air" })
+      .getByRole("link", { name, exact: true })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`${to}\\?frame=1$`));
+    await page
+      .getByRole("navigation", { name: "Air" })
+      .getByRole("link", { name: "Workflows" })
+      .click();
+    await expect(page).toHaveURL(/\/workflows\?frame=1$/);
+    await expect(page.getByTestId("workflow-screen")).toBeVisible();
+  }
 });

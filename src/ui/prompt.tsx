@@ -11,8 +11,8 @@ import {
 } from "@ui-sdk/react/trigger-menu";
 import { type ReactNode, useRef, useState } from "react";
 import { Button } from "./button";
-import { cn } from "./cn";
 import { ArrowUpIcon, CloseIcon, FileIcon, PlusIcon, StopIcon } from "./icons";
+import { cn, focusRing } from "./cn";
 import { popupContent, popupItem } from "./popup";
 
 export type PromptSuggestion = {
@@ -44,6 +44,8 @@ type PromptInputProps = {
   start?: ReactNode;
   /** Controls before the send button. */
   end?: ReactNode;
+  /** What the message is about, above the text: a PromptContext. */
+  context?: ReactNode;
   /** The whole box is an editor well and the text starts five lines tall, as on the New Task page. */
   well?: boolean;
   className?: string;
@@ -72,6 +74,7 @@ export function PromptInput({
   onStop,
   start,
   end,
+  context,
   well = false,
   className,
   ...props
@@ -128,6 +131,7 @@ export function PromptInput({
         className,
       )}
     >
+      {context}
       {files.length ? (
         <ul aria-label="Files in context" className="flex flex-wrap gap-1">
           {files.map((file) => (
@@ -297,5 +301,49 @@ export function PromptMessage({
         );
       })}
     </div>
+  );
+}
+
+/**
+ * What a message will be about, pinned above the text: the step selected on a canvas,
+ * a run, a file. An info-tinted card with the thing's name, a two-line excerpt and a
+ * close button that unpins it.
+ */
+export function PromptContext({
+  icon,
+  title,
+  children,
+  onRemove,
+}: {
+  icon?: ReactNode;
+  title: string;
+  /** An excerpt, cut to two lines. */
+  children?: ReactNode;
+  onRemove?: () => void;
+}) {
+  return (
+    <section
+      aria-label={`Context: ${title}`}
+      className="grid grid-cols-[16px_minmax(0,1fr)_auto] gap-x-2 rounded-md border border-banner-info-border bg-banner-info-bg py-2 pr-2 pl-2.5 text-sm"
+    >
+      <span className="flex h-lh items-center text-link">{icon}</span>
+      <div className="grid min-w-0 gap-0.5">
+        <p className="truncate font-medium">{title}</p>
+        {children ? <p className="line-clamp-2 text-xs text-muted">{children}</p> : null}
+      </div>
+      {onRemove ? (
+        <button
+          type="button"
+          aria-label={`Remove ${title} from the message`}
+          onClick={onRemove}
+          className={cn(
+            "-my-0.5 grid size-6 place-items-center rounded-sm text-muted hover:bg-hover hover:text-fg",
+            focusRing,
+          )}
+        >
+          <CloseIcon />
+        </button>
+      ) : null}
+    </section>
   );
 }

@@ -52,6 +52,7 @@ const pages = [
   { to: "/chip", label: "Chip" },
   { to: "/chip-picker", label: "Chip picker" },
   { to: "/step-flow", label: "Step flow" },
+  { to: "/workflow-canvas", label: "Workflow canvas" },
 ] as const;
 
 const navGroups = [

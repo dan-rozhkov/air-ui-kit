@@ -6,7 +6,13 @@ export { Dialog, DialogClose, DialogContent, DialogTrigger } from "./dialog";
 export * from "./icons";
 export { Field, FieldGrid, Input } from "./input";
 export { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "./menu";
-export { PromptInput, PromptMessage, type PromptSuggestion, type PromptTrigger } from "./prompt";
+export {
+  PromptContext,
+  PromptInput,
+  PromptMessage,
+  type PromptSuggestion,
+  type PromptTrigger,
+} from "./prompt";
 export { Resizable, ResizableHandle, ResizablePanel } from "./resizable";
 export { Select } from "./select";
 export { Tabs, TabsList, TabsPanel, TabsTab, type TabsVariant } from "./tabs";
@@ -80,3 +86,10 @@ export { StatusIcon, statusColors, statusLabels, type WorkStatus } from "./statu
 export { Chip, ChipButton, chipButtonClass, chipClass } from "./chip";
 export { type ChipOption, type ChipOptionGroup, ChipPicker } from "./chip-picker";
 export { AddStep, Step, StepFlow, StepList, StepOutcome, StepToken } from "./step-flow";
+export {
+  WorkflowCanvas,
+  type WorkflowDirection,
+  type WorkflowEdge,
+  type WorkflowGateTone,
+  type WorkflowNode,
+} from "./workflow-canvas";
