@@ -46,7 +46,7 @@ export function Progress({
       <ProgressTrack className="relative h-1 w-full overflow-hidden rounded-full bg-progress-track">
         <ProgressIndicator
           className={cn(
-            "h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none",
+            "h-full rounded-full",
             fill,
             "data-indeterminate:absolute data-indeterminate:inset-y-0 data-indeterminate:w-1/3 data-indeterminate:animate-[progress-slide_1.4s_ease-in-out_infinite]",
             "data-indeterminate:bg-linear-to-r data-indeterminate:from-(--blue-9) data-indeterminate:to-(--blue-5)",

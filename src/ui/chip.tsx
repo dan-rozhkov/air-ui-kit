@@ -13,7 +13,7 @@ export const chipClass = cn(
 /** The press states for a chip that opens a picker. */
 export const chipButtonClass = cn(
   chipClass,
-  "cursor-default transition-colors duration-100 select-none hover:bg-pressed data-open:bg-pressed motion-reduce:transition-none",
+  "cursor-default select-none hover:bg-pressed data-open:bg-pressed",
   focusRing,
 );
 

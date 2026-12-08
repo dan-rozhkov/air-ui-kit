@@ -28,9 +28,7 @@ export function Meter({ label, value, max = 100, valueText, className }: MeterPr
         <MeterValue className="text-xs text-muted tabular-nums">{valueText}</MeterValue>
       </div>
       <MeterTrack className="h-1 w-full overflow-hidden rounded-full bg-progress-track">
-        <MeterIndicator
-          className={cn("h-full rounded-full transition-[width] duration-300", tone)}
-        />
+        <MeterIndicator className={cn("h-full rounded-full", tone)} />
       </MeterTrack>
     </SdkMeter>
   );

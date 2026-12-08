@@ -296,7 +296,7 @@ type StatTileProps = {
 };
 
 const cornerButton = cn(
-  "grid size-control shrink-0 place-items-center rounded-full bg-hover text-fg transition-colors hover:bg-pressed motion-reduce:transition-none -my-1.5 -mr-1.5",
+  "grid size-control shrink-0 place-items-center rounded-full bg-hover text-fg hover:bg-pressed -my-1.5 -mr-1.5",
   focusRing,
 );
 
@@ -487,7 +487,7 @@ export function BreakdownBar({
             }
           >
             <span
-              className="min-w-0.5 rounded-full transition-[filter] hover:brightness-125 motion-reduce:transition-none"
+              className="min-w-0.5 rounded-full hover:brightness-125"
               style={{ flexGrow: part.value, flexBasis: 0, background: part.color }}
             />
           </HoverTooltip>

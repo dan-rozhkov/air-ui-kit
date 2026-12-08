@@ -167,7 +167,7 @@ function Processed({ steps, children }: { steps: ReactNode; children?: ReactNode
       >
         <CheckIcon className="size-3.5" />
         Processed
-        <ChevronRightIcon className="size-3.5 opacity-0 transition-[rotate,opacity] duration-100 group-hover:opacity-100 group-focus-visible:opacity-100 group-aria-expanded:rotate-90 group-aria-expanded:opacity-100 motion-reduce:transition-none" />
+        <ChevronRightIcon className="size-3.5 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-aria-expanded:rotate-90 group-aria-expanded:opacity-100" />
       </button>
       {open ? (
         <Timeline aria-label="Steps" className="pt-1 pb-2 pl-1 text-sm">
@@ -199,7 +199,7 @@ function EditedFile({ path }: { path: string }) {
         <FileIcon className="shrink-0 text-link" />
         <span className="truncate">{nameOf(path)}</span>
         <Counts {...stats} />
-        <ChevronDownIcon className="ml-auto size-3.5 shrink-0 text-muted transition-transform duration-100 group-aria-expanded:rotate-180 motion-reduce:transition-none" />
+        <ChevronDownIcon className="ml-auto size-3.5 shrink-0 text-muted group-aria-expanded:rotate-180" />
       </button>
       {open ? (
         <div className="max-h-72 overflow-auto border-t border-separator">
@@ -245,7 +245,7 @@ function RanCommand({
         <span className="ml-auto flex shrink-0 items-center gap-2">
           <Badge tone="success">Exit 0</Badge>
           <span className="text-xs text-muted tabular-nums">{time}</span>
-          <ChevronDownIcon className="size-3.5 text-muted transition-transform duration-100 group-aria-expanded:rotate-180 motion-reduce:transition-none" />
+          <ChevronDownIcon className="size-3.5 text-muted group-aria-expanded:rotate-180" />
         </span>
       </button>
       {open ? (

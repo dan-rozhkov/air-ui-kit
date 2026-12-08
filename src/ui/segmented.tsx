@@ -32,7 +32,6 @@ export function SegmentedControl({ options, onValueChange, className, ...props }
         className={cn(
           "absolute top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width)",
           "rounded-sm bg-hover not-data-visible:hidden",
-          "transition-[left,width] duration-150 motion-reduce:transition-none",
         )}
       />
       {options.map((option) => (

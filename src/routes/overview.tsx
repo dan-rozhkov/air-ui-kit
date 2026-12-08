@@ -141,7 +141,7 @@ const checks = [
 ];
 
 const openArrow = cn(
-  "grid size-control shrink-0 place-items-center rounded-full bg-hover text-fg transition-colors hover:bg-pressed motion-reduce:transition-none",
+  "grid size-control shrink-0 place-items-center rounded-full bg-hover text-fg hover:bg-pressed",
   focusRing,
 );
 
@@ -403,7 +403,7 @@ function WidgetMenu({
             variant="ghost"
             icon
             aria-label={`${label} widget options`}
-            className="text-muted opacity-0 transition-opacity group-hover/widget:opacity-100 group-has-focus-visible/widget:opacity-100 focus-visible:opacity-100 hover:text-fg data-open:opacity-100 motion-reduce:transition-none"
+            className="text-muted opacity-0 group-hover/widget:opacity-100 group-has-focus-visible/widget:opacity-100 focus-visible:opacity-100 hover:text-fg data-open:opacity-100"
           />
         }
       >
@@ -781,7 +781,7 @@ function OverviewPanel() {
             onPointerCancel={drop}
             className={cn(
               spans[widget.span],
-              "group/widget grid min-h-0 min-w-0 rounded-lg transition-opacity duration-100 motion-reduce:transition-none",
+              "group/widget grid min-h-0 min-w-0 rounded-lg",
               "[&>*>header]:cursor-grab [&>*>header]:touch-none [&>*>header]:select-none data-dragging:cursor-grabbing data-dragging:opacity-50 data-dragging:[&>*>header]:cursor-grabbing",
             )}
           >

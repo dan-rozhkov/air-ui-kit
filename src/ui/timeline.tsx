@@ -126,7 +126,7 @@ export function TimelineItem({
       {details ? (
         <Collapsible className="col-span-2 col-start-2 grid justify-items-start gap-1">
           <CollapsibleTrigger className="group/toggle -ml-1 flex h-row items-center gap-0.5 rounded-sm pr-1.5 text-xs text-muted outline-none hover:bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-focus">
-            <ChevronRightIcon className="transition-transform duration-100 group-data-open/toggle:rotate-90 motion-reduce:transition-none" />
+            <ChevronRightIcon className="group-data-open/toggle:rotate-90" />
             {detailsLabel}
           </CollapsibleTrigger>
           <CollapsiblePanel className="w-full">

@@ -111,7 +111,7 @@ export function PermissionRequest({
                   focusRing,
                 )}
               >
-                <ChevronRightIcon className="transition-transform group-data-open:rotate-90 motion-reduce:transition-none" />
+                <ChevronRightIcon className="group-data-open:rotate-90" />
                 Show full command
               </CollapsibleTrigger>
             ) : null}

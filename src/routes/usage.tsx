@@ -83,7 +83,7 @@ const dateLabel = (iso: string) =>
   });
 
 const roundButton = cn(
-  "grid size-control shrink-0 place-items-center rounded-full bg-hover text-fg transition-colors hover:bg-pressed motion-reduce:transition-none",
+  "grid size-control shrink-0 place-items-center rounded-full bg-hover text-fg hover:bg-pressed",
   focusRing,
 );
 
@@ -472,12 +472,7 @@ function Consumption({
                   focusRing,
                 )}
               >
-                <ChevronRightIcon
-                  className={cn(
-                    "transition-transform motion-reduce:transition-none",
-                    open && "rotate-90",
-                  )}
-                />
+                <ChevronRightIcon className={cn(open && "rotate-90")} />
               </button>
             ) : (
               <span aria-hidden="true" className="w-4 shrink-0" />

@@ -28,11 +28,8 @@ export function Toaster() {
           className={cn(
             "group absolute inset-x-0 bottom-0 z-[calc(100-var(--toast-index))] h-(--toast-height) overflow-hidden rounded-lg border border-popup-border bg-popup shadow-lg select-none",
             "[--y:calc(var(--toast-index)*-8px)] translate-x-(--toast-swipe-x,0px) translate-y-[calc(var(--y)+var(--toast-swipe-y,0px))] scale-[calc(1-var(--toast-index)*0.04)]",
-            "transition-[translate,scale,opacity,height] duration-300 ease-out",
             "not-data-front:not-data-expanded:h-(--toast-front-height)",
             "data-expanded:scale-100 data-expanded:[--y:calc(-1*(var(--toast-offset)+var(--toast-index)*8px))]",
-            "data-starting-style:transition-none data-starting-style:data-front:[--y:100%]",
-            "data-ending-style:opacity-0 data-swiping:transition-none motion-reduce:transition-opacity",
           )}
         >
           <div className="flex items-start gap-2.5 p-4 pr-10">

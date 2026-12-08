@@ -23,7 +23,7 @@ export function ResizableHandle(
   return (
     <SdkResizableHandle
       className={cn(
-        "relative shrink-0 bg-separator outline-none transition-colors duration-100",
+        "relative shrink-0 bg-separator outline-none",
         "data-[orientation=horizontal]:w-px data-[orientation=vertical]:h-px",
         "data-hovering:bg-accent data-dragging:bg-accent focus-visible:bg-focus",
       )}

@@ -30,7 +30,7 @@ export function buttonClass({
 }) {
   return cn(
     "inline-flex h-control shrink-0 items-center justify-center gap-1.5 rounded-md border text-sm whitespace-nowrap select-none",
-    "transition-colors duration-100 data-disabled:pointer-events-none data-disabled:opacity-40",
+    "data-disabled:pointer-events-none data-disabled:opacity-40",
     "data-pending:cursor-progress [&_svg]:shrink-0",
     icon ? "w-control px-0" : "min-w-18 px-3.5",
     variants[variant],

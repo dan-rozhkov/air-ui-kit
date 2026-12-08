@@ -23,7 +23,7 @@ export function Tooltip({ children, content, shortcut, side = "bottom" }: Toolti
       <TooltipContent
         side={side}
         sideOffset={6}
-        className="z-50 flex items-center gap-2 rounded-md border border-tooltip-border bg-tooltip px-2.5 py-1.5 text-sm text-tooltip-fg shadow-md transition-opacity duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0"
+        className="z-50 flex items-center gap-2 rounded-md border border-tooltip-border bg-tooltip px-2.5 py-1.5 text-sm text-tooltip-fg shadow-md"
       >
         {content}
         {shortcut ? <TooltipShortcut className="text-tooltip-muted" /> : null}

@@ -15,12 +15,10 @@ import { CloseIcon } from "./icons";
 export { DialogTrigger };
 export const Dialog = SdkDialog;
 
-export const backdropClass =
-  "fixed inset-0 z-40 bg-black/40 transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none";
+export const backdropClass = "fixed inset-0 z-40 bg-black/40";
 
 export const dialogBox = cn(
   "fixed inset-0 z-50 m-auto flex h-fit max-h-[85dvh] flex-col rounded-lg border border-popup-border bg-panel text-fg shadow-2xl outline-none",
-  "transition-[opacity,scale] duration-150 data-starting-style:scale-98 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none",
 );
 
 type DialogContentProps = {

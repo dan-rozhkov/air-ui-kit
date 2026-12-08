@@ -14,13 +14,13 @@ export function Switch({ children, description, className, ...props }: SwitchPro
   const control = (
     <SdkSwitch
       className={cn(
-        "relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-border transition-colors duration-150",
-        "data-checked:bg-accent data-disabled:opacity-40 motion-reduce:transition-none",
+        "relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-border",
+        "data-checked:bg-accent data-disabled:opacity-40",
         focusRing,
       )}
       {...props}
     >
-      <SwitchThumb className="size-3 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform duration-150 data-checked:translate-x-3.5 motion-reduce:transition-none" />
+      <SwitchThumb className="size-3 translate-x-0.5 rounded-full bg-white shadow-sm data-checked:translate-x-3.5" />
     </SdkSwitch>
   );
   if (!children) return control;

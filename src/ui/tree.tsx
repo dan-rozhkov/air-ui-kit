@@ -55,7 +55,7 @@ function Rows({ items }: { items: TreeNode[] }) {
         )}
       >
         {item.children ? (
-          <TreeItemIndicator className="flex text-muted transition-transform duration-100 data-expanded:rotate-90 motion-reduce:transition-none">
+          <TreeItemIndicator className="flex text-muted data-expanded:rotate-90">
             <ChevronRightIcon />
           </TreeItemIndicator>
         ) : (

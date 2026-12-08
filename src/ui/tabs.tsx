@@ -39,11 +39,11 @@ export function TabsList({
       {...props}
     >
       {variant === "pill" ? (
-        <TabsIndicator className="absolute top-(--active-tab-top) left-(--active-tab-left) h-(--active-tab-height) w-(--active-tab-width) rounded-sm bg-hover not-data-visible:hidden data-[activation-direction=none]:transition-none transition-[left,width] duration-150 motion-reduce:transition-none" />
+        <TabsIndicator className="absolute top-(--active-tab-top) left-(--active-tab-left) h-(--active-tab-height) w-(--active-tab-width) rounded-sm bg-hover not-data-visible:hidden" />
       ) : null}
       {children}
       {variant === "line" ? (
-        <TabsIndicator className="absolute bottom-[-1px] left-(--active-tab-left) h-0.5 w-(--active-tab-width) rounded-full bg-accent transition-[left,width] duration-150 motion-reduce:transition-none" />
+        <TabsIndicator className="absolute bottom-[-1px] left-(--active-tab-left) h-0.5 w-(--active-tab-width) rounded-full bg-accent" />
       ) : null}
     </SdkTabsList>
   );

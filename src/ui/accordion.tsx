@@ -42,14 +42,14 @@ export function AccordionItem({ value, title, hint, children, disabled }: Accord
             focusRing,
           )}
         >
-          <ChevronRightIcon className="shrink-0 text-muted transition-transform duration-150 group-data-open:rotate-90 motion-reduce:transition-none" />
+          <ChevronRightIcon className="shrink-0 text-muted group-data-open:rotate-90" />
           <span className="truncate">{title}</span>
           {hint ? (
             <span className="ml-auto truncate pl-3 text-xs font-normal text-muted">{hint}</span>
           ) : null}
         </AccordionTrigger>
       </AccordionHeader>
-      <AccordionPanel className="h-(--accordion-panel-height) overflow-hidden transition-[height] duration-150 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
+      <AccordionPanel className="h-(--accordion-panel-height) overflow-hidden">
         <div className="grid gap-3 pt-1 pb-4 pl-5">{children}</div>
       </AccordionPanel>
     </SdkAccordionItem>

@@ -106,12 +106,12 @@ export function Terminal({ "aria-label": label, lines, prompt, className }: Term
           ) : null}
         </ScrollAreaContent>
       </ScrollAreaViewport>
-      <ScrollAreaScrollbar className="flex w-2.5 p-0.5 opacity-0 transition-opacity data-visible:opacity-100">
+      <ScrollAreaScrollbar className="flex w-2.5 p-0.5 opacity-0 data-visible:opacity-100">
         <ScrollAreaThumb className="w-full rounded-full bg-muted/40 hover:bg-muted/60" />
       </ScrollAreaScrollbar>
       <ScrollAreaScrollToEnd
         aria-label="Scroll to the latest output"
-        className="absolute right-3 bottom-3 grid size-7 place-items-center rounded-full border border-popup-border bg-popup text-muted shadow-md transition-opacity not-data-visible:pointer-events-none not-data-visible:opacity-0 hover:text-fg"
+        className="absolute right-3 bottom-3 grid size-7 place-items-center rounded-full border border-popup-border bg-popup text-muted shadow-md not-data-visible:pointer-events-none not-data-visible:opacity-0 hover:text-fg"
       >
         <ArrowDownIcon />
       </ScrollAreaScrollToEnd>

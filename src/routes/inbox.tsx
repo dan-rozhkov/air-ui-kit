@@ -419,7 +419,7 @@ function InboxGroup({
           "focus-visible:-outline-offset-2",
         )}
       >
-        <ChevronRightIcon className="size-3.5 shrink-0 text-muted transition-transform duration-150 group-aria-expanded:rotate-90 motion-reduce:transition-none" />
+        <ChevronRightIcon className="size-3.5 shrink-0 text-muted group-aria-expanded:rotate-90" />
         <StatusIcon status={group.status} />
         <span className="font-medium">{group.label}</span>
         <span className="text-muted">{group.count}</span>

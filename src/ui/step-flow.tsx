@@ -67,7 +67,7 @@ export function Step({ icon, title, label, end, selected, onSelect, children }: 
     >
       <div
         data-selected={selected ? "" : undefined}
-        className="relative rounded-lg border border-border transition-colors duration-100 data-selected:border-focus data-selected:shadow-[0_0_0_1px_var(--color-focus)] motion-reduce:transition-none"
+        className="relative rounded-lg border border-border data-selected:border-focus data-selected:shadow-[0_0_0_1px_var(--color-focus)]"
       >
         <div className="flex h-[calc(var(--spacing-control)+10px)] items-center gap-2.5 px-2.5">
           <StepIcon>{icon}</StepIcon>
@@ -157,7 +157,7 @@ export function AddStep({
         type="button"
         onClick={onClick}
         className={cn(
-          "flex h-control w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-border text-sm text-muted transition-colors duration-100 hover:bg-hover hover:text-fg motion-reduce:transition-none",
+          "flex h-control w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-border text-sm text-muted hover:bg-hover hover:text-fg",
           focusRing,
         )}
       >

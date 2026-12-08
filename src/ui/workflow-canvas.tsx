@@ -347,7 +347,6 @@ export function WorkflowCanvas({
                 style={{ left, top, width: NODE_WIDTH }}
                 className={cn(
                   "absolute overflow-hidden rounded-lg border border-separator bg-card",
-                  "transition-[border-color,box-shadow] duration-100 motion-reduce:transition-none",
                   "data-selected:border-focus data-selected:shadow-[0_0_0_1px_var(--color-focus)]",
                 )}
               >
