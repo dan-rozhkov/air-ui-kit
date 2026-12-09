@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccordionRouteImport } from './routes/accordion'
 import { Route as AlertDialogRouteImport } from './routes/alert-dialog'
+import { Route as AppMapRouteImport } from './routes/app-map'
 import { Route as AvatarRouteImport } from './routes/avatar'
 import { Route as BadgeRouteImport } from './routes/badge'
 import { Route as BannerRouteImport } from './routes/banner'
@@ -77,6 +78,11 @@ const AccordionRoute = AccordionRouteImport.update({
 const AlertDialogRoute = AlertDialogRouteImport.update({
   id: '/alert-dialog',
   path: '/alert-dialog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppMapRoute = AppMapRouteImport.update({
+  id: '/app-map',
+  path: '/app-map',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AvatarRoute = AvatarRouteImport.update({
@@ -339,6 +345,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/accordion': typeof AccordionRoute
   '/alert-dialog': typeof AlertDialogRoute
+  '/app-map': typeof AppMapRoute
   '/avatar': typeof AvatarRoute
   '/badge': typeof BadgeRoute
   '/banner': typeof BannerRoute
@@ -395,6 +402,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/accordion': typeof AccordionRoute
   '/alert-dialog': typeof AlertDialogRoute
+  '/app-map': typeof AppMapRoute
   '/avatar': typeof AvatarRoute
   '/badge': typeof BadgeRoute
   '/banner': typeof BannerRoute
@@ -452,6 +460,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/accordion': typeof AccordionRoute
   '/alert-dialog': typeof AlertDialogRoute
+  '/app-map': typeof AppMapRoute
   '/avatar': typeof AvatarRoute
   '/badge': typeof BadgeRoute
   '/banner': typeof BannerRoute
@@ -510,6 +519,7 @@ export interface FileRouteTypes {
     | '/'
     | '/accordion'
     | '/alert-dialog'
+    | '/app-map'
     | '/avatar'
     | '/badge'
     | '/banner'
@@ -566,6 +576,7 @@ export interface FileRouteTypes {
     | '/'
     | '/accordion'
     | '/alert-dialog'
+    | '/app-map'
     | '/avatar'
     | '/badge'
     | '/banner'
@@ -622,6 +633,7 @@ export interface FileRouteTypes {
     | '/'
     | '/accordion'
     | '/alert-dialog'
+    | '/app-map'
     | '/avatar'
     | '/badge'
     | '/banner'
@@ -679,6 +691,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccordionRoute: typeof AccordionRoute
   AlertDialogRoute: typeof AlertDialogRoute
+  AppMapRoute: typeof AppMapRoute
   AvatarRoute: typeof AvatarRoute
   BadgeRoute: typeof BadgeRoute
   BannerRoute: typeof BannerRoute
@@ -753,6 +766,13 @@ declare module '@tanstack/react-router' {
       path: '/alert-dialog'
       fullPath: '/alert-dialog'
       preLoaderRoute: typeof AlertDialogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app-map': {
+      id: '/app-map'
+      path: '/app-map'
+      fullPath: '/app-map'
+      preLoaderRoute: typeof AppMapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/avatar': {
@@ -1119,6 +1139,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccordionRoute: AccordionRoute,
   AlertDialogRoute: AlertDialogRoute,
+  AppMapRoute: AppMapRoute,
   AvatarRoute: AvatarRoute,
   BadgeRoute: BadgeRoute,
   BannerRoute: BannerRoute,

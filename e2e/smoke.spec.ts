@@ -70,6 +70,7 @@ test("sidebar opens every component page", async ({ page }) => {
     "Review screen",
     "Code review screen",
     "Pull request screen",
+    "App map screen",
     "Project overview screen",
     "Routine screen",
     "Routine draft screen",
@@ -1080,6 +1081,7 @@ test("every screen has the same rail, marks its view and links each view", async
     ["/routine-draft", "Tasks"],
     ["/workflows", "Workflows"],
     ["/overview", "Projects"],
+    ["/app-map", "Projects"],
     ["/routines", "Routines"],
     ["/usage", "Usage"],
   ];
@@ -1120,6 +1122,41 @@ test("every screen has the same rail, marks its view and links each view", async
     await expect(page).toHaveURL(/\/workflows\?frame=1$/);
     await expect(page.getByTestId("workflow-screen")).toBeVisible();
   }
+});
+
+test("app map screen lays out both apps and opens a screen's details", async ({ page }) => {
+  await page.goto("/app-map?frame=1");
+  const map = page.getByRole("region", { name: "App map" });
+  const canvas = map.getByRole("application", { name: /Map of Buddy/ });
+  // ELK lays the map out after the first render.
+  await expect(canvas.getByRole("button", { name: /^Remaining budget/ })).toBeVisible();
+  await expect(map).toContainText("15 screens · 10 runs");
+  await expect(map.getByRole("list", { name: "Areas" })).toContainText("Budget");
+
+  // The screen with a bug opens first: its bug, transitions and tests.
+  const details = page.getByRole("region", { name: "Screen" });
+  await expect(details.getByRole("heading", { level: 2 })).toHaveText("Remaining budget");
+  await expect(details.getByRole("region", { name: "Bugs" })).toContainText("last month");
+  await details.getByRole("radio", { name: /^In/ }).click();
+  await details.getByRole("button", { name: /Budget plan/ }).click();
+  await expect(details.getByRole("heading", { level: 2 })).toHaveText("Budget plan");
+
+  // A screen on the map opens from the keyboard, even when it is off the visible canvas.
+  await canvas.getByRole("button", { name: /^Overview, Overview/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(details.getByRole("heading", { level: 2 })).toHaveText("Overview");
+  const zoom = canvas.getByLabel("Zoom level");
+  const before = await zoom.textContent();
+  await canvas.getByRole("button", { name: "Zoom in" }).click();
+  await expect(zoom).not.toHaveText(before ?? "");
+
+  // The desktop app: wide captures, its own areas.
+  await map.getByRole("button", { name: "App: Buddy" }).click();
+  await page.getByRole("menuitem", { name: /Origin/ }).click();
+  await expect(map).toContainText("18 screens · 7 runs");
+  await expect(details.getByRole("heading", { level: 2 })).toHaveText("Transactions");
+  await details.getByRole("button", { name: "Close screen" }).click();
+  await expect(details).toHaveCount(0);
 });
 
 test("pull request screen shows the merged PR across its tabs", async ({ page }) => {
