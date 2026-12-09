@@ -77,7 +77,7 @@ function Spinner({ className }: { className?: string }) {
     <span
       aria-hidden="true"
       className={cn(
-        "inline-block size-3.5 shrink-0 animate-spin rounded-full border-[1.5px] border-current border-t-transparent motion-reduce:animate-none",
+        "inline-block size-3.5 shrink-0 animate-spin rounded-full border-[1.5px] border-fg border-t-transparent motion-reduce:animate-none",
         className,
       )}
     />
@@ -155,7 +155,7 @@ function TaskLine({ stage }: { stage: PrStage }) {
         <AgentMark name="Claude" className="size-5" />
         {status.text}
         {status.busy ? (
-          <Spinner className="size-3 text-muted" />
+          <Spinner className="size-3" />
         ) : (
           <span className="grid size-3.5 place-items-center rounded-full bg-success text-panel">
             <CheckIcon className="size-2.5" strokeWidth="2.4" />
@@ -203,7 +203,7 @@ function CheckMark({ state }: { state: CheckState }) {
   if (state === "running")
     return (
       <span className="grid size-4 place-items-center">
-        <Spinner className="size-3 text-status-progress" />
+        <Spinner className="size-3" />
         <span className="sr-only">Running</span>
       </span>
     );
@@ -214,11 +214,7 @@ function ChecksSummary({ stage }: { stage: PrStage }) {
   const [icon, title, detail] = !reached(stage, "ci")
     ? [<StatusIcon key="q" status="queued" />, "Checks queued", "start after QA"]
     : stage === "ci"
-      ? [
-          <Spinner key="s" className="size-3.5 text-status-progress" />,
-          "Checks running",
-          "8 of 9 passed",
-        ]
+      ? [<Spinner key="s" className="size-3.5" />, "Checks running", "8 of 9 passed"]
       : stage === "failed"
         ? [<ErrorIcon key="e" className="text-error" />, "1 check failed", "8 of 9 passed"]
         : [<StatusIcon key="d" status="done" />, "All checks passed", "9 of 9"];
@@ -280,7 +276,7 @@ function FixThread({ stage }: { stage: PrStage }) {
       <h3 className="flex h-8 items-center gap-2 text-sm">
         <WrenchIcon className="text-muted" />
         <span className="font-medium">Auto-fix thread</span>
-        <Badge tone={fixed ? "success" : "warning"} busy={!fixed} className="ml-auto">
+        <Badge tone={fixed ? "success" : "neutral"} busy={!fixed} className="ml-auto">
           {fixed ? "Fixed" : "Fixing"}
         </Badge>
       </h3>

@@ -33,7 +33,7 @@ export function Badge({ tone = "neutral", busy, children, className }: BadgeProp
       {busy ? (
         <span
           aria-hidden="true"
-          className="size-2.5 animate-spin rounded-full border-[1.5px] border-current border-t-transparent motion-reduce:animate-none"
+          className="size-2.5 animate-spin rounded-full border-[1.5px] border-fg border-t-transparent motion-reduce:animate-none"
         />
       ) : null}
       {children}
