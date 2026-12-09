@@ -238,15 +238,25 @@
   --banner-error-border: var(--red-8);
 }
 
-/* Chart series, in fixed order: blue, orange, teal, purple, green, all palette steps.
-   Both themes pass the dataviz palette checks (lightness band, chroma, colour-blind
-   separation, 3:1 against the panel). Status colours stay out of series. */
+/* Air accents: the saturated blue, orange and purple of the Air site's charts. The
+   Int UI dark ramps have no step this vivid, so the dark theme adds these three to its
+   palette. */
 :root,
 [data-theme="dark"] {
-  --chart-1: var(--blue-7);
-  --chart-2: var(--orange-5);
+  --air-blue: #447be3;
+  --air-orange: #ff6100;
+  --air-purple: #9565ff;
+}
+
+/* Chart series, in fixed order: blue, orange, teal, purple, green. Both themes pass the
+   dataviz palette checks (lightness band, chroma, colour-blind separation, 3:1 against
+   the panel). Status colours stay out of series. */
+:root,
+[data-theme="dark"] {
+  --chart-1: var(--air-blue);
+  --chart-2: var(--air-orange);
   --chart-3: var(--teal-7);
-  --chart-4: var(--purple-8);
+  --chart-4: var(--air-purple);
   --chart-5: var(--green-7);
   --chart-grid: var(--gray-3);
 }
@@ -259,11 +269,11 @@
   --chart-grid: var(--gray-12);
 }
 
-/* Work status colours: their own steps, kept apart from the chart series. */
+/* Work status colours: their own tokens, kept apart from the chart series. */
 :root,
 [data-theme="dark"] {
-  --status-progress: var(--orange-6);
-  --status-review: var(--purple-8);
+  --status-progress: var(--air-orange);
+  --status-review: var(--air-purple);
 }
 [data-theme="light"] {
   --status-progress: var(--orange-4);
