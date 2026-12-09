@@ -13,7 +13,7 @@ import { Tree, type TreeNode } from "@/ui/tree";
 
 // A task's changes, as the Changes tool shows them in the agent chat: the totals and
 // the diff mode on top, the changed files, then the diff of the open file. The pull
-// request screen shows the same panel with the files as a folder tree.
+// request screen shows the same panel with the files as a folder tree in a left column.
 
 /** Added and removed line counts, in the diff colours. */
 export function Counts({ added, removed }: { added: number; removed: number }) {
@@ -107,36 +107,53 @@ export function ChangesPanel({
         />
       </div>
       {tree ? (
-        <Tree
-          aria-label="Changed files"
-          items={items}
-          defaultExpanded={folderValues(items)}
-          defaultValue={defaultFile}
-          onAction={(value) => {
-            if (!value.endsWith("/")) setFile(value);
-          }}
-          className="px-1.5"
-        />
+        // Two columns, as in Code review: the tree at its 320px width, the open file's diff beside it.
+        <div className="flex min-h-0 flex-1 border-t border-separator">
+          <div className="w-[320px] shrink-0 overflow-auto border-r border-separator px-[calc(var(--spacing-pad)-4px)] py-1.5">
+            <Tree
+              aria-label="Changed files"
+              items={items}
+              defaultExpanded={folderValues(items)}
+              defaultValue={defaultFile}
+              onAction={(value) => {
+                if (!value.endsWith("/")) setFile(value);
+              }}
+            />
+          </div>
+          <div className="min-h-0 min-w-0 flex-1 overflow-auto">
+            <DiffView
+              key={file}
+              path={file}
+              hunks={diffs[file] ?? []}
+              mode={mode}
+              language={diffLanguage(file)}
+              defaultNotes={notes?.[file] ?? []}
+              className="rounded-none border-0"
+            />
+          </div>
+        </div>
       ) : (
-        <ChangesList
-          aria-label="Changed files"
-          files={files}
-          value={file}
-          onValueChange={setFile}
-          className="px-inset"
-        />
+        <>
+          <ChangesList
+            aria-label="Changed files"
+            files={files}
+            value={file}
+            onValueChange={setFile}
+            className="px-inset"
+          />
+          <div className="mt-2 min-h-0 flex-1 overflow-auto border-t border-separator">
+            <DiffView
+              key={file}
+              path={file}
+              hunks={diffs[file] ?? []}
+              mode={mode}
+              language={diffLanguage(file)}
+              defaultNotes={notes?.[file] ?? []}
+              className="rounded-none border-0"
+            />
+          </div>
+        </>
       )}
-      <div className="mt-2 min-h-0 flex-1 overflow-auto border-t border-separator">
-        <DiffView
-          key={file}
-          path={file}
-          hunks={diffs[file] ?? []}
-          mode={mode}
-          language={diffLanguage(file)}
-          defaultNotes={notes?.[file] ?? []}
-          className="rounded-none border-0"
-        />
-      </div>
     </div>
   );
 }
