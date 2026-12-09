@@ -26,7 +26,6 @@ import { ScreenPage } from "@/catalog/screen";
 import { Avatar } from "@/ui/avatar";
 import { Badge, type BadgeTone } from "@/ui/badge";
 import { Button } from "@/ui/button";
-import { chipButtonClass } from "@/ui/chip";
 import { type CodeLanguage, kindClass, tokenize } from "@/ui/code-block";
 import { cn, focusRing } from "@/ui/cn";
 import {
@@ -103,7 +102,7 @@ function Lines({ added, removed }: { added: number; removed?: number }) {
 
 function PrHeader({ merged }: { merged: boolean }) {
   return (
-    <header className="flex h-10 shrink-0 items-center gap-2 border-b border-separator pr-1.5 pl-pad">
+    <header className="flex h-12 shrink-0 items-center gap-2 pr-1.5 pl-pad">
       <Badge tone={merged ? "info" : "success"} className="[&_svg]:size-3">
         {merged ? <MergeIcon /> : <PullRequestIcon />}
         {merged ? "Merged" : "Open"}
@@ -116,10 +115,10 @@ function PrHeader({ merged }: { merged: boolean }) {
         <span className="font-mono">{pr.base}</span>
       </span>
       <span className="ml-auto flex items-center gap-1">
-        <button type="button" className={cn(chipButtonClass, "rounded-full px-2")}>
+        <Button variant="ghost">
           <PlayIcon />
           Preview
-        </button>
+        </Button>
         <Toolbar aria-label="Pull request actions">
           <Tooltip content="Open on GitHub">
             <ToolbarButton aria-label="Open on GitHub">
@@ -147,7 +146,7 @@ const statusLine: Record<PrStage, { text: string; busy?: boolean }> = {
 function TaskLine({ stage }: { stage: PrStage }) {
   const status = statusLine[stage];
   return (
-    <div className="flex h-11 shrink-0 items-center gap-2 px-pad">
+    <div className="flex shrink-0 items-center gap-2 px-pad pb-2">
       <span className="truncate text-sm">{pr.task}</span>
       <output
         aria-label="Agent status"
@@ -169,51 +168,16 @@ function TaskLine({ stage }: { stage: PrStage }) {
 
 // ---------- Tabs ----------
 
-/** The small count after a tab's name; `tone` colours it, `icon` leads it. */
-function TabCount({
-  children,
-  tone,
-  icon,
-}: {
-  children: ReactNode;
-  tone?: "warning" | "error" | "success";
-  icon?: ReactNode;
-}) {
-  return (
-    <span
-      className={cn(
-        "ml-1.5 inline-flex h-4.5 items-center gap-1 rounded-sm bg-hover px-1 text-xs font-medium tabular-nums",
-        tone === "warning" && "text-warning",
-        tone === "error" && "text-error",
-        tone === "success" && "text-success",
-        !tone && "text-muted",
-      )}
-    >
-      {icon}
-      {children}
-    </span>
-  );
+/** The count after a tab's name, as in Inbox. */
+function TabCount({ children }: { children: ReactNode }) {
+  return <span className="ml-1 text-muted tabular-nums">{children}</span>;
 }
 
+/** Overview counts the checks that passed; a failed one turns it red. */
 function OverviewCount({ stage }: { stage: PrStage }) {
-  if (stage === "ci")
-    return (
-      <TabCount tone="warning" icon={<Spinner className="size-2.5" />}>
-        8/9
-      </TabCount>
-    );
-  if (stage === "failed")
-    return (
-      <TabCount tone="error" icon={<ErrorIcon className="size-3" />}>
-        1
-      </TabCount>
-    );
-  if (reached(stage, "green"))
-    return (
-      <TabCount tone="success" icon={<CheckIcon className="size-3" strokeWidth="2" />}>
-        9
-      </TabCount>
-    );
+  if (stage === "ci") return <TabCount>8/9</TabCount>;
+  if (stage === "failed") return <span className="ml-1 text-error tabular-nums">8/9</span>;
+  if (reached(stage, "green")) return <TabCount>9/9</TabCount>;
   return null;
 }
 
@@ -271,7 +235,7 @@ function ChecksList({ stage }: { stage: PrStage }) {
   return (
     <section aria-label="Checks" className="grid min-w-0 content-start gap-1">
       <ChecksSummary stage={stage} />
-      <ul className="overflow-hidden rounded-md border border-separator">
+      <ul className="overflow-hidden rounded-lg border border-separator">
         {checks.map((check, i) => {
           const state = checkState(stage, i);
           return (
@@ -425,7 +389,7 @@ function ReadingGuide() {
         <span className="font-medium">Reading guide</span>
         <span className="text-xs text-muted">· start with the high-risk file</span>
       </h3>
-      <ol className="overflow-hidden rounded-md border border-separator">
+      <ol className="overflow-hidden rounded-lg border border-separator">
         {readingGuide.map((entry) => (
           <li key={entry.path} className="border-b border-separator last:border-b-0">
             <div className="flex h-row items-center gap-2 px-2.5">
@@ -464,7 +428,7 @@ function Overview({ stage }: { stage: PrStage }) {
     return (
       <div className="grid min-h-full grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-pad-lg">
         <ChecksList stage={stage} />
-        <div className="-my-pad border-l border-separator py-pad pl-pad-lg">
+        <div className="border-l border-separator pl-pad-lg">
           <FixThread stage={stage} />
         </div>
       </div>
@@ -483,7 +447,7 @@ function Changes() {
   const [selected, setSelected] = useState(prFiles[0]?.path);
   const file = prFiles.find((f) => f.path === selected) ?? prFiles[0];
   return (
-    <div className="-m-pad grid h-[calc(100%+2*var(--spacing-pad))] grid-cols-[260px_minmax(0,1fr)]">
+    <div className="grid h-full grid-cols-[260px_minmax(0,1fr)] overflow-hidden rounded-lg border border-separator">
       <ul
         aria-label="Changed files"
         className="grid min-w-0 content-start overflow-hidden gap-0.5 border-r border-separator p-1"
@@ -511,7 +475,7 @@ function Changes() {
       </ul>
       {file ? (
         <section aria-label={file.path} className="flex min-w-0 flex-col">
-          <h3 className="flex h-9 shrink-0 items-center border-b border-separator px-3 font-mono text-xs text-muted">
+          <h3 className="flex h-row shrink-0 items-center border-b border-separator px-2.5 font-mono text-xs text-muted">
             {file.path}
           </h3>
           <AddedLines
@@ -546,7 +510,7 @@ function PhoneCapture({ src, alt, at }: { src: string; alt: string; at: "top" | 
 function Shot({ label, icon, children }: { label: string; icon: ReactNode; children: ReactNode }) {
   return (
     <figure className="grid min-w-0 gap-1.5">
-      <div className="relative h-40 overflow-hidden rounded-md border border-separator bg-bg">
+      <div className="relative h-40 overflow-hidden rounded-lg border border-separator bg-bg">
         {children}
       </div>
       <figcaption className="flex items-center gap-1.5 text-xs text-muted [&_svg]:size-3.5 [&_svg]:shrink-0">
@@ -640,7 +604,7 @@ function Evidence({ stage }: { stage: PrStage }) {
         >
           <PhoneCapture src={errorShot} alt="Sign-in screen with an error message" at="top" />
           <Veil>
-            <span className="text-lg font-semibold">+{pr.captures - 5}</span>
+            <span className="text-sm font-medium">+{pr.captures - 5}</span>
           </Veil>
         </Shot>
       </li>
@@ -654,7 +618,7 @@ function Decisions({ stage }: { stage: PrStage }) {
   const decided = reached(stage, "approved");
   return (
     <section aria-label="Decisions" className="grid max-w-[720px] gap-2">
-      <article className="grid gap-1.5 rounded-md border border-separator p-pad">
+      <article className="grid gap-1.5 rounded-lg border border-separator p-pad">
         <header className="flex items-center gap-2">
           <h3 className="text-sm font-medium">Keep the email code when a device has no passkey</h3>
           <Badge tone={decided ? "success" : "warning"} className="ml-auto">
@@ -739,7 +703,7 @@ function Discussion({ stage, onMerge }: { stage: PrStage; onMerge: () => void })
       </ol>
       <section
         aria-label={merged ? "Merged" : "Merge"}
-        className="mt-auto flex items-center gap-3 rounded-md border border-separator p-pad"
+        className="mt-auto flex items-center gap-3 rounded-lg border border-separator p-pad"
       >
         {merged ? <MergeIcon className="text-status-review" /> : <StatusIcon status="done" />}
         <span className="grid">
@@ -766,7 +730,7 @@ function Discussion({ stage, onMerge }: { stage: PrStage; onMerge: () => void })
 
 function History({ stage, onStage }: { stage: PrStage; onStage: (stage: PrStage) => void }) {
   return (
-    <footer className="flex h-12 shrink-0 items-center gap-3 border-t border-separator px-pad">
+    <footer className="flex shrink-0 items-center gap-3 p-pad">
       <span className="text-xs text-muted">History</span>
       <SegmentedControl
         aria-label="PR history"
@@ -790,7 +754,7 @@ function PullRequestPanel() {
   const evidence = reached(stage, "evidence") ? pr.captures : 0;
   const decisions = reached(stage, "approved") ? 0 : 1;
   const comments = reached(stage, "approved") ? 3 : 0;
-  const panel = "min-h-0 flex-1 overflow-auto p-pad outline-none";
+  const panel = "min-h-0 flex-1 overflow-auto py-3 outline-none";
   return (
     <section
       aria-label="Pull request"
@@ -801,10 +765,10 @@ function PullRequestPanel() {
       <Tabs
         value={tab}
         onValueChange={(value) => setTab(value as Tab)}
-        className="mx-pad mb-pad flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
+        className="flex min-h-0 flex-1 flex-col px-pad"
       >
-        <div className="shrink-0 border-b border-separator p-2">
-          <TabsList variant="pill" aria-label="Pull request views">
+        <div className="shrink-0">
+          <TabsList aria-label="Pull request views">
             <TabsTab value="overview">
               Overview
               <OverviewCount stage={stage} />
