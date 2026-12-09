@@ -266,26 +266,60 @@ function RoutineFlow({ routine }: { routine: Routine }) {
         ))}
         <AddStep />
       </StepFlow>
-      <h3 className="mt-7 mb-2 text-sm font-medium">Request</h3>
-      <div className="rounded-lg border border-separator bg-card p-pad-lg">
+      <Widget
+        title="Request"
+        action={
+          <Tooltip content="Edit the request">
+            <button type="button" aria-label="Edit the request" className={widgetButton}>
+              <PencilIcon />
+            </button>
+          </Tooltip>
+        }
+        className="mt-7"
+      >
         <p className="text-sm text-pretty">
           When a new issue opens in shop-api, read the triage runbook and sort it. Clear fixes go to
           Junie as a draft PR, deeper problems to Codex to reproduce, and the rest get an answer.
           Tell Mira what you found.
         </p>
-        <Button variant="ghost" className="mt-2 -mb-1 -ml-2.5 min-w-0 gap-2 px-2.5 text-muted">
-          <PencilIcon />
-          Edit the request
-        </Button>
-      </div>
-      <section
-        aria-label="Runs this week"
-        className="mt-7 grid gap-4 rounded-lg border border-separator bg-card p-pad-lg"
-      >
-        <h3 className="-mt-1 text-sm font-medium">Runs this week</h3>
+      </Widget>
+      <Widget title="Runs this week" className="mt-4">
         <DayColumns aria-label="Runs per day this week" days={runsWeek} height={72} />
-      </section>
+      </Widget>
     </div>
+  );
+}
+
+const widgetButton = cn(
+  "grid size-control shrink-0 place-items-center rounded-full bg-hover text-fg hover:bg-pressed",
+  focusRing,
+);
+
+/** A block in the overview widgets' style: an outline on the panel, the title and its buttons on top. */
+function Widget({
+  title,
+  action,
+  children,
+  className,
+}: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section
+      aria-label={title}
+      className={cn("rounded-lg border border-separator p-pad-lg", className)}
+    >
+      <header className="-mt-1 mb-4 flex shrink-0 items-center gap-1">
+        <h3 className="mr-2 text-sm font-medium">{title}</h3>
+        {action ? (
+          <span className="-my-1 -mr-1.5 ml-auto flex items-center gap-1">{action}</span>
+        ) : null}
+      </header>
+      {children}
+    </section>
   );
 }
 
