@@ -7,17 +7,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { AgentMark, type AgentName } from "@/catalog/agents";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
+import { ChangesPanel } from "@/catalog/changes-panel";
 import {
-  type CheckState,
   checks,
   fixThread,
   guideSnippet,
-  type PrFile,
-  type PrStage,
   pr,
+  prChangedFiles,
+  prDiffs,
   prFiles,
-  prStages,
-  reached,
   readingGuide,
   type Risk,
   testResults,
@@ -27,9 +25,10 @@ import { Avatar } from "@/ui/avatar";
 import { Badge, type BadgeTone } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { type CodeLanguage, kindClass, tokenize } from "@/ui/code-block";
-import { cn, focusRing } from "@/ui/cn";
+import { cn } from "@/ui/cn";
 import {
   ArrowRightIcon,
+  BranchIcon,
   ArrowUpRightIcon,
   BookIcon,
   CheckIcon,
@@ -38,12 +37,10 @@ import {
   ImageIcon,
   MergeIcon,
   PlayIcon,
-  PullRequestIcon,
   RefreshIcon,
   VideoIcon,
   WrenchIcon,
 } from "@/ui/icons";
-import { SegmentedControl } from "@/ui/segmented";
 import { StatusIcon } from "@/ui/status-icon";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/ui/tabs";
 import { Toolbar, ToolbarButton } from "@/ui/toolbar";
@@ -51,38 +48,12 @@ import { Tooltip } from "@/ui/tooltip";
 
 export const Route = createFileRoute("/pull-request")({ component: PullRequestPage });
 
-// An agent's pull request followed from the first written file to the merge: the code,
-// the QA evidence, the CI checks with the auto-fix of a failed one, the reviewer's reading
-// guide and the discussion. The history strip at the bottom moves the PR through it.
+// An agent's pull request after the merge: the CI checks with the auto-fix of a failed
+// one, the reviewer's reading guide, the QA evidence, the code and the discussion.
 
 type Tab = "overview" | "evidence" | "decisions" | "changes" | "discussion";
 
-/** The tab each point in the history opens on. */
-const stageTab: Record<PrStage, Tab> = {
-  written: "changes",
-  evidence: "evidence",
-  ci: "overview",
-  failed: "overview",
-  green: "overview",
-  review: "overview",
-  approved: "discussion",
-  merged: "discussion",
-};
-
 const number = (value: number) => value.toLocaleString("en-US");
-
-/** A small ring that turns while work runs; still when motion is reduced. */
-function Spinner({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "inline-block size-3.5 shrink-0 animate-spin rounded-full border-[1.5px] border-fg border-t-transparent motion-reduce:animate-none",
-        className,
-      )}
-    />
-  );
-}
 
 /** A file path, a commit or an error name inside running text. */
 function Code({ children }: { children: ReactNode }) {
@@ -100,69 +71,52 @@ function Lines({ added, removed }: { added: number; removed?: number }) {
 
 // ---------- Header ----------
 
-function PrHeader({ merged }: { merged: boolean }) {
+/** The top bar, then the title as large as a task's in Tasks, then the task and its status. */
+function PrHeader() {
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 pr-1.5 pl-pad">
-      <Badge tone={merged ? "info" : "success"} className="[&_svg]:size-3">
-        {merged ? <MergeIcon /> : <PullRequestIcon />}
-        {merged ? "Merged" : "Open"}
-      </Badge>
-      <h2 className="truncate text-sm font-medium">
+    <header className="shrink-0 px-pad pt-3 pb-3">
+      <div className="-mr-1.5 flex h-control items-center gap-2 text-sm text-muted">
+        <Badge tone="info" className="[&_svg]:size-3">
+          <MergeIcon />
+          Merged
+        </Badge>
+        <span className="flex min-w-0 items-center gap-1">
+          <BranchIcon className="shrink-0" />
+          <span className="truncate">air/passkey-sign-in</span>
+          <ArrowRightIcon className="size-3 shrink-0" />
+          <span className="font-mono text-xs">{pr.base}</span>
+        </span>
+        <span className="ml-auto flex items-center gap-1 text-fg">
+          <Button variant="ghost">
+            <PlayIcon />
+            Preview
+          </Button>
+          <Toolbar aria-label="Pull request actions">
+            <Tooltip content="Open on GitHub">
+              <ToolbarButton aria-label="Open on GitHub">
+                <ArrowUpRightIcon strokeWidth="1" />
+              </ToolbarButton>
+            </Tooltip>
+          </Toolbar>
+        </span>
+      </div>
+      <h2 className="mt-2 text-lg font-semibold text-balance">
         PR #{pr.number}: {pr.title}
       </h2>
-      <span className="flex shrink-0 items-center gap-1 text-xs text-muted">
-        <ArrowRightIcon className="size-3" />
-        <span className="font-mono">{pr.base}</span>
-      </span>
-      <span className="ml-auto flex items-center gap-1">
-        <Button variant="ghost">
-          <PlayIcon />
-          Preview
-        </Button>
-        <Toolbar aria-label="Pull request actions">
-          <Tooltip content="Open on GitHub">
-            <ToolbarButton aria-label="Open on GitHub">
-              <ArrowUpRightIcon strokeWidth="1" />
-            </ToolbarButton>
-          </Tooltip>
-        </Toolbar>
-      </span>
-    </header>
-  );
-}
-
-/** What the agent is doing now, on the task's line. */
-const statusLine: Record<PrStage, { text: string; busy?: boolean }> = {
-  written: { text: `${pr.files} files written` },
-  evidence: { text: `${pr.captures} captures attached` },
-  ci: { text: "CI running", busy: true },
-  failed: { text: "Fixing a failed check", busy: true },
-  green: { text: "Checks green" },
-  review: { text: "Reviewing the diff", busy: true },
-  approved: { text: "Approved · ready to merge" },
-  merged: { text: "Merged into main" },
-};
-
-function TaskLine({ stage }: { stage: PrStage }) {
-  const status = statusLine[stage];
-  return (
-    <div className="flex shrink-0 items-center gap-2 px-pad pb-2">
-      <span className="truncate text-sm">{pr.task}</span>
-      <output
-        aria-label="Agent status"
-        className="ml-auto flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-hover pr-2 pl-0.5 text-xs"
-      >
-        <AgentMark name="Claude" className="size-5" />
-        {status.text}
-        {status.busy ? (
-          <Spinner className="size-3" />
-        ) : (
+      <div className="mt-1 flex items-center gap-2">
+        <span className="truncate text-sm text-muted">{pr.task}</span>
+        <output
+          aria-label="Agent status"
+          className="ml-auto flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-hover pr-2 pl-0.5 text-xs"
+        >
+          <AgentMark name="Claude" className="size-5" />
+          Merged into main
           <span className="grid size-3.5 place-items-center rounded-full bg-success text-panel">
             <CheckIcon className="size-2.5" strokeWidth="2.4" />
           </span>
-        )}
-      </output>
-    </div>
+        </output>
+      </div>
+    </header>
   );
 }
 
@@ -173,115 +127,46 @@ function TabCount({ children }: { children: ReactNode }) {
   return <span className="ml-1 text-muted tabular-nums">{children}</span>;
 }
 
-/** Overview counts the checks that passed; a failed one turns it red. */
-function OverviewCount({ stage }: { stage: PrStage }) {
-  if (stage === "ci") return <TabCount>8/9</TabCount>;
-  if (stage === "failed") return <span className="ml-1 text-error tabular-nums">8/9</span>;
-  if (reached(stage, "green")) return <TabCount>9/9</TabCount>;
-  return null;
-}
-
 // ---------- Overview: checks, auto-fix, reading guide ----------
 
-function checkState(stage: PrStage, index: number): CheckState {
-  if (!reached(stage, "ci")) return "queued";
-  if (index < checks.length - 1) return "passed";
-  if (stage === "ci") return "running";
-  if (stage === "failed") return "failed";
-  return "passed";
-}
-
-function CheckMark({ state }: { state: CheckState }) {
-  if (state === "passed") return <StatusIcon status="done" label="Passed" />;
-  if (state === "failed")
-    return (
-      <>
-        <ErrorIcon className="text-error" />
-        <span className="sr-only">Failed</span>
-      </>
-    );
-  if (state === "running")
-    return (
-      <span className="grid size-4 place-items-center">
-        <Spinner className="size-3" />
-        <span className="sr-only">Running</span>
-      </span>
-    );
-  return <StatusIcon status="queued" label="Queued" />;
-}
-
-function ChecksSummary({ stage }: { stage: PrStage }) {
-  const [icon, title, detail] = !reached(stage, "ci")
-    ? [<StatusIcon key="q" status="queued" />, "Checks queued", "start after QA"]
-    : stage === "ci"
-      ? [<Spinner key="s" className="size-3.5" />, "Checks running", "8 of 9 passed"]
-      : stage === "failed"
-        ? [<ErrorIcon key="e" className="text-error" />, "1 check failed", "8 of 9 passed"]
-        : [<StatusIcon key="d" status="done" />, "All checks passed", "9 of 9"];
-  return (
-    <h3 className="flex h-8 items-center gap-2 text-sm">
-      <span className="grid size-4 place-items-center">{icon}</span>
-      <span className="font-medium">{title}</span>
-      <span className="text-xs text-muted">{detail}</span>
-    </h3>
-  );
-}
-
-function ChecksList({ stage }: { stage: PrStage }) {
+function ChecksList() {
   return (
     <section aria-label="Checks" className="grid min-w-0 content-start gap-1">
-      <ChecksSummary stage={stage} />
+      <h3 className="flex h-8 items-center gap-2 text-sm">
+        <StatusIcon status="done" />
+        <span className="font-medium">All checks passed</span>
+        <span className="text-xs text-muted">9 of 9</span>
+      </h3>
       <ul className="overflow-hidden rounded-lg border border-separator">
-        {checks.map((check, i) => {
-          const state = checkState(stage, i);
-          return (
-            <li
-              key={check.name}
-              data-state={state}
-              className={cn(
-                "flex h-row items-center gap-2 border-b border-separator px-2.5 last:border-b-0",
-                state === "failed" && "bg-badge-error text-badge-error-fg",
-              )}
-            >
-              <CheckMark state={state} />
-              <span className="truncate text-sm">{check.name}</span>
-              <span
-                className={cn(
-                  "ml-auto font-mono text-xs text-muted tabular-nums",
-                  state === "failed" && "text-badge-error-fg",
-                )}
-              >
-                {state === "running"
-                  ? "running"
-                  : state === "queued"
-                    ? "queued"
-                    : state === "failed"
-                      ? "3m 02s"
-                      : check.time}
-              </span>
-            </li>
-          );
-        })}
+        {checks.map((check) => (
+          <li
+            key={check.name}
+            data-state="passed"
+            className="flex h-10 items-center gap-2.5 border-b border-separator px-3 last:border-b-0"
+          >
+            <StatusIcon status="done" label="Passed" />
+            <span className="truncate text-sm">{check.name}</span>
+            <span className="ml-auto font-mono text-xs text-muted tabular-nums">{check.time}</span>
+          </li>
+        ))}
       </ul>
       <p className="mt-1 text-xs text-muted">All required for merge, set in .air/config.yml</p>
     </section>
   );
 }
 
-function FixThread({ stage }: { stage: PrStage }) {
-  const fixed = reached(stage, "green");
-  const steps = fixed ? fixThread : fixThread.slice(0, 3);
+function FixThread() {
   return (
     <section aria-label="Auto-fix thread" className="grid min-w-0 content-start gap-2">
       <h3 className="flex h-8 items-center gap-2 text-sm">
         <WrenchIcon className="text-muted" />
         <span className="font-medium">Auto-fix thread</span>
-        <Badge tone={fixed ? "success" : "neutral"} busy={!fixed} className="ml-auto">
-          {fixed ? "Fixed" : "Fixing"}
+        <Badge tone="success" className="ml-auto">
+          Fixed
         </Badge>
       </h3>
       <ol className="grid gap-3">
-        {steps.map((step) => (
+        {fixThread.map((step) => (
           <li
             key={step.kind}
             className="grid grid-cols-[20px_minmax(0,1fr)] gap-2 text-sm leading-relaxed"
@@ -418,70 +303,16 @@ function ReadingGuide() {
   );
 }
 
-function Overview({ stage }: { stage: PrStage }) {
-  if (reached(stage, "review")) return <ReadingGuide />;
-  if (stage === "failed" || stage === "green")
-    return (
-      <div className="grid min-h-full grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-pad-lg">
-        <ChecksList stage={stage} />
+function Overview() {
+  return (
+    <div className="grid gap-pad-lg">
+      <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-pad-lg">
+        <ChecksList />
         <div className="border-l border-separator pl-pad-lg">
-          <FixThread stage={stage} />
+          <FixThread />
         </div>
       </div>
-    );
-  return <ChecksList stage={stage} />;
-}
-
-// ---------- Changes ----------
-
-function languageOf(file: PrFile): CodeLanguage {
-  if (file.path.endsWith(".kt") || file.path.endsWith(".swift")) return "kotlin";
-  return "ts";
-}
-
-function Changes() {
-  const [selected, setSelected] = useState(prFiles[0]?.path);
-  const file = prFiles.find((f) => f.path === selected) ?? prFiles[0];
-  return (
-    <div className="grid h-full grid-cols-[260px_minmax(0,1fr)] overflow-hidden rounded-lg border border-separator">
-      <ul
-        aria-label="Changed files"
-        className="grid min-w-0 content-start overflow-hidden gap-0.5 border-r border-separator p-1"
-      >
-        {prFiles.map((f) => (
-          <li key={f.path} className="min-w-0">
-            <button
-              type="button"
-              aria-pressed={f.path === file?.path}
-              title={f.path}
-              onClick={() => setSelected(f.path)}
-              className={cn(
-                "flex h-row w-full items-center gap-2 rounded-sm px-2 text-left text-xs hover:bg-hover aria-pressed:bg-selection",
-                focusRing,
-              )}
-            >
-              <FileIcon className="shrink-0 text-muted" />
-              <span className="min-w-0 truncate font-mono">{f.short}</span>
-              <span className="ml-auto shrink-0">
-                <Lines added={f.added} />
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {file ? (
-        <section aria-label={file.path} className="flex min-w-0 flex-col">
-          <h3 className="flex h-row shrink-0 items-center border-b border-separator px-2.5 font-mono text-xs text-muted">
-            {file.path}
-          </h3>
-          <AddedLines
-            start={file.start}
-            lines={file.lines}
-            language={languageOf(file)}
-            className="min-h-0 flex-1 py-1"
-          />
-        </section>
-      ) : null}
+      <ReadingGuide />
     </div>
   );
 }
@@ -496,7 +327,7 @@ function PhoneCapture({ src, alt, at }: { src: string; alt: string; at: "top" | 
       alt={alt}
       loading="lazy"
       className={cn(
-        "absolute left-1/2 w-[120px] -translate-x-1/2 border border-popup-border",
+        "absolute left-1/2 w-[132px] -translate-x-1/2 border border-popup-border",
         at === "top" ? "top-3 rounded-t-[14px]" : "bottom-3 rounded-b-[14px]",
       )}
     />
@@ -506,7 +337,7 @@ function PhoneCapture({ src, alt, at }: { src: string; alt: string; at: "top" | 
 function Shot({ label, icon, children }: { label: string; icon: ReactNode; children: ReactNode }) {
   return (
     <figure className="grid min-w-0 gap-1.5">
-      <div className="relative h-40 overflow-hidden rounded-lg border border-separator bg-bg">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-separator bg-bg">
         {children}
       </div>
       <figcaption className="flex items-center gap-1.5 text-xs text-muted [&_svg]:size-3.5 [&_svg]:shrink-0">
@@ -526,13 +357,7 @@ function Veil({ children }: { children: ReactNode }) {
   );
 }
 
-function Evidence({ stage }: { stage: PrStage }) {
-  if (!reached(stage, "evidence"))
-    return (
-      <p className="grid h-full place-items-center text-sm text-muted">
-        QA attaches captures once the code is written.
-      </p>
-    );
+function Evidence() {
   return (
     <ul aria-label="Captures" className="grid grid-cols-3 gap-x-3 gap-y-4">
       <li>
@@ -610,26 +435,23 @@ function Evidence({ stage }: { stage: PrStage }) {
 
 // ---------- Decisions ----------
 
-function Decisions({ stage }: { stage: PrStage }) {
-  const decided = reached(stage, "approved");
+function Decisions() {
   return (
     <section aria-label="Decisions" className="grid max-w-[720px] gap-2">
       <article className="grid gap-1.5 rounded-lg border border-separator p-pad">
         <header className="flex items-center gap-2">
           <h3 className="text-sm font-medium">Keep the email code when a device has no passkey</h3>
-          <Badge tone={decided ? "success" : "warning"} className="ml-auto">
-            {decided ? "Decided" : "Waiting on you"}
+          <Badge tone="success" className="ml-auto">
+            Decided
           </Badge>
         </header>
         <p className="text-sm text-pretty text-muted">
           The spec didn't say what happens when a saved passkey is gone. The coder kept the
           six-digit email code as the fallback on every platform rather than the old password form.
         </p>
-        {decided ? (
-          <p className="flex items-center gap-1.5 text-xs text-muted">
-            <Avatar name={pr.approver} size="sm" /> {pr.approver} agreed · 6 min ago
-          </p>
-        ) : null}
+        <p className="flex items-center gap-1.5 text-xs text-muted">
+          <Avatar name={pr.approver} size="sm" /> {pr.approver} agreed · 6 min ago
+        </p>
       </article>
     </section>
   );
@@ -663,14 +485,7 @@ function Message({
   );
 }
 
-function Discussion({ stage, onMerge }: { stage: PrStage; onMerge: () => void }) {
-  if (!reached(stage, "approved"))
-    return (
-      <p className="grid h-full place-items-center text-sm text-muted">
-        No comments yet. The reviewer posts here when the review is done.
-      </p>
-    );
-  const merged = stage === "merged";
+function Discussion() {
   return (
     <div className="flex h-full flex-col gap-4">
       <ol aria-label="Comments" className="grid gap-4">
@@ -698,112 +513,82 @@ function Discussion({ stage, onMerge }: { stage: PrStage; onMerge: () => void })
         </li>
       </ol>
       <section
-        aria-label={merged ? "Merged" : "Merge"}
+        aria-label="Merged"
         className="mt-auto flex items-center gap-3 rounded-lg border border-separator p-pad"
       >
-        {merged ? <MergeIcon className="text-status-review" /> : <StatusIcon status="done" />}
+        <MergeIcon className="text-status-review" />
         <span className="grid">
-          <span className="text-sm font-medium">
-            {merged ? "Merged into main" : "Ready to merge"}
-          </span>
+          <span className="text-sm font-medium">Merged into main</span>
           <span className="text-xs text-muted">
-            {merged
-              ? `${pr.approver} merged ${pr.followUp} on GitHub · squash`
-              : "9 of 9 checks · 1 approval"}
+            {pr.approver} merged {pr.followUp} on GitHub · squash
           </span>
         </span>
-        {merged ? null : (
-          <Button variant="primary" className="ml-auto" onClick={onMerge}>
-            Merge
-          </Button>
-        )}
       </section>
     </div>
-  );
-}
-
-// ---------- History ----------
-
-function History({ stage, onStage }: { stage: PrStage; onStage: (stage: PrStage) => void }) {
-  return (
-    <footer className="flex shrink-0 items-center gap-3 p-pad">
-      <span className="text-xs text-muted">History</span>
-      <SegmentedControl
-        aria-label="PR history"
-        value={stage}
-        onValueChange={(value) => onStage(value as PrStage)}
-        options={prStages.map((s) => ({ value: s.value, label: s.label }))}
-      />
-    </footer>
   );
 }
 
 // ---------- Screen ----------
 
 function PullRequestPanel() {
-  const [stage, setStage] = useState<PrStage>("written");
-  const [tab, setTab] = useState<Tab>(stageTab.written);
-  const moveTo = (next: PrStage) => {
-    setStage(next);
-    setTab(stageTab[next]);
-  };
-  const evidence = reached(stage, "evidence") ? pr.captures : 0;
-  const decisions = reached(stage, "approved") ? 0 : 1;
-  const comments = reached(stage, "approved") ? 3 : 0;
+  const [tab, setTab] = useState<Tab>("overview");
   const panel = "min-h-0 flex-1 overflow-auto py-3 outline-none";
   return (
     <section
       aria-label="Pull request"
       className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
     >
-      <PrHeader merged={stage === "merged"} />
-      <TaskLine stage={stage} />
+      <PrHeader />
       <Tabs
         value={tab}
         onValueChange={(value) => setTab(value as Tab)}
-        className="flex min-h-0 flex-1 flex-col px-pad"
+        className="flex min-h-0 flex-1 flex-col"
       >
-        <div className="shrink-0">
+        <div className="shrink-0 px-pad">
           <TabsList aria-label="Pull request views">
             <TabsTab value="overview">
               Overview
-              <OverviewCount stage={stage} />
+              <TabCount>9/9</TabCount>
             </TabsTab>
             <TabsTab value="evidence">
               Evidence
-              <TabCount>{evidence}</TabCount>
+              <TabCount>{pr.captures}</TabCount>
             </TabsTab>
             <TabsTab value="decisions">
               Decisions
-              <TabCount>{decisions}</TabCount>
+              <TabCount>0</TabCount>
             </TabsTab>
             <TabsTab value="changes">
               Changes
-              <TabCount>{pr.files}</TabCount>
+              <TabCount>{prFiles.length}</TabCount>
             </TabsTab>
             <TabsTab value="discussion">
               Discussion
-              <TabCount>{comments}</TabCount>
+              <TabCount>3</TabCount>
             </TabsTab>
           </TabsList>
         </div>
-        <TabsPanel value="overview" className={panel}>
-          <Overview stage={stage} />
+        <TabsPanel value="overview" className={cn(panel, "px-pad")}>
+          <Overview />
         </TabsPanel>
-        <TabsPanel value="evidence" className={panel}>
-          <Evidence stage={stage} />
+        <TabsPanel value="evidence" className={cn(panel, "px-pad")}>
+          <Evidence />
         </TabsPanel>
-        <TabsPanel value="decisions" className={panel}>
-          <Decisions stage={stage} />
+        <TabsPanel value="decisions" className={cn(panel, "px-pad")}>
+          <Decisions />
         </TabsPanel>
-        <TabsPanel value="changes" className={cn(panel, "overflow-hidden")}>
-          <Changes />
+        <TabsPanel value="changes" className="flex min-h-0 flex-1 flex-col pt-3 outline-none">
+          <ChangesPanel
+            files={prChangedFiles}
+            diffs={prDiffs}
+            defaultFile={prFiles[0]!.path}
+            tree
+          />
         </TabsPanel>
-        <TabsPanel value="discussion" className={panel}>
-          <Discussion stage={stage} onMerge={() => moveTo("merged")} />
+        <TabsPanel value="discussion" className={cn(panel, "px-pad")}>
+          <Discussion />
         </TabsPanel>
       </Tabs>
-      <History stage={stage} onStage={moveTo} />
     </section>
   );
 }

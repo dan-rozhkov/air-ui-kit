@@ -1,32 +1,13 @@
-// Sample data for the Pull request screen: one PR followed from the first written file
-// to the merge. The app, the people and the e-mail address are made up.
+import { type ChangedFile, type DiffHunk, fileDiff } from "@/ui/diff";
 
-/** The points in the PR's history the screen can show, in order. */
-export const prStages = [
-  { value: "written", label: "Written" },
-  { value: "evidence", label: "QA" },
-  { value: "ci", label: "CI" },
-  { value: "failed", label: "Failed" },
-  { value: "green", label: "Fixed" },
-  { value: "review", label: "Reviewed" },
-  { value: "approved", label: "Approved" },
-  { value: "merged", label: "Merged" },
-] as const;
-
-export type PrStage = (typeof prStages)[number]["value"];
-
-/** Whether `stage` is `from` or later. */
-export const reached = (stage: PrStage, from: PrStage) =>
-  prStages.findIndex((s) => s.value === stage) >= prStages.findIndex((s) => s.value === from);
+// Sample data for the Pull request screen: one merged PR with its checks, QA captures,
+// review and discussion. The app, the people and the e-mail address are made up.
 
 export const pr = {
   number: 496,
   title: "feat: passkey sign-in for web, iOS and Android",
   base: "main",
   task: "Let customers sign in with a passkey",
-  files: 23,
-  added: 1204,
-  removed: 87,
   captures: 48,
   fix: "5c2e91a",
   followUp: "7d1f0b3",
@@ -35,8 +16,6 @@ export const pr = {
   email: "ana@example.com",
   app: "Basket",
 } as const;
-
-export type CheckState = "queued" | "running" | "passed" | "failed";
 
 export type Check = { name: string; time: string };
 
@@ -240,3 +219,19 @@ export const testResults = `{
   "failed": 0,
   "p95_sign_in_ms": 840
 }`;
+
+/** The PR's files for the Changes panel. */
+export const prChangedFiles: ChangedFile[] = prFiles.map((f) => ({
+  path: f.path,
+  status: "modified",
+  added: f.added,
+  removed: f.removed,
+}));
+
+/** Each file's diff: the sample lines, with every fourth one new in this PR. */
+export const prDiffs: Record<string, DiffHunk[]> = Object.fromEntries(
+  prFiles.map((f) => [
+    f.path,
+    fileDiff(f.lines.filter((_, i) => i % 4 !== 1).join("\n"), f.lines.join("\n")),
+  ]),
+);

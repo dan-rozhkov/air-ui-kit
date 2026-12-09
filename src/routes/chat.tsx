@@ -3,6 +3,7 @@ import { ScreenLink, ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AirRail, type SideTool, SideToolbar } from "@/catalog/air-shell";
 import { changedFiles, diffs } from "@/catalog/changes";
+import { ChangesPanel } from "@/catalog/changes-panel";
 import { projectFiles } from "@/catalog/project";
 import { ExpandButton, type PanelWidth } from "@/catalog/work";
 import { ClaudeLogo, CodexLogo, GeminiLogo, JunieLogo } from "@/ui/agent-icons";
@@ -10,7 +11,7 @@ import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { cn, focusRing } from "@/ui/cn";
 import { CodeBlock } from "@/ui/code-block";
-import { ChangesList, DiffView, diffLanguage, diffStats } from "@/ui/diff";
+import { DiffView, diffLanguage, diffStats } from "@/ui/diff";
 import {
   BranchIcon,
   CheckIcon,
@@ -34,7 +35,6 @@ import { Input } from "@/ui/input";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/ui/menu";
 import { PermissionRequest } from "@/ui/permission";
 import { PromptInput, PromptMessage, type PromptTrigger } from "@/ui/prompt";
-import { SegmentedControl } from "@/ui/segmented";
 import { type Task, TaskList, type TaskStatus } from "@/ui/task-list";
 import { Terminal } from "@/ui/terminal";
 import { Timeline, TimelineItem } from "@/ui/timeline";
@@ -762,54 +762,22 @@ const commits = [
 ];
 
 function ChangesTool() {
-  const [file, setFile] = useState(DISCOUNT);
-  const [mode, setMode] = useState<"unified" | "split">("unified");
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-2 px-pad pb-2">
-        <span className="text-sm">{changedFiles.length} files changed</span>
-        <Counts {...totals} />
-        <SegmentedControl
-          aria-label="Diff view"
-          value={mode}
-          onValueChange={(v) => setMode(v as "unified" | "split")}
-          options={[
-            { value: "unified", label: "Unified" },
-            { value: "split", label: "Side-by-side" },
-          ]}
-          className="ml-auto"
-        />
-      </div>
-      <ChangesList
-        aria-label="Changed files"
-        files={changedFiles}
-        value={file}
-        onValueChange={setFile}
-        className="px-inset"
-      />
-      <div className="mt-2 min-h-0 flex-1 overflow-auto border-t border-separator">
-        <DiffView
-          key={file}
-          path={file}
-          hunks={diffs[file] ?? []}
-          mode={mode}
-          language={diffLanguage(file)}
-          defaultNotes={
-            file === DISCOUNT
-              ? [
-                  {
-                    id: "half-even",
-                    line: "new:21",
-                    body: "Checkout uses HALF_EVEN. Should we match it?",
-                    meta: "Mira Holm · Line 21 · 5 min ago",
-                  },
-                ]
-              : []
-          }
-          className="rounded-none border-0"
-        />
-      </div>
-    </div>
+    <ChangesPanel
+      files={changedFiles}
+      diffs={diffs}
+      defaultFile={DISCOUNT}
+      notes={{
+        [DISCOUNT]: [
+          {
+            id: "half-even",
+            line: "new:21",
+            body: "Checkout uses HALF_EVEN. Should we match it?",
+            meta: "Mira Holm · Line 21 · 5 min ago",
+          },
+        ],
+      }}
+    />
   );
 }
 
