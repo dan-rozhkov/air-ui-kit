@@ -238,14 +238,17 @@
   --banner-error-border: var(--red-8);
 }
 
-/* Air accents: the saturated blue, orange and purple of the Air site's charts. The
-   Int UI dark ramps have no step this vivid, so the dark theme adds these three to its
-   palette. */
+/* Air accents: saturated series colours after the Air site's charts. The Int UI dark
+   ramps have no step this vivid, so the dark theme adds these to its palette. All five
+   sit at OKLCH chroma 0.18-0.195 and lightness 0.63-0.68, so no hue reads louder than
+   the others; teal is at the sRGB limit for its hue (0.12). */
 :root,
 [data-theme="dark"] {
-  --air-blue: #447be3;
-  --air-orange: #ff6100;
-  --air-purple: #9565ff;
+  --air-blue: #4582fa;
+  --air-orange: #f46622;
+  --air-teal: #16b09b;
+  --air-purple: #936af1;
+  --air-green: #34b14a;
 }
 
 /* Chart series, in fixed order: blue, orange, teal, purple, green. Both themes pass the
@@ -255,9 +258,9 @@
 [data-theme="dark"] {
   --chart-1: var(--air-blue);
   --chart-2: var(--air-orange);
-  --chart-3: var(--teal-7);
+  --chart-3: var(--air-teal);
   --chart-4: var(--air-purple);
-  --chart-5: var(--green-7);
+  --chart-5: var(--air-green);
   --chart-grid: var(--gray-3);
 }
 [data-theme="light"] {
