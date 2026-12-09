@@ -154,29 +154,11 @@ export const prFiles: PrFile[] = [
   },
 ];
 
-export type FixStep = {
-  kind: "failed" | "agent" | "push" | "rerun" | "passed";
-  text: string;
-};
-
-/** What the agents did about the failed check, one line each. */
-export const fixThread: FixStep[] = [
-  { kind: "failed", text: "failed" },
-  {
-    kind: "agent",
-    text: "reproduced it on the emulator. The app asked for a passkey before Play services finished binding.",
-  },
-  { kind: "push", text: "wait for the credential provider, then prompt." },
-  { kind: "rerun", text: "Re-running Device flows · Android 15" },
-  { kind: "passed", text: "Passed in 5m 32s. All 9 checks green." },
-];
-
 export type Risk = "High" | "Medium" | "Low";
 
 export type GuideEntry = {
   risk: Risk;
   path: string;
-  why: string;
   stat: string;
   /** The reviewer's note on this file. */
   note: string;
@@ -187,21 +169,18 @@ export const readingGuide: GuideEntry[] = [
   {
     risk: "High",
     path: "packages/auth/webauthn.ts",
-    why: "the only code that verifies anything",
     stat: "+214 −12",
     note: "Challenges are single-use and expire in 2 minutes, so a replayed assertion fails here. Verified against the replay cases in the E2E suite.",
   },
   {
     risk: "Medium",
     path: "android/…/PasskeySignIn.kt",
-    why: "cold-start fix from the auto-fix thread",
     stat: "+206 −21",
     note: "The cold-start wait has a 3s timeout; QA covered the slow path on the emulator.",
   },
   {
     risk: "Low",
     path: "apps/web/…/sign-in/passkey.tsx",
-    why: "button and fallback link",
     stat: "+168",
     note: "The fallback link reads 'Use email instead' on web and iOS, matching the spec.",
   },

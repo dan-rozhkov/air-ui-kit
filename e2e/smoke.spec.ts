@@ -1126,15 +1126,14 @@ test("pull request screen shows the merged PR across its tabs", async ({ page })
   await page.goto("/pull-request?frame=1");
   const pr = page.getByRole("region", { name: "Pull request" });
   await expect(pr.getByRole("heading", { level: 2 })).toHaveText(/PR #496/);
-  await expect(pr.getByRole("status", { name: "Agent status" })).toHaveText(/Merged into main/);
 
+  // The checks are one line; the list opens on demand.
   const checks = pr.getByRole("region", { name: "Checks" });
+  await expect(checks).toContainText("All 9 checks passed");
+  await checks.getByRole("button", { name: "Show checks" }).click();
   await expect(checks.locator("[data-state=passed]")).toHaveCount(9);
-  await expect(pr.getByRole("region", { name: "Auto-fix thread" })).toContainText(
-    "Passed in 5m 32s",
-  );
   await expect(pr.getByRole("region", { name: "Reading guide" })).toContainText(
-    "the only code that verifies anything",
+    "packages/auth/webauthn.ts",
   );
 
   await pr.getByRole("tab", { name: /Evidence/ }).click();
@@ -1149,6 +1148,8 @@ test("pull request screen shows the merged PR across its tabs", async ({ page })
   );
 
   await pr.getByRole("tab", { name: /Discussion/ }).click();
-  await expect(pr.getByRole("list", { name: "Comments" })).toContainText("approved these changes");
-  await expect(pr.getByRole("region", { name: "Merged" })).toContainText("Merged into main");
+  const comments = pr.getByRole("list", { name: "Comments" });
+  await expect(comments).toContainText("Decision:");
+  await expect(comments).toContainText("approved these changes");
+  await expect(comments).toContainText("into main · squash");
 });
