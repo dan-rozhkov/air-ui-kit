@@ -38,6 +38,7 @@ import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as PermissionRouteImport } from './routes/permission'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as PromptRouteImport } from './routes/prompt'
+import { Route as PullRequestRouteImport } from './routes/pull-request'
 import { Route as RadioRouteImport } from './routes/radio'
 import { Route as ResizableRouteImport } from './routes/resizable'
 import { Route as ReviewRouteImport } from './routes/review'
@@ -208,6 +209,11 @@ const PromptRoute = PromptRouteImport.update({
   path: '/prompt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PullRequestRoute = PullRequestRouteImport.update({
+  id: '/pull-request',
+  path: '/pull-request',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RadioRoute = RadioRouteImport.update({
   id: '/radio',
   path: '/radio',
@@ -359,6 +365,7 @@ export interface FileRoutesByFullPath {
   '/permission': typeof PermissionRoute
   '/progress': typeof ProgressRoute
   '/prompt': typeof PromptRoute
+  '/pull-request': typeof PullRequestRoute
   '/radio': typeof RadioRoute
   '/resizable': typeof ResizableRoute
   '/review': typeof ReviewRoute
@@ -414,6 +421,7 @@ export interface FileRoutesByTo {
   '/permission': typeof PermissionRoute
   '/progress': typeof ProgressRoute
   '/prompt': typeof PromptRoute
+  '/pull-request': typeof PullRequestRoute
   '/radio': typeof RadioRoute
   '/resizable': typeof ResizableRoute
   '/review': typeof ReviewRoute
@@ -470,6 +478,7 @@ export interface FileRoutesById {
   '/permission': typeof PermissionRoute
   '/progress': typeof ProgressRoute
   '/prompt': typeof PromptRoute
+  '/pull-request': typeof PullRequestRoute
   '/radio': typeof RadioRoute
   '/resizable': typeof ResizableRoute
   '/review': typeof ReviewRoute
@@ -527,6 +536,7 @@ export interface FileRouteTypes {
     | '/permission'
     | '/progress'
     | '/prompt'
+    | '/pull-request'
     | '/radio'
     | '/resizable'
     | '/review'
@@ -582,6 +592,7 @@ export interface FileRouteTypes {
     | '/permission'
     | '/progress'
     | '/prompt'
+    | '/pull-request'
     | '/radio'
     | '/resizable'
     | '/review'
@@ -637,6 +648,7 @@ export interface FileRouteTypes {
     | '/permission'
     | '/progress'
     | '/prompt'
+    | '/pull-request'
     | '/radio'
     | '/resizable'
     | '/review'
@@ -693,6 +705,7 @@ export interface RootRouteChildren {
   PermissionRoute: typeof PermissionRoute
   ProgressRoute: typeof ProgressRoute
   PromptRoute: typeof PromptRoute
+  PullRequestRoute: typeof PullRequestRoute
   RadioRoute: typeof RadioRoute
   ResizableRoute: typeof ResizableRoute
   ReviewRoute: typeof ReviewRoute
@@ -924,6 +937,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PromptRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pull-request': {
+      id: '/pull-request'
+      path: '/pull-request'
+      fullPath: '/pull-request'
+      preLoaderRoute: typeof PullRequestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/radio': {
       id: '/radio'
       path: '/radio'
@@ -1125,6 +1145,7 @@ const rootRouteChildren: RootRouteChildren = {
   PermissionRoute: PermissionRoute,
   ProgressRoute: ProgressRoute,
   PromptRoute: PromptRoute,
+  PullRequestRoute: PullRequestRoute,
   RadioRoute: RadioRoute,
   ResizableRoute: ResizableRoute,
   ReviewRoute: ReviewRoute,

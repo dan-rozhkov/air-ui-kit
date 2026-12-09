@@ -18,6 +18,7 @@ export const screens = [
   { to: "/schedule", label: "Task timeline screen" },
   { to: "/review", label: "Review screen" },
   { to: "/code-review", label: "Code review screen" },
+  { to: "/pull-request", label: "Pull request screen" },
   { to: "/overview", label: "Project overview screen" },
   { to: "/routines", label: "Routine screen" },
   { to: "/routine-draft", label: "Routine draft screen" },

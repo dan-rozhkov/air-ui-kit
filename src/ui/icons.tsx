@@ -497,3 +497,39 @@ export const MinimizeIcon = (p: IconProps) => (
     <path d="M13 6.5H9.5V3M9.5 6.5l4-4M3 9.5h3.5V13M6.5 9.5l-4 4" />
   </Icon>
 );
+/** A picture: a screenshot or another captured image. */
+export const ImageIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="2" y="3" width="12" height="10" rx="1.5" />
+    <circle cx="5.75" cy="6.25" r="1" />
+    <path d="m2.5 11.5 3.5-3 2.5 2 2-1.5 3 2.5" />
+  </Icon>
+);
+/** A recording: a camera with its lens to the right. */
+export const VideoIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="1.5" y="4" width="9" height="8" rx="1.5" />
+    <path d="m10.5 7 4-2.25v6.5l-4-2.25" />
+  </Icon>
+);
+/** A merged pull request: a branch joined back into its base. */
+export const MergeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="4" cy="3.5" r="1.5" />
+    <circle cx="4" cy="12.5" r="1.5" />
+    <circle cx="12" cy="8.5" r="1.5" />
+    <path d="M4 5v6M4.5 5c.5 2 2.5 3.5 6 3.5" />
+  </Icon>
+);
+/** A fix made by hand or by an agent: a wrench. */
+export const WrenchIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9.6 2.1a3.5 3.5 0 0 0-3.9 4.8L2.2 10.4a1.3 1.3 0 0 0 1.84 1.84L7.5 8.78a3.5 3.5 0 0 0 4.8-3.9L10.4 6.8 9 6.6 8.8 5.2Z" />
+  </Icon>
+);
+/** A book opened flat: a guide to read. */
+export const BookIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M8 4.5C6.5 3.4 4.5 3 2 3v9.5c2.5 0 4.5.4 6 1.5 1.5-1.1 3.5-1.5 6-1.5V3c-2.5 0-4.5.4-6 1.5ZM8 4.5V14" />
+  </Icon>
+);

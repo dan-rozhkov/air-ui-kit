@@ -69,6 +69,7 @@ test("sidebar opens every component page", async ({ page }) => {
     "Task timeline screen",
     "Review screen",
     "Code review screen",
+    "Pull request screen",
     "Project overview screen",
     "Routine screen",
     "Routine draft screen",
@@ -1075,6 +1076,7 @@ test("every screen has the same rail, marks its view and links each view", async
     ["/chat", "Tasks"],
     ["/schedule", "Tasks"],
     ["/code-review", "Tasks"],
+    ["/pull-request", "Tasks"],
     ["/routine-draft", "Tasks"],
     ["/workflows", "Workflows"],
     ["/overview", "Projects"],
@@ -1118,4 +1120,46 @@ test("every screen has the same rail, marks its view and links each view", async
     await expect(page).toHaveURL(/\/workflows\?frame=1$/);
     await expect(page.getByTestId("workflow-screen")).toBeVisible();
   }
+});
+
+test("pull request screen walks the PR from written code to the merge", async ({ page }) => {
+  await page.goto("/pull-request?frame=1");
+  const pr = page.getByRole("region", { name: "Pull request" });
+  const status = pr.getByRole("status", { name: "Agent status" });
+  const history = pr.getByRole("radiogroup", { name: "PR history" });
+  await expect(status).toHaveText(/23 files written/);
+  await expect(pr.getByRole("tab", { name: /Changes/ })).toHaveAttribute("aria-selected", "true");
+  await expect(pr.getByRole("region", { name: "packages/auth/webauthn.ts" })).toContainText(
+    "verifySignIn",
+  );
+  await pr.getByRole("button", { name: /PasskeySignIn\.kt/ }).click();
+  await expect(pr.getByRole("region", { name: /PasskeySignIn\.kt/ })).toContainText(
+    "awaitProvider",
+  );
+
+  await history.getByRole("radio", { name: "QA" }).click();
+  await expect(pr.getByRole("list", { name: "Captures" }).getByRole("listitem")).toHaveCount(6);
+
+  // A failed check opens the auto-fix thread; once fixed, every check is green.
+  await history.getByRole("radio", { name: "Failed" }).click();
+  await expect(status).toHaveText(/Fixing a failed check/);
+  const checks = pr.getByRole("region", { name: "Checks" });
+  await expect(checks.locator("[data-state=failed]")).toContainText("Android 15 emulator");
+  await expect(pr.getByRole("region", { name: "Auto-fix thread" })).toContainText("Fixing");
+  await history.getByRole("radio", { name: "Fixed" }).click();
+  await expect(checks.locator("[data-state=passed]")).toHaveCount(9);
+  await expect(pr.getByRole("region", { name: "Auto-fix thread" })).toContainText(
+    "Passed in 5m 32s",
+  );
+
+  await history.getByRole("radio", { name: "Reviewed" }).click();
+  await expect(pr.getByRole("region", { name: "Reading guide" })).toContainText(
+    "the only code that verifies anything",
+  );
+
+  await history.getByRole("radio", { name: "Approved" }).click();
+  await expect(pr.getByRole("list", { name: "Comments" })).toContainText("approved these changes");
+  await pr.getByRole("button", { name: "Merge" }).click();
+  await expect(status).toHaveText(/Merged into main/);
+  await expect(history.getByRole("radio", { name: "Merged" })).toBeChecked();
 });
