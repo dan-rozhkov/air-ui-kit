@@ -18,7 +18,7 @@ import { Tree, type TreeNode } from "@/ui/tree";
 /** Added and removed line counts, in the diff colours. */
 export function Counts({ added, removed }: { added: number; removed: number }) {
   return (
-    <span className="flex shrink-0 gap-1.5 font-mono text-xs tabular-nums">
+    <span className="flex shrink-0 gap-1.5 tabular-nums">
       {added ? <span className="text-diff-added">+{added}</span> : null}
       {removed ? <span className="text-diff-removed">−{removed}</span> : null}
     </span>
@@ -92,8 +92,8 @@ export function ChangesPanel({
   const items = tree ? fileTree(files) : [];
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-2 px-pad pb-2">
-        <span className="text-sm">{files.length} files changed</span>
+      <div className="flex items-center gap-2 px-pad pb-2 text-sm">
+        <span>{files.length} files changed</span>
         <Counts {...totals} />
         <SegmentedControl
           aria-label="Diff view"

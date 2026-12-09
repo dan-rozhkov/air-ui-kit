@@ -21,7 +21,7 @@ import {
 } from "@/catalog/pull-request";
 import { ScreenPage } from "@/catalog/screen";
 import { Avatar } from "@/ui/avatar";
-import { Badge } from "@/ui/badge";
+import { Badge, type BadgeTone } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { type CodeLanguage, kindClass, tokenize } from "@/ui/code-block";
 import { cn } from "@/ui/cn";
@@ -38,9 +38,9 @@ export const Route = createFileRoute("/pull-request")({ component: PullRequestPa
 
 type Tab = "overview" | "evidence" | "changes" | "discussion";
 
-/** A file path, a commit or an error name inside running text. */
+/** A file path or a commit inside running text: the line's font and size on the quiet fill. */
 function Code({ children }: { children: ReactNode }) {
-  return <code className="rounded-sm bg-hover px-1 font-mono text-xs">{children}</code>;
+  return <code className="rounded-sm bg-hover px-1 font-sans">{children}</code>;
 }
 
 // ---------- Header ----------
@@ -48,7 +48,7 @@ function Code({ children }: { children: ReactNode }) {
 /** The state and branch with the actions, then the title as large as a task's in Tasks, then the task. */
 function PrHeader() {
   return (
-    <header className="shrink-0 px-pad pt-3 pb-3">
+    <header className="shrink-0 px-pad pt-3 pb-2">
       <div className="-mr-1.5 flex h-control items-center gap-2 text-sm text-muted">
         <Badge tone="info" className="[&_svg]:size-3">
           <MergeIcon />
@@ -58,7 +58,7 @@ function PrHeader() {
           <BranchIcon className="shrink-0" />
           <span className="truncate">air/passkey-sign-in</span>
           <ArrowRightIcon className="size-3 shrink-0" />
-          <span className="font-mono text-xs">{pr.base}</span>
+          <span>{pr.base}</span>
         </span>
         <span className="ml-auto flex items-center gap-1 text-fg">
           <Button variant="ghost">
@@ -122,15 +122,15 @@ function Checks() {
             <li
               key={check.name}
               data-state="passed"
-              className="flex h-row items-center gap-2.5 border-b border-separator px-3 last:border-b-0"
+              className="flex h-[calc(var(--ui-control)+4px)] items-center gap-2.5 border-b border-separator px-3 text-sm last:border-b-0"
             >
               <StatusIcon status="done" label="Passed" />
               <span className="truncate text-sm">{check.name}</span>
-              {check.name.includes("Android 15") ? (
-                <span className="truncate text-xs text-muted">auto-fixed</span>
-              ) : null}
-              <span className="ml-auto font-mono text-xs text-muted tabular-nums">
-                {check.time}
+              <span className="ml-auto flex shrink-0 items-center gap-3">
+                {check.name.includes("Android 15") ? (
+                  <Badge tone="warning">Auto-fixed</Badge>
+                ) : null}
+                <span className="w-14 text-right text-muted tabular-nums">{check.time}</span>
               </span>
             </li>
           ))}
@@ -140,11 +140,7 @@ function Checks() {
   );
 }
 
-const riskClass: Record<Risk, string> = {
-  High: "text-error",
-  Medium: "text-muted",
-  Low: "text-muted",
-};
+const riskTone: Record<Risk, BadgeTone> = { High: "error", Medium: "warning", Low: "neutral" };
 
 /** Lines of added code with their numbers, in the editor's diff colours. */
 function AddedLines({
@@ -207,19 +203,21 @@ function ReadingGuide() {
       <ol className="overflow-hidden rounded-lg border border-separator">
         {readingGuide.map((entry) => (
           <li key={entry.path} className="border-b border-separator last:border-b-0">
-            <div className="flex h-row items-center gap-2 px-2.5">
-              <span className={cn("w-12 shrink-0 text-xs", riskClass[entry.risk])}>
-                {entry.risk}
-              </span>
-              <span className="truncate font-mono text-xs">{entry.path}</span>
-              <span className="ml-auto font-mono text-xs whitespace-nowrap">
-                <span className="text-diff-added">{entry.stat.split(" ")[0]}</span>
-                {entry.stat.includes(" ") ? (
-                  <span className="ml-1 text-diff-removed">{entry.stat.split(" ")[1]}</span>
-                ) : null}
+            <div className="flex h-[calc(var(--ui-control)+4px)] items-center gap-3 px-3 text-sm">
+              <span className="truncate">{entry.path}</span>
+              <span className="ml-auto flex shrink-0 items-center gap-3">
+                <span className="whitespace-nowrap tabular-nums">
+                  <span className="text-diff-added">{entry.stat.split(" ")[0]}</span>
+                  {entry.stat.includes(" ") ? (
+                    <span className="ml-1.5 text-diff-removed">{entry.stat.split(" ")[1]}</span>
+                  ) : null}
+                </span>
+                <Badge tone={riskTone[entry.risk]} className="w-16 justify-center">
+                  {entry.risk}
+                </Badge>
               </span>
             </div>
-            <div className="grid gap-2.5 px-2.5 pb-2.5">
+            <div className="grid gap-2 px-3 pb-3">
               {entry === first ? (
                 <AddedLines
                   start={guideSnippet.start}
@@ -304,7 +302,7 @@ function Evidence() {
           <Veil>
             <PlayIcon className="size-8" />
           </Veil>
-          <span className="absolute right-2 bottom-2 rounded-sm bg-black/70 px-1.5 font-mono text-xs text-white">
+          <span className="absolute right-2 bottom-2 rounded-sm bg-black/70 px-1.5 text-xs text-white tabular-nums">
             0:21
           </span>
         </Shot>
@@ -366,7 +364,7 @@ function Message({
       </span>
       <p className="flex items-baseline gap-2 text-sm">
         <span className="font-medium">{who}</span>
-        <span className="text-xs text-muted">{when}</span>
+        <span className="text-muted">{when}</span>
       </p>
       <p className="col-start-2 text-sm leading-relaxed text-pretty">{children}</p>
     </li>
