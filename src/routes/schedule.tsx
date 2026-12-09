@@ -66,8 +66,8 @@ function TimelinePanel({
       aria-label="Tasks"
       className="flex min-w-0 flex-1 flex-col overflow-x-auto overflow-y-hidden rounded-lg border border-separator bg-panel"
     >
-      <header className="flex items-center gap-2 px-3 pt-3 pb-2">
-        <Button variant="ghost" className="min-w-0 gap-2 px-2.5">
+      <header className="flex items-center gap-2 px-inset pt-3 pb-2">
+        <Button variant="ghost" className="min-w-0 gap-2 border-0 px-2.5">
           <ChecklistIcon className="text-muted" />
           Tasks <span className="text-muted">{steps.length}</span>
         </Button>

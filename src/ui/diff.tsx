@@ -1246,7 +1246,7 @@ export function ChangesList({ files, onValueChange, end, className, ...props }: 
             value={f.path}
             label={f.path}
             className={cn(
-              "flex h-row cursor-default items-center gap-2 rounded-sm px-2 text-sm outline-none select-none hover:bg-hover",
+              "flex h-row cursor-default items-center gap-2 rounded-sm px-2.5 text-sm outline-none select-none hover:bg-hover",
               "data-selected:bg-selection-inactive group-focus-within/changes:data-selected:bg-selection",
               "focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
             )}

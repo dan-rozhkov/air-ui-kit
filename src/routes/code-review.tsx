@@ -308,8 +308,12 @@ function ReviewPanel({
       aria-label="Code review"
       className="flex w-[320px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
     >
-      <header className="flex h-12 shrink-0 items-center gap-1 pr-1.5 pl-1.5">
-        <Button variant="ghost" render={<ScreenLink to="/chat" />} className="min-w-0 px-2.5">
+      <header className="flex h-12 shrink-0 items-center gap-1 pr-1.5 pl-inset">
+        <Button
+          variant="ghost"
+          render={<ScreenLink to="/chat" />}
+          className="min-w-0 border-0 px-2.5"
+        >
           Agent Sessions
         </Button>
         <h2 className="flex h-control shrink-0 items-center rounded-md border border-border px-2.5 text-sm whitespace-nowrap">
@@ -352,7 +356,7 @@ function ReviewPanel({
           </Tooltip>
         </Toolbar>
       </div>
-      <div className="min-h-0 flex-1 overflow-auto px-1.5">
+      <div className="min-h-0 flex-1 overflow-auto px-[calc(var(--spacing-pad)-4px)]">
         <Tree
           aria-label="Files to review"
           value={open}

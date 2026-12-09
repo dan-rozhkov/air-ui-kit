@@ -518,11 +518,11 @@ function OverviewPanel() {
           menu={menu}
           className="overflow-hidden pb-0"
         >
-          <div className="-mx-pad-lg border-t border-separator">
+          <div className="-mx-pad-lg border-t border-separator [--ui-pad:var(--ui-pad-lg)]">
             <Gantt
               aria-label="Steps today"
               from={t(11, 50)}
-              to={t(20, 20)}
+              to={t(21, 0)}
               now={NOW}
               steps={steps.map((step) => ({
                 ...step,

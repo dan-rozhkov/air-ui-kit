@@ -210,7 +210,7 @@ function NoticeList({ label, items }: { label: string; items: Notice[] }) {
     <section aria-labelledby={headingId} className="grid gap-1">
       <h3
         id={headingId}
-        className="flex h-8 items-center gap-2 px-2 text-xs font-medium text-muted"
+        className="flex h-8 items-center gap-2 px-2.5 text-xs font-medium text-muted"
       >
         {label}
         <span className="tabular-nums">{items.length}</span>
@@ -218,7 +218,7 @@ function NoticeList({ label, items }: { label: string; items: Notice[] }) {
       <ul className="grid gap-1">
         {items.map((item) => {
           const className = cn(
-            "grid w-full grid-cols-[16px_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-0.5 rounded-md px-2 py-2 text-left hover:bg-hover",
+            "grid w-full grid-cols-[16px_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-0.5 rounded-md px-2.5 py-2 text-left hover:bg-hover",
             focusRing,
           );
           const content = (
@@ -276,7 +276,7 @@ function NotificationsPanel({ width }: { width: PanelWidth }) {
           </Tooltip>
         }
       />
-      <div className="grid min-h-0 flex-1 content-start gap-3 overflow-auto px-2 pb-2">
+      <div className="grid min-h-0 flex-1 content-start gap-3 overflow-auto px-inset pb-2">
         <NoticeList label="Needs action" items={needsAction} />
         <NoticeList label="Earlier today" items={earlier} />
       </div>

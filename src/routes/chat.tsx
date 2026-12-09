@@ -363,7 +363,7 @@ function TasksSidebar({ phase }: { phase: Phase }) {
         <Button
           variant="ghost"
           render={<ScreenLink to="/new-task" />}
-          className="-ml-2 justify-start gap-2 px-2"
+          className="-mx-2.5 justify-start gap-2 border-0 px-2.5"
         >
           <PlusIcon />
           New Task
@@ -371,7 +371,7 @@ function TasksSidebar({ phase }: { phase: Phase }) {
       </header>
       <div className="mx-pad border-t border-separator" />
       <div className="flex items-center gap-1 px-pad pt-2">
-        <Button variant="ghost" className="-ml-2 min-w-0 gap-1 px-2">
+        <Button variant="ghost" className="-ml-2.5 min-w-0 gap-1 border-0 px-2.5">
           All Tasks
           <ChevronDownIcon className="size-3.5 text-muted" />
         </Button>
@@ -397,7 +397,7 @@ function TasksSidebar({ phase }: { phase: Phase }) {
         tasks={tasks}
         value={selected}
         onValueChange={setSelected}
-        className="min-h-0 overflow-auto px-1.5 pb-2"
+        className="min-h-0 overflow-auto px-inset pb-2"
       />
     </aside>
   );
@@ -559,7 +559,7 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
     >
       <TaskHeader phase={phase} />
       <div ref={scroller} className="min-h-0 flex-1 overflow-auto">
-        <ol aria-label="Messages" className="mx-auto grid max-w-[680px] gap-4 px-6 pt-5 pb-4">
+        <ol aria-label="Messages" className="mx-auto grid max-w-[680px] gap-4 px-pad pt-5 pb-4">
           <li className="flex justify-end">
             <PromptMessage triggers={triggers} className="max-w-[80%]">
               {
@@ -722,7 +722,7 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
           ))}
         </ol>
       </div>
-      <div className="mx-auto grid w-full max-w-[680px] gap-1.5 px-6 pb-4">
+      <div className="mx-auto grid w-full max-w-[680px] gap-1.5 px-pad pb-4">
         <AgentStatus phase={phase} />
         <PromptInput
           aria-label="Follow-up"
@@ -785,7 +785,7 @@ function ChangesTool() {
         files={changedFiles}
         value={file}
         onValueChange={setFile}
-        className="px-1.5"
+        className="px-inset"
       />
       <div className="mt-2 min-h-0 flex-1 overflow-auto border-t border-separator">
         <DiffView

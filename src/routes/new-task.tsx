@@ -118,7 +118,7 @@ function TasksSidebar() {
         <Button
           variant="ghost"
           aria-current="page"
-          className="-ml-2 justify-start gap-2 bg-pressed px-2"
+          className="-mx-2.5 justify-start gap-2 border-0 bg-pressed px-2.5"
         >
           <PlusIcon />
           New Task
@@ -126,7 +126,7 @@ function TasksSidebar() {
       </header>
       <div className="mx-pad border-t border-separator" />
       <div className="flex items-center gap-1 px-pad pt-2">
-        <Button variant="ghost" className="-ml-2 min-w-0 gap-1 px-2">
+        <Button variant="ghost" className="-ml-2.5 min-w-0 gap-1 border-0 px-2.5">
           All Tasks
           <ChevronDownIcon className="size-3.5 text-muted" />
         </Button>
@@ -158,7 +158,7 @@ function TasksSidebar() {
               onValueChange={setSelected}
               // Only the agent chat screen exists, so every task opens it.
               onOpen={() => openScreen("/chat")}
-              className="px-1.5"
+              className="px-inset"
             />
           </section>
         ))}

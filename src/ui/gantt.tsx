@@ -404,10 +404,13 @@ export function Gantt({
                     {`${step.title}, ${statusLabels[step.status]}, ${formatClock(step.start)}${step.end ? ` to ${formatClock(step.end)}` : ""}${waits.length ? `, after ${waits.join(", ")}` : ""}`}
                   </span>
                   {/* A task row as on My Work: a rounded highlight inset from the column. */}
-                  <span aria-hidden="true" className={cn("flex min-w-0 items-center px-2", pinned)}>
+                  <span
+                    aria-hidden="true"
+                    className={cn("flex min-w-0 items-center px-inset", pinned)}
+                  >
                     <span
                       className={cn(
-                        "flex h-[calc(var(--ui-control)+4px)] min-w-0 flex-1 items-center gap-3 rounded-md px-2",
+                        "flex h-[calc(var(--ui-control)+4px)] min-w-0 flex-1 items-center gap-3 rounded-md px-2.5",
                         "group-hover/step:bg-hover group-aria-current/step:bg-selection-inactive",
                       )}
                     >

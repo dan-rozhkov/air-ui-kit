@@ -97,6 +97,8 @@ export const themeColors = [
   "chart-4",
   "chart-5",
   "chart-grid",
+  "status-progress",
+  "status-review",
 ];
 
 // tailwind-merge has to know the theme's names: otherwise text-muted (a colour)
@@ -108,7 +110,7 @@ const merge = extendTailwindMerge({
       font: ["sans", "mono", "display"],
       text: ["xs", "sm", "lg"],
       radius: ["sm", "md", "lg", "xl"],
-      spacing: ["control", "row", "pad", "pad-lg"],
+      spacing: ["control", "row", "pad", "pad-lg", "inset"],
     },
   },
 });

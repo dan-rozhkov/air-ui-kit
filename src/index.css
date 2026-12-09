@@ -65,6 +65,8 @@
   --spacing-row: var(--ui-row);
   --spacing-pad: var(--ui-pad);
   --spacing-pad-lg: var(--ui-pad-lg);
+  /* px-inset: a list's rows sit this far in, so with px-2.5 on the row its text starts on the pad line. */
+  --spacing-inset: calc(var(--ui-pad) - 10px);
 
   --color-bg: var(--bg);
   --color-panel: var(--panel);
@@ -151,6 +153,8 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --color-chart-grid: var(--chart-grid);
+  --color-status-progress: var(--status-progress);
+  --color-status-review: var(--status-review);
   --color-badge-neutral: var(--badge-neutral);
   --color-badge-neutral-fg: var(--badge-neutral-fg);
   --color-badge-info: var(--badge-info);
@@ -234,56 +238,64 @@
   --banner-error-border: var(--red-8);
 }
 
-/* Chart series, in fixed order: blue, orange, teal, purple, green. Blue, orange and
-   purple are the saturated series colours of the Air site's usage charts (blue bars
-   #447be3, orange #ff6100, purple #9565ff); teal and green come from the Int UI ramps.
+/* Chart series, in fixed order: blue, orange, teal, purple, green, all palette steps.
    Both themes pass the dataviz palette checks (lightness band, chroma, colour-blind
    separation, 3:1 against the panel). Status colours stay out of series. */
 :root,
 [data-theme="dark"] {
-  --chart-1: #447be3;
-  --chart-2: #ff6100;
+  --chart-1: var(--blue-7);
+  --chart-2: var(--orange-5);
   --chart-3: var(--teal-7);
-  --chart-4: #9565ff;
+  --chart-4: var(--purple-8);
   --chart-5: var(--green-7);
   --chart-grid: var(--gray-3);
 }
 [data-theme="light"] {
   --chart-1: var(--blue-4);
-  --chart-2: #f26100;
+  --chart-2: var(--orange-4);
   --chart-3: var(--teal-4);
   --chart-4: var(--purple-4);
   --chart-5: var(--green-5);
   --chart-grid: var(--gray-12);
 }
 
-/* Badges as in Air: a solid, deep fill with light text in the dark theme (Free Junie
-   #0f5a3c on #c7e6cf, Paused #47484a on #e3e3e7); a pale fill with deep text in the
-   light theme. Every pair is at least 5.3:1. */
+/* Work status colours: their own steps, kept apart from the chart series. */
+:root,
+[data-theme="dark"] {
+  --status-progress: var(--orange-6);
+  --status-review: var(--purple-8);
+}
+[data-theme="light"] {
+  --status-progress: var(--orange-4);
+  --status-review: var(--purple-4);
+}
+
+/* Badges as in Air: a deep fill with light text in the dark theme, a pale fill with
+   deep text in the light theme. Palette steps only; every pair is at least 5.3:1. */
 :root,
 [data-theme="dark"] {
   --badge-neutral: var(--gray-4);
   --badge-neutral-fg: var(--gray-12);
-  --badge-info: #1d365b;
-  --badge-info-fg: #a9c8ff;
-  --badge-success: #0f5a3c;
-  --badge-success-fg: #c7e6cf;
-  --badge-warning: #5c4214;
-  --badge-warning-fg: #f5dca8;
-  --badge-error: #6b2a2e;
-  --badge-error-fg: #f7c6c8;
+  --badge-info: var(--blue-2);
+  --badge-info-fg: var(--blue-12);
+  --badge-success: var(--green-3);
+  --badge-success-fg: var(--green-11);
+  --badge-warning: var(--yellow-2);
+  --badge-warning-fg: var(--yellow-10);
+  --badge-error: var(--red-3);
+  --badge-error-fg: var(--red-11);
 }
 [data-theme="light"] {
   --badge-neutral: var(--gray-12);
   --badge-neutral-fg: var(--gray-3);
-  --badge-info: #dce7fd;
-  --badge-info-fg: #2753b8;
-  --badge-success: #d8efdf;
-  --badge-success-fg: #1c6a3c;
-  --badge-warning: #faebcf;
-  --badge-warning-fg: #83560b;
-  --badge-error: #fbdcdd;
-  --badge-error-fg: #ab2730;
+  --badge-info: var(--blue-11);
+  --badge-info-fg: var(--blue-1);
+  --badge-success: var(--green-10);
+  --badge-success-fg: var(--green-1);
+  --badge-warning: var(--yellow-8);
+  --badge-warning-fg: var(--orange-1);
+  --badge-error: var(--red-10);
+  --badge-error-fg: var(--red-1);
 }
 
 @keyframes progress-slide {

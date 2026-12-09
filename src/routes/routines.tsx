@@ -78,7 +78,7 @@ function RoutineList({
           </ScreenLink>
         </Tooltip>
       </header>
-      <ul className="grid content-start gap-0.5 overflow-y-auto px-2 pb-2">
+      <ul className="grid content-start gap-0.5 overflow-y-auto px-inset pb-2">
         {routines.map((routine) => (
           <li key={routine.id}>
             <button

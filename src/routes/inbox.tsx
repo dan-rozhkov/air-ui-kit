@@ -63,8 +63,8 @@ function StepDots({ done, total }: { done: number; total: number }) {
           aria-hidden="true"
           className={cn(
             "h-1.5 w-2.5 rounded-full",
-            i < done - 1 && "bg-chart-2",
-            i === done - 1 && "bg-chart-2/60",
+            i < done - 1 && "bg-status-progress",
+            i === done - 1 && "bg-status-progress/60",
             i >= done && "bg-border",
           )}
         />
@@ -451,8 +451,8 @@ function InboxPanel({ answer }: { answer: "open" | "moving" | "moved" }) {
       aria-label="Inbox"
       className="flex min-w-0 flex-1 flex-col overflow-x-auto overflow-y-hidden rounded-lg border border-separator bg-panel"
     >
-      <header className="flex items-center gap-2 px-3 pt-3 pb-2">
-        <Button variant="ghost" className="min-w-0 gap-2 px-2.5">
+      <header className="flex items-center gap-2 px-2 pt-3 pb-2">
+        <Button variant="ghost" className="min-w-0 gap-2 border-0 px-1.5">
           <InboxIcon className="text-muted" />
           Inbox <span className="text-muted">{waiting}</span>
         </Button>
@@ -609,7 +609,7 @@ function DetailsPanel({
           </TabsPanel>
         </Tabs>
       </div>
-      <div className="p-2 pt-0">
+      <div className="px-pad pb-pad">
         <PromptInput
           aria-label="Comment"
           placeholder="Leave a comment…"

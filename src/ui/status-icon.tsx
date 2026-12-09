@@ -21,8 +21,8 @@ export const statusLabels: Record<WorkStatus, string> = {
 /** The colour each status draws in, for a legend swatch or a count bar. */
 export const statusColors: Record<WorkStatus, string> = {
   needs: "var(--color-accent)",
-  review: "var(--color-chart-4)",
-  progress: "var(--color-chart-2)",
+  review: "var(--color-status-review)",
+  progress: "var(--color-status-progress)",
   queued: "var(--color-muted)",
   todo: "var(--color-muted)",
   snoozed: "var(--color-muted)",
@@ -63,7 +63,7 @@ export function StatusIcon({ status, label, className }: StatusIconProps) {
       );
     case "review":
       return (
-        <svg {...common} className={cn("text-chart-4", base)}>
+        <svg {...common} className={cn("text-status-review", base)}>
           <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <path
             d="M5.5 4.75h5M5.5 11.25h5M6 4.75c0 2 4 2.25 4 3.25S6 9.25 6 11.25M10 4.75c0 2-4 2.25-4 3.25s4 1.25 4 3.25"
@@ -76,7 +76,7 @@ export function StatusIcon({ status, label, className }: StatusIconProps) {
       );
     case "progress":
       return (
-        <svg {...common} className={cn("text-chart-2", base)}>
+        <svg {...common} className={cn("text-status-progress", base)}>
           <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor" />
         </svg>
