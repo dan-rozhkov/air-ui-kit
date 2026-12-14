@@ -32,6 +32,7 @@ import { Route as GanttRouteImport } from './routes/gantt'
 import { Route as InboxRouteImport } from './routes/inbox'
 import { Route as InputRouteImport } from './routes/input'
 import { Route as InviteRouteImport } from './routes/invite'
+import { Route as JourneyRouteImport } from './routes/journey'
 import { Route as MenuRouteImport } from './routes/menu'
 import { Route as MeterRouteImport } from './routes/meter'
 import { Route as NewTaskRouteImport } from './routes/new-task'
@@ -178,6 +179,11 @@ const InputRoute = InputRouteImport.update({
 const InviteRoute = InviteRouteImport.update({
   id: '/invite',
   path: '/invite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JourneyRoute = JourneyRouteImport.update({
+  id: '/journey',
+  path: '/journey',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MenuRoute = MenuRouteImport.update({
@@ -365,6 +371,7 @@ export interface FileRoutesByFullPath {
   '/inbox': typeof InboxRoute
   '/input': typeof InputRoute
   '/invite': typeof InviteRoute
+  '/journey': typeof JourneyRoute
   '/menu': typeof MenuRoute
   '/meter': typeof MeterRoute
   '/new-task': typeof NewTaskRoute
@@ -422,6 +429,7 @@ export interface FileRoutesByTo {
   '/inbox': typeof InboxRoute
   '/input': typeof InputRoute
   '/invite': typeof InviteRoute
+  '/journey': typeof JourneyRoute
   '/menu': typeof MenuRoute
   '/meter': typeof MeterRoute
   '/new-task': typeof NewTaskRoute
@@ -480,6 +488,7 @@ export interface FileRoutesById {
   '/inbox': typeof InboxRoute
   '/input': typeof InputRoute
   '/invite': typeof InviteRoute
+  '/journey': typeof JourneyRoute
   '/menu': typeof MenuRoute
   '/meter': typeof MeterRoute
   '/new-task': typeof NewTaskRoute
@@ -539,6 +548,7 @@ export interface FileRouteTypes {
     | '/inbox'
     | '/input'
     | '/invite'
+    | '/journey'
     | '/menu'
     | '/meter'
     | '/new-task'
@@ -596,6 +606,7 @@ export interface FileRouteTypes {
     | '/inbox'
     | '/input'
     | '/invite'
+    | '/journey'
     | '/menu'
     | '/meter'
     | '/new-task'
@@ -653,6 +664,7 @@ export interface FileRouteTypes {
     | '/inbox'
     | '/input'
     | '/invite'
+    | '/journey'
     | '/menu'
     | '/meter'
     | '/new-task'
@@ -711,6 +723,7 @@ export interface RootRouteChildren {
   InboxRoute: typeof InboxRoute
   InputRoute: typeof InputRoute
   InviteRoute: typeof InviteRoute
+  JourneyRoute: typeof JourneyRoute
   MenuRoute: typeof MenuRoute
   MeterRoute: typeof MeterRoute
   NewTaskRoute: typeof NewTaskRoute
@@ -906,6 +919,13 @@ declare module '@tanstack/react-router' {
       path: '/invite'
       fullPath: '/invite'
       preLoaderRoute: typeof InviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/journey': {
+      id: '/journey'
+      path: '/journey'
+      fullPath: '/journey'
+      preLoaderRoute: typeof JourneyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/menu': {
@@ -1159,6 +1179,7 @@ const rootRouteChildren: RootRouteChildren = {
   InboxRoute: InboxRoute,
   InputRoute: InputRoute,
   InviteRoute: InviteRoute,
+  JourneyRoute: JourneyRoute,
   MenuRoute: MenuRoute,
   MeterRoute: MeterRoute,
   NewTaskRoute: NewTaskRoute,

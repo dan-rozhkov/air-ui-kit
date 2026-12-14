@@ -23,6 +23,11 @@ type TreeProps = {
   "aria-label": string;
   defaultExpanded?: string[];
   defaultValue?: string;
+  /** The selected item, for a tree that follows outside state. */
+  value?: string | null;
+  onValueChange?: (value: string | null) => void;
+  /** Off: a press on a branch selects it and leaves it open. */
+  expandOnPress?: boolean;
   /** Runs on a press or Enter, like opening a file. */
   onAction?: (value: string) => void;
   className?: string;

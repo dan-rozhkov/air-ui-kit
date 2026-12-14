@@ -1124,6 +1124,49 @@ test("every screen has the same rail, marks its view and links each view", async
   }
 });
 
+test("journey review screen opens state groups and walks the screens", async ({ page }) => {
+  await page.goto("/journey?frame=1");
+  const review = page.getByRole("region", { name: "UI journey review" });
+  const canvas = review.getByRole("application", { name: /Linear Mobile onboarding journey/ });
+  await expect(canvas.getByRole("button", { name: /^Welcome, / })).toBeVisible();
+
+  // A step's chip hides and shows its states.
+  const form = canvas.getByRole("region", { name: "Workspace form" });
+  await expect(form).toBeVisible();
+  const chip = canvas.getByRole("button", { name: "Workspace form, 3 states" });
+  await expect(chip).toHaveAttribute("aria-expanded", "true");
+  await chip.click();
+  await expect(form).toHaveCount(0);
+  await expect(canvas.getByRole("button", { name: /^Region menu/ })).toHaveCount(0);
+  await chip.click();
+  await expect(canvas.getByRole("button", { name: /^Region menu/ })).toBeVisible();
+
+  // Zoom changes the level.
+  const zoom = review.getByLabel("Zoom level");
+  const before = await zoom.textContent();
+  await review.getByRole("button", { name: "Zoom in" }).click();
+  await expect(zoom).not.toHaveText(before ?? "");
+
+  // A thumbnail opens the screen near full size, with Prev and Next through every screen.
+  await canvas.getByRole("button", { name: /^Region menu/ }).click();
+  const detail = page.getByRole("dialog", { name: "Region menu" });
+  await expect(detail).toBeVisible();
+  const screens = detail.getByRole("tree", { name: "Screens" });
+  await expect(screens.getByRole("treeitem", { name: "Region menu" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await detail.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("dialog", { name: "Hosted in the EU" })).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("dialog", { name: "Region menu" })).toBeVisible();
+  // The tree on the left jumps to any screen.
+  await page.getByRole("treeitem", { name: "Welcome", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
 test("app map screen lays out both apps and opens a screen's details", async ({ page }) => {
   await page.goto("/app-map?frame=1");
   const map = page.getByRole("region", { name: "App map" });
