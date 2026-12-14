@@ -312,7 +312,7 @@ test("invite dialog enables Invite once someone is picked", async ({ page }) => 
   await page.getByRole("button", { name: "Invite Members…" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("button", { name: "Invite", exact: true })).toBeDisabled();
-  await dialog.getByRole("combobox", { name: "People", exact: true }).fill("Aiko");
+  await dialog.getByRole("combobox", { name: "People to invite" }).fill("Aiko");
   await page.getByRole("option", { name: /Aiko Sato/ }).click();
   await page.keyboard.press("Escape");
   await dialog.getByRole("button", { name: "Invite", exact: true }).click();
