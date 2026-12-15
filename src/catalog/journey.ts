@@ -33,7 +33,7 @@ export type JourneyScreen = {
 export type JourneyNode =
   | (JourneyScreen & { kind: "screen" })
   | { kind: "decision"; id: string; label: string }
-  | { kind: "note"; id: string; title: string; steps: string[] };
+  | { kind: "start"; id: string; label: string };
 
 export type JourneyGroup = {
   id: string;
@@ -92,17 +92,7 @@ const s = screens;
 export const journey: Journey = {
   name: `${source.app} onboarding`,
   nodes: [
-    {
-      kind: "note",
-      id: "agents",
-      title: "For coding agents",
-      steps: [
-        "air skills add ui-journey-review",
-        "Record every screen and state",
-        "List the links between them",
-        "Review the map, write REVIEW.md",
-      ],
-    },
+    { kind: "start", id: "start", label: "Start" },
     step(s.launch),
     step(s.welcome),
     step(s.login),
@@ -123,7 +113,7 @@ export const journey: Journey = {
     step(s.inbox),
   ],
   edges: [
-    { from: "agents", to: "launch", label: "App opens" },
+    { from: "start", to: "launch", label: "App opens" },
     { from: "launch", to: "welcome", label: "Loaded" },
     { from: "welcome", to: "login", label: "Get started" },
     { from: "login", to: "method" },

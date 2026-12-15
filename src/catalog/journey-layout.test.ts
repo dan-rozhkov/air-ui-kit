@@ -25,7 +25,7 @@ const dense = ids(24, "d");
 const graphs: Record<string, JourneyGraph> = {
   linear: journey,
   "one screen": { nodes: screens("a"), edges: [] },
-  "a note alone": { nodes: [{ kind: "note", id: "n" }], edges: [] },
+  "a start alone": { nodes: [{ kind: "start", id: "n" }], edges: [] },
   "a long chain": { nodes: screens(...long), edges: chain(...long) },
   "states on every step": {
     nodes: screens("a", "b", "c", "d", "e"),
@@ -56,8 +56,8 @@ const graphs: Record<string, JourneyGraph> = {
     nodes: screens("home", ...ids(15)),
     edges: ids(15).map((to) => ({ from: "home", to, label: "Open" })),
   },
-  "an unlinked note first": {
-    nodes: [{ kind: "note", id: "n" }, ...screens(...ids(20))],
+  "an unlinked start first": {
+    nodes: [{ kind: "start", id: "n" }, ...screens(...ids(20))],
     edges: chain(...ids(20)),
   },
   "no links": { nodes: screens(...ids(20)), edges: [] },
@@ -201,7 +201,7 @@ const nodeOf = (layout: JourneyLayout, id: string) => {
 };
 
 describe("layoutJourney", () => {
-  it.each(["a hub", "an unlinked note first", "no links", "a long chain", "many branches"])(
+  it.each(["a hub", "an unlinked start first", "no links", "a long chain", "many branches"])(
     "keeps a map near the shape of a window: %s",
     (name) => {
       const { width, height } = layoutJourney(graphs[name] as JourneyGraph).bounds;
@@ -227,6 +227,22 @@ describe("layoutJourney", () => {
     expect(link?.points.at(-1)?.[0]).toBe(issues.x + issues.width / 2);
   });
 
+  it("keeps other lines off every arrowhead", () => {
+    const { links } = layoutJourney(journey);
+    for (const link of links) {
+      const [x, y] = link.points.at(-1) as [number, number];
+      for (const other of links) {
+        if (other === link) continue;
+        other.points.slice(1).forEach(([x2, y2], i) => {
+          const [x1, y1] = other.points[i] as [number, number];
+          const dx = Math.max(Math.min(x1, x2) - x, 0, x - Math.max(x1, x2));
+          const dy = Math.max(Math.min(y1, y2) - y, 0, y - Math.max(y1, y2));
+          expect(Math.hypot(dx, dy), `${other.id} by the end of ${link.id}`).toBeGreaterThan(20);
+        });
+      }
+    }
+  });
+
   it("finds the longest path whatever order the links come in", () => {
     const pairs = ["ac", "cb", "bc", "ab", "cd"];
     const edges = pairs.map(([from, to]) => ({ from: from as string, to: to as string }));
@@ -234,9 +250,9 @@ describe("layoutJourney", () => {
     expect(layout.nodes.map((node) => node.id)).toEqual(["a", "b", "c", "d"]);
   });
 
-  it("puts a note that leads to the first step before it, wherever it is listed", () => {
+  it("puts a start that leads to the first step before it, wherever it is listed", () => {
     const layout = layoutJourney({
-      nodes: [...screens("a", "b"), { kind: "note", id: "n" }],
+      nodes: [...screens("a", "b"), { kind: "start", id: "n" }],
       edges: [
         { from: "n", to: "a" },
         { from: "a", to: "b" },

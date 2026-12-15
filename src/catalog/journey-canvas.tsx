@@ -240,21 +240,14 @@ function Thumbnail({
   );
 }
 
-/** A remark between two rules: a title and numbered steps, the first one a command. */
-function NoteNode({ title, steps, place }: { title: string; steps: string[]; place: Rect }) {
+/** Where the journey starts: a pill. */
+function StartNode({ label, place }: { label: string; place: Rect }) {
   return (
     <div
-      className="absolute grid content-center justify-items-center gap-2 border-y border-separator text-center"
+      className="absolute grid place-items-center rounded-full border border-border bg-panel text-sm"
       style={{ left: place.x, top: place.y, width: place.width, height: place.height }}
     >
-      <h3 className="text-sm font-semibold">{title}</h3>
-      <ol className="grid gap-0.5 text-xs text-muted">
-        {steps.map((step, index) => (
-          <li key={step}>
-            {index + 1}. {index === 0 ? <code className="font-mono">{step}</code> : step}
-          </li>
-        ))}
-      </ol>
+      {label}
     </div>
   );
 }
@@ -521,7 +514,7 @@ export function JourneyCanvas({ journey, actions }: { journey: Journey; actions?
               return <Thumbnail key={node.id} screen={node} place={place} onOpen={setDetail} />;
             if (node.kind === "decision")
               return <DecisionNode key={node.id} label={node.label} place={place} />;
-            return <NoteNode key={node.id} title={node.title} steps={node.steps} place={place} />;
+            return <StartNode key={node.id} label={node.label} place={place} />;
           })}
 
           {groups.map((group) => {
@@ -653,7 +646,7 @@ function Minimap({
       className={className}
     />
   );
-  /** A screen's picture without its label, or the whole of a decision or a note. */
+  /** A screen's picture without its label, or the whole of a decision or a start. */
   const picture = (place: Rect & { id: string; image: number }, className: string) => {
     const height = place.image || place.height;
     return rect(place.x, place.y + place.height - height, place.width, height, className, place.id);

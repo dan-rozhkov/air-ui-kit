@@ -17,8 +17,8 @@ export type GraphNode =
   | { kind: "screen"; id: string; size: Size }
   /** A question between two ways on. */
   | { kind: "decision"; id: string }
-  /** A remark; it goes before the path when a link leads from it to the first step. */
-  | { kind: "note"; id: string };
+  /** Where the journey starts; it goes before the path when a link leads from it to the first step. */
+  | { kind: "start"; id: string };
 
 export type GraphEdge = {
   from: string;
@@ -44,7 +44,7 @@ export type LaidLink = { id: string; points: Point[]; label?: string; at?: Point
 export type LaidNode = Rect & {
   id: string;
   kind: GraphNode["kind"];
-  /** The picture's height; the label sits above it. Zero for decisions and notes. */
+  /** The picture's height; the label sits above it. Zero for decisions and starts. */
   image: number;
 };
 
@@ -68,7 +68,7 @@ export type JourneyLayout = {
 /** The title and the caption above a thumbnail. */
 export const LABEL = 48;
 export const DECISION: Size = { width: 150, height: 64 };
-export const NOTE: Size = { width: 288, height: 128 };
+export const START: Size = { width: 80, height: 36 };
 export const CHIP = { height: 28, gap: 12 };
 /** Room inside a group: its edge, its head and the gap between states. */
 export const GROUP = { pad: 24, head: 48, gap: 48 };
@@ -80,8 +80,11 @@ const DROP = 96;
 /** The least room between things that aren't neighbours on a lane. */
 const CLEAR = 64;
 const PADDING = 96;
-/** Lines run on tracks this far apart, and stay MARGIN away from everything. */
-const TRACK = 16;
+/**
+ * Lines run on tracks this far apart, and stay MARGIN away from everything. The first track
+ * leaves room for an arrowhead and its gap between a line and the thing it passes.
+ */
+const TRACK = 24;
 const MARGIN = 10;
 
 /** A thumbnail's size: 160 wide for a phone, 320 for anything wider than tall. */
@@ -237,16 +240,16 @@ function findLanes(graph: JourneyGraph, edges: Edge[]): Lane[] {
     return ids;
   };
 
-  // The first node opens the journey, unless it's a note that leads nowhere.
-  const isNote = (id: string) => graph.nodes[rank.get(id) as number]?.kind === "note";
+  // The first node opens the journey, unless it's a start that leads nowhere.
+  const isStart = (id: string) => graph.nodes[rank.get(id) as number]?.kind === "start";
   const first =
-    graph.nodes.find((node) => node.kind !== "note" || out.get(node.id)?.length) ?? graph.nodes[0];
+    graph.nodes.find((node) => node.kind !== "start" || out.get(node.id)?.length) ?? graph.nodes[0];
   if (!first) return [];
   const path = longest(first.id);
-  // A note that leads to the first step goes before it, wherever it is listed.
-  const lead = isNote(first.id)
+  // A start that leads to the first step goes before it, wherever it is listed.
+  const lead = isStart(first.id)
     ? undefined
-    : edges.find((edge) => edge.to === first.id && isNote(edge.from) && !used.has(edge.from));
+    : edges.find((edge) => edge.to === first.id && isStart(edge.from) && !used.has(edge.from));
   if (lead) used.add(lead.from);
   const lanes: Lane[] = [{ ids: lead ? [lead.from, ...path] : path }];
   while (used.size < graph.nodes.length) {
@@ -292,7 +295,7 @@ function placeBest(
       const thumb = thumbSize(node.size);
       return { node, width: thumb.width, above: LABEL + thumb.height / 2, below: thumb.height / 2 };
     }
-    const { width, height } = node.kind === "decision" ? DECISION : NOTE;
+    const { width, height } = node.kind === "decision" ? DECISION : START;
     return { node, width, above: height / 2, below: height / 2 };
   };
   const groupWidth = (group: GraphGroup) => footprint(layGroup(group, { x: 0, y: 0 }, 0, 0)).width;
@@ -341,8 +344,8 @@ function placeBest(
   };
 
   const path = main?.ids ?? [];
-  // A note that opens the journey stands out to the left, so every row starts under step one.
-  const lead = path.length > 1 && nodeOf.get(path[0] as string)?.kind === "note" ? 1 : 0;
+  // A start that opens the journey stands out to the left, so every row starts under step one.
+  const lead = path.length > 1 && nodeOf.get(path[0] as string)?.kind === "start" ? 1 : 0;
   const inRow = new Set<string>();
   for (let i = 1; i < path.length; i++)
     inRow.add(edgeTo(path[i - 1] as string, path[i] as string)?.id ?? "");
@@ -451,7 +454,7 @@ function placeBest(
       }
     }
   }
-  // No rows to try when a note is all there is.
+  // No rows to try when a start is all there is.
   return best ?? place([path], Infinity);
 }
 
