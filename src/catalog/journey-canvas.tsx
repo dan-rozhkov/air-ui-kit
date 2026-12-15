@@ -79,9 +79,10 @@ function linePath(points: Point[]) {
   return d;
 }
 
+/** Opacity is apart from the colour: on the path it fades line, dot and head as one shape. */
 const tones = {
-  flow: { line: "text-fg/45", label: "text-muted" },
-  state: { line: "text-link/75", label: "text-link" },
+  flow: { line: "text-fg", fade: "opacity-45", label: "text-muted" },
+  state: { line: "text-link", fade: "opacity-75", label: "text-link" },
 } as const;
 
 /**
@@ -95,6 +96,7 @@ function Lines({ items, tone }: { items: LaidLink[]; tone: "flow" | "state" }) {
         <path
           key={link.id}
           d={linePath(link.points)}
+          className={tones[tone].fade}
           fill="none"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
@@ -115,22 +117,18 @@ function LineMarkers({ k }: { k: number }) {
     <defs>
       {(["flow", "state"] as const).map((tone) => (
         <g key={tone}>
-          {/* The open chevron the first version had, drawn in canvas units. */}
+          {/* Drawn in canvas units. The line ends inside the head, so its end doesn't blunt the tip. */}
           <marker
             id={`journey-head-${tone}`}
             viewBox="0 0 10 10"
-            refX="9"
+            refX="7"
             refY="5"
             markerWidth="8"
             markerHeight="8"
             orient="auto-start-reverse"
             markerUnits="userSpaceOnUse"
           >
-            <path
-              d="M2 1.5L8.5 5L2 8.5"
-              className={cn("fill-none", tone === "flow" ? "stroke-muted/70" : "stroke-link/75")}
-              strokeWidth="1.25"
-            />
+            <path d="M1 1L9 5L1 9Z" className={cn(tones[tone].line, "fill-current stroke-none")} />
           </marker>
           <marker
             id={`journey-dot-${tone}`}
