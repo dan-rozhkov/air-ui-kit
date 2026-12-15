@@ -81,16 +81,14 @@ function linePath(points: Point[]) {
 
 const tones = {
   flow: { line: "text-fg/45", label: "text-muted" },
-  state: { line: "text-error/75", label: "text-error" },
+  state: { line: "text-link/75", label: "text-link" },
 } as const;
 
 /**
- * Lines with a dot where they start and a filled head where they end. The map scales, the
- * lines don't: their width, dashes and heads are divided by the zoom so they read the same
- * at every level.
+ * Lines with a dot where they start and a head where they end. The map scales, the lines
+ * don't: their width and dashes are screen pixels at every zoom.
  */
-function Lines({ items, tone, k }: { items: LaidLink[]; tone: "flow" | "state"; k: number }) {
-  const unit = 1 / Math.max(k, 0.2);
+function Lines({ items, tone }: { items: LaidLink[]; tone: "flow" | "state" }) {
   return (
     <g className={cn(tones[tone].line, "fill-current stroke-current")}>
       {items.map((link) => (
@@ -101,7 +99,7 @@ function Lines({ items, tone, k }: { items: LaidLink[]; tone: "flow" | "state"; 
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
           strokeWidth={1.5}
-          strokeDasharray={tone === "state" ? `${5 * unit} ${4 * unit}` : undefined}
+          strokeDasharray={tone === "state" ? "3 3" : undefined}
           markerStart={`url(#journey-dot-${tone})`}
           markerEnd={`url(#journey-head-${tone})`}
         />
@@ -130,7 +128,7 @@ function LineMarkers({ k }: { k: number }) {
           >
             <path
               d="M2 1.5L8.5 5L2 8.5"
-              className={cn("fill-none", tone === "flow" ? "stroke-muted/70" : "stroke-error/60")}
+              className={cn("fill-none", tone === "flow" ? "stroke-muted/70" : "stroke-link/75")}
               strokeWidth="1.25"
             />
           </marker>
@@ -496,8 +494,8 @@ export function JourneyCanvas({ journey, actions }: { journey: Journey; actions?
             style={{ left: 0, top: 0, width: 1, height: 1 }}
           >
             <LineMarkers k={v.k} />
-            <Lines items={links} tone="flow" k={v.k} />
-            <Lines items={stateLinks} tone="state" k={v.k} />
+            <Lines items={links} tone="flow" />
+            <Lines items={stateLinks} tone="state" />
           </svg>
           <LineLabels items={links} tone="flow" />
           <LineLabels items={stateLinks} tone="state" />
