@@ -49,6 +49,22 @@ interface View {
   k: number;
 }
 
+/** How far a line stops before what it points at, so the head doesn't touch it. */
+const HEAD_GAP = 10;
+
+/** The points with the last one pulled back by the gap, or by half of a very short last leg. */
+function stopShort(points: Point[]): Point[] {
+  const end = points.at(-1);
+  const prev = points.at(-2);
+  if (!end || !prev) return points;
+  const length = Math.hypot(end[0] - prev[0], end[1] - prev[1]);
+  const t = length ? Math.min(HEAD_GAP / length, 0.5) : 0;
+  return [
+    ...points.slice(0, -1),
+    [end[0] + (prev[0] - end[0]) * t, end[1] + (prev[1] - end[1]) * t],
+  ];
+}
+
 /** An orthogonal line with rounded corners through its points. */
 function linePath(points: Point[]) {
   const [first, ...rest] = points;
@@ -95,7 +111,7 @@ function Lines({ items, tone }: { items: LaidLink[]; tone: "flow" | "state" }) {
       {items.map((link) => (
         <path
           key={link.id}
-          d={linePath(link.points)}
+          d={linePath(stopShort(link.points))}
           className={tones[tone].fade}
           fill="none"
           strokeLinecap="round"
