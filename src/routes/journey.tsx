@@ -3,7 +3,7 @@ import { useState } from "react";
 import { AirRail } from "@/catalog/air-shell";
 import { Button } from "@/ui/button";
 import { JourneyCanvas } from "@/catalog/journey-canvas";
-import { reviewOrder, source } from "@/catalog/journey";
+import { journey, source } from "@/catalog/journey";
 import { ScreenPage } from "@/catalog/screen";
 import { cn, focusRing } from "@/ui/cn";
 import { ArrowUpRightIcon, CheckIcon, CopyIcon } from "@/ui/icons";
@@ -14,6 +14,10 @@ export const Route = createFileRoute("/journey")({ component: JourneyPage });
 // A UI journey review: a coding agent captured every screen and state of a phone app's
 // sign-up, and lays them out as a flow to review on a pan and zoom canvas. The screens are
 // Linear Mobile's onboarding from Mobbin.
+
+const screenCount =
+  journey.nodes.filter((node) => node.kind === "screen").length +
+  journey.groups.reduce((sum, group) => sum + group.states.length, 0);
 
 const command = "air skills add ui-journey-review";
 
@@ -53,7 +57,7 @@ function JourneyPage() {
         <header className="flex h-12 shrink-0 items-center gap-3 border-b border-separator pr-pad pl-4">
           <h2 className="text-sm font-semibold">UI journey review</h2>
           <p className="flex min-w-0 items-baseline gap-1 truncate text-sm text-muted">
-            {source.app} onboarding · {reviewOrder.length} screens · from
+            {journey.name} · {screenCount} screens · from
             <a
               href={source.url}
               target="_blank"
@@ -82,7 +86,7 @@ function JourneyPage() {
             </a>
           </div>
         </header>
-        <JourneyCanvas label={`${source.app} onboarding journey`} />
+        <JourneyCanvas journey={journey} />
       </section>
     </ScreenPage>
   );

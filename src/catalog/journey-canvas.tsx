@@ -4,31 +4,20 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
+import type { Journey, JourneyScreen } from "@/catalog/journey";
 import {
-  bounds,
-  CHIP_HEIGHT,
-  chipTopOf,
-  DECISION,
-  decisions,
-  groupLinks,
-  groups,
-  groupSize,
-  type JourneyScreen,
-  journeyScreens,
+  CHIP,
   LABEL,
-  type Link,
-  links,
-  note,
-  NOTE,
-  placed,
-  reviewOrder,
-  SHOT,
-  statePlace,
-  THUMB,
-} from "@/catalog/journey";
+  type LaidLink,
+  type JourneyLayout,
+  layoutJourney,
+  type Point,
+  type Rect,
+} from "@/catalog/journey-layout";
 import { Button } from "@/ui/button";
 import { cn, focusRing } from "@/ui/cn";
 import {
@@ -47,7 +36,7 @@ import { Tree, type TreeNode } from "@/ui/tree";
 
 // A journey on a pan and zoom canvas: each screen of the flow as a thumbnail with its title
 // and what it shows, the decisions between them, lines with the event that leads on, and
-// a step's states in a group under it. Drag or scroll to move, Cmd/Ctrl + scroll or + and -
+// a step's states in a group under it. journey-layout.ts places it all. Drag or scroll to move, Cmd/Ctrl + scroll or + and -
 // to zoom, 0 to fit. A thumbnail opens the screen near full size, with every screen listed
 // beside it and Prev and Next under it.
 
@@ -61,7 +50,7 @@ interface View {
 }
 
 /** An orthogonal line with rounded corners through its points. */
-function linePath(points: [number, number][]) {
+function linePath(points: Point[]) {
   const [first, ...rest] = points;
   if (!first) return "";
   const radius = 12;
@@ -100,13 +89,13 @@ const tones = {
  * lines don't: their width, dashes and heads are divided by the zoom so they read the same
  * at every level.
  */
-function Lines({ items, tone, k }: { items: Link[]; tone: "flow" | "state"; k: number }) {
+function Lines({ items, tone, k }: { items: LaidLink[]; tone: "flow" | "state"; k: number }) {
   const unit = 1 / Math.max(k, 0.2);
   return (
     <g className={cn(tones[tone].line, "fill-current stroke-current")}>
       {items.map((link) => (
         <path
-          key={link.points.join()}
+          key={link.id}
           d={linePath(link.points)}
           fill="none"
           strokeLinecap="round"
@@ -162,11 +151,11 @@ function LineMarkers({ k }: { k: number }) {
   );
 }
 
-function LineLabels({ items, tone }: { items: Link[]; tone: "flow" | "state" }) {
+function LineLabels({ items, tone }: { items: LaidLink[]; tone: "flow" | "state" }) {
   return items.map((link) =>
     link.label && link.at ? (
       <span
-        key={link.points.join()}
+        key={link.id}
         aria-hidden="true"
         className={cn(
           "absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-separator bg-panel px-2 text-xs leading-5 whitespace-nowrap",
@@ -180,9 +169,13 @@ function LineLabels({ items, tone }: { items: Link[]; tone: "flow" | "state" }) 
   );
 }
 
-/** A phone screenshot at a given width, in a frame with the phone's round corners. */
-export function Shot({ screen, width }: { screen: JourneyScreen; width: number }) {
-  const height = (width * SHOT.height) / SHOT.width;
+/** Round corners: a phone's for a tall screenshot, a window's for a wide one. */
+const cornerOf = ({ size }: JourneyScreen, width: number) =>
+  width * (size.width > size.height ? 0.02 : 0.075);
+
+/** A screenshot at a given width. */
+function Shot({ screen, width }: { screen: JourneyScreen; width: number }) {
+  const height = (width * screen.size.height) / screen.size.width;
   return (
     <img
       src={screen.image}
@@ -191,25 +184,26 @@ export function Shot({ screen, width }: { screen: JourneyScreen; width: number }
       width={width}
       height={height}
       className="block bg-white object-cover"
-      style={{ width, height, borderRadius: width * 0.075 }}
+      style={{ width, height, borderRadius: cornerOf(screen, width) }}
     />
   );
 }
 
 function Thumbnail({
   screen,
-  x,
-  y,
+  place,
   onOpen,
 }: {
   screen: JourneyScreen;
-  x: number;
-  y: number;
+  place: Rect;
   onOpen: (id: string) => void;
 }) {
   // The button lies over the thumbnail: a screen's own buttons can't sit inside a button.
   return (
-    <div className="group absolute grid" style={{ left: x, top: y, width: THUMB.width }}>
+    <div
+      className="group absolute grid"
+      style={{ left: place.x, top: place.y, width: place.width }}
+    >
       <span className="grid content-start" style={{ height: LABEL }}>
         <span className="truncate text-sm font-semibold">{screen.title}</span>
         <span className="truncate text-xs text-muted">{screen.caption}</span>
@@ -220,9 +214,9 @@ function Thumbnail({
           "group-hover:ring-2 group-hover:ring-muted/70",
           "group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-focus group-has-[:focus-visible]:outline-solid",
         )}
-        style={{ borderRadius: THUMB.width * 0.075 }}
+        style={{ borderRadius: cornerOf(screen, place.width) }}
       >
-        <Shot screen={screen} width={THUMB.width} />
+        <Shot screen={screen} width={place.width} />
       </span>
       <button
         type="button"
@@ -234,9 +228,28 @@ function Thumbnail({
   );
 }
 
+/** A remark between two rules: a title and numbered steps, the first one a command. */
+function NoteNode({ title, steps, place }: { title: string; steps: string[]; place: Rect }) {
+  return (
+    <div
+      className="absolute grid content-center justify-items-center gap-2 border-y border-separator text-center"
+      style={{ left: place.x, top: place.y, width: place.width, height: place.height }}
+    >
+      <h3 className="text-sm font-semibold">{title}</h3>
+      <ol className="grid gap-0.5 text-xs text-muted">
+        {steps.map((step, index) => (
+          <li key={step}>
+            {index + 1}. {index === 0 ? <code className="font-mono">{step}</code> : step}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 /** A decision: a hexagon with its question in the middle. */
-function DecisionNode({ label, x, y }: { label: string; x: number; y: number }) {
-  const { width: w, height: h } = DECISION;
+function DecisionNode({ label, place }: { label: string; place: Rect }) {
+  const { x, y, width: w, height: h } = place;
   const inset = 16;
   return (
     <div
@@ -255,7 +268,33 @@ function DecisionNode({ label, x, y }: { label: string; x: number; y: number }) 
   );
 }
 
-export function JourneyCanvas({ label, actions }: { label: string; actions?: ReactNode }) {
+/** Every screen in review order: each step, then its states. */
+type ReviewItem = { screen: JourneyScreen; depth: 0 | 1 };
+
+function reviewOrderOf(journey: Journey, layout: JourneyLayout): ReviewItem[] {
+  return layout.nodes.flatMap(({ id }) => {
+    const step = journey.nodes.find((node) => node.id === id);
+    if (step?.kind !== "screen") return [];
+    const states = journey.groups.find((group) => group.parent === id)?.states ?? [];
+    return [
+      { screen: step, depth: 0 as const },
+      ...states.map((screen) => ({ screen, depth: 1 as const })),
+    ];
+  });
+}
+
+const statesLabel = (count: number) => (count === 1 ? "1 state" : `${count} states`);
+
+/** Give it a new `key` when it should show another journey: the view and the folds start over. */
+export function JourneyCanvas({ journey, actions }: { journey: Journey; actions?: ReactNode }) {
+  const layout = useMemo(() => layoutJourney(journey), [journey]);
+  const reviewOrder = useMemo(() => reviewOrderOf(journey, layout), [journey, layout]);
+  const { bounds, links } = layout;
+  const groups = journey.groups.map((group) => {
+    const place = layout.groups.find((each) => each.id === group.id);
+    if (!place) throw new Error(`No place for group ${group.id}`);
+    return { ...group, place };
+  });
   const canvasRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [view, setView] = useState<View | null>(null);
@@ -287,7 +326,7 @@ export function JourneyCanvas({ label, actions }: { label: string; actions?: Rea
       x: (size.width - bounds.width * k) / 2 - bounds.x * k,
       y: (size.height - bounds.height * k) / 2 - bounds.y * k,
     });
-  }, [size]);
+  }, [size, bounds]);
 
   useEffect(() => {
     if (!touched.current) fit();
@@ -344,7 +383,7 @@ export function JourneyCanvas({ label, actions }: { label: string; actions?: Rea
 
   const v = view ?? { x: 0, y: 0, k: 1 };
   const openGroups = groups.filter((group) => open[group.id]);
-  const stateLinks = openGroups.flatMap(groupLinks);
+  const stateLinks = openGroups.flatMap((group) => group.place.links);
 
   return (
     <div className="relative flex min-h-0 flex-1">
@@ -354,7 +393,7 @@ export function JourneyCanvas({ label, actions }: { label: string; actions?: Rea
         ref={canvasRef}
         role="application"
         aria-roledescription="canvas"
-        aria-label={`${label}: drag or scroll to move, plus and minus to zoom, 0 to fit`}
+        aria-label={`${journey.name} journey: drag or scroll to move, plus and minus to zoom, 0 to fit`}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         inert={detail !== null}
@@ -421,18 +460,18 @@ export function JourneyCanvas({ label, actions }: { label: string; actions?: Rea
           style={{ transform: `translate(${v.x}px, ${v.y}px) scale(${v.k})` }}
         >
           {openGroups.map((group) => {
-            const box = groupSize(group);
+            const box = group.place;
             return (
               <section
                 key={group.id}
                 aria-label={group.title}
                 className="absolute rounded-xl border border-separator bg-card"
-                style={{ left: group.x, top: group.y, width: box.width, height: box.height }}
+                style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
               >
                 <h3 className="absolute top-4 left-6 flex items-baseline gap-2 text-sm font-semibold">
                   {group.title}
                   <span className="text-xs font-normal text-muted">
-                    {group.states.length === 1 ? "1 state" : `${group.states.length} states`}
+                    {statesLabel(group.states.length)}
                   </span>
                 </h3>
                 <Tooltip content="Hide states">
@@ -463,50 +502,36 @@ export function JourneyCanvas({ label, actions }: { label: string; actions?: Rea
           <LineLabels items={links} tone="flow" />
           <LineLabels items={stateLinks} tone="state" />
 
-          <div
-            className="absolute grid content-center justify-items-center gap-2 border-y border-separator text-center"
-            style={{ left: note.x, top: note.y, width: NOTE.width, height: NOTE.height }}
-          >
-            <h3 className="text-sm font-semibold">{note.title}</h3>
-            <ol className="grid gap-0.5 text-xs text-muted">
-              {note.steps.map((step, index) => (
-                <li key={step}>
-                  {index + 1}. {index === 0 ? <code className="font-mono">{step}</code> : step}
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          {decisions.map((decision) => (
-            <DecisionNode key={decision.id} {...decision} />
-          ))}
-
-          {placed.map(({ screen, x, y }) => (
-            <Thumbnail key={screen.id} screen={screen} x={x} y={y} onOpen={setDetail} />
-          ))}
+          {journey.nodes.map((node) => {
+            const place = layout.nodes.find((each) => each.id === node.id);
+            if (!place) return null;
+            if (node.kind === "screen")
+              return <Thumbnail key={node.id} screen={node} place={place} onOpen={setDetail} />;
+            if (node.kind === "decision")
+              return <DecisionNode key={node.id} label={node.label} place={place} />;
+            return <NoteNode key={node.id} title={node.title} steps={node.steps} place={place} />;
+          })}
 
           {groups.map((group) => {
-            const parent = placed.find((p) => p.screen === journeyScreens[group.parent]);
-            if (!parent) return null;
             const shown = Boolean(open[group.id]);
             return (
               <button
                 key={group.id}
                 type="button"
                 aria-expanded={shown}
-                aria-label={`${group.title}, ${group.chip}`}
+                aria-label={`${group.title}, ${statesLabel(group.states.length)}`}
                 onClick={() => setOpen((all) => ({ ...all, [group.id]: !shown }))}
                 className={cn(
                   "absolute flex -translate-x-1/2 items-center gap-1 rounded-full border border-separator bg-panel pr-1.5 pl-2.5 text-xs whitespace-nowrap text-muted hover:bg-hover hover:text-fg aria-expanded:text-fg",
                   focusRing,
                 )}
                 style={{
-                  left: parent.x + THUMB.width / 2,
-                  top: chipTopOf(group),
-                  height: CHIP_HEIGHT,
+                  left: group.place.chip.x,
+                  top: group.place.chip.y,
+                  height: CHIP.height,
                 }}
               >
-                {group.chip}
+                {statesLabel(group.states.length)}
                 {shown ? (
                   <ChevronDownIcon className="size-3.5 text-muted" />
                 ) : (
@@ -517,24 +542,23 @@ export function JourneyCanvas({ label, actions }: { label: string; actions?: Rea
           })}
 
           {openGroups.flatMap((group) =>
-            group.states.map((state, index) => {
-              const place = statePlace(group, index);
-              const screen = journeyScreens[state.id];
-              return (
-                <Thumbnail
-                  key={screen.id}
-                  screen={screen}
-                  x={place.x}
-                  y={place.y}
-                  onOpen={setDetail}
-                />
-              );
+            group.states.map((state) => {
+              const place = group.place.states.find((each) => each.id === state.id);
+              return place ? (
+                <Thumbnail key={state.id} screen={state} place={place} onOpen={setDetail} />
+              ) : null;
             }),
           )}
         </div>
       </div>
 
-      <Minimap view={v} size={size} openGroups={openGroups.map((g) => g.id)} onCentre={centreOn} />
+      <Minimap
+        layout={layout}
+        view={v}
+        size={size}
+        openGroups={openGroups.map((g) => g.id)}
+        onCentre={centreOn}
+      />
 
       <div data-map-overlay className="absolute right-3 bottom-3 z-10 flex items-center gap-2">
         <Toolbar
@@ -572,7 +596,12 @@ export function JourneyCanvas({ label, actions }: { label: string; actions?: Rea
       {actions}
 
       {detail !== null ? (
-        <Detail id={detail} onOpen={setDetail} onClose={() => setDetail(null)} />
+        <Detail
+          id={detail}
+          reviewOrder={reviewOrder}
+          onOpen={setDetail}
+          onClose={() => setDetail(null)}
+        />
       ) : null}
     </div>
   );
@@ -583,11 +612,13 @@ export function JourneyCanvas({ label, actions }: { label: string; actions?: Rea
 const MINI = { width: 176, height: 96, pad: 8 };
 
 function Minimap({
+  layout: { bounds, nodes, groups },
   view,
   size,
   openGroups,
   onCentre,
 }: {
+  layout: JourneyLayout;
   view: View;
   size: { width: number; height: number };
   openGroups: string[];
@@ -610,6 +641,11 @@ function Minimap({
       className={className}
     />
   );
+  /** A screen's picture without its label, or the whole of a decision or a note. */
+  const picture = (place: Rect & { id: string; image: number }, className: string) => {
+    const height = place.image || place.height;
+    return rect(place.x, place.y + place.height - height, place.width, height, className, place.id);
+  };
   const toMap = (event: PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     onCentre((event.clientX - box.left - ox) / s, (event.clientY - box.top - oy) / s);
@@ -634,29 +670,13 @@ function Minimap({
           if (event.buttons === 1) toMap(event);
         }}
       >
-        {shownGroups.map((g) => {
-          const box = groupSize(g);
-          return rect(g.x, g.y, box.width, box.height, "fill-card stroke-separator", g.id);
-        })}
-        {placed.map((p) =>
-          rect(p.x, p.y + LABEL, THUMB.width, THUMB.height, "fill-muted/50", p.screen.id),
+        {shownGroups.map((g) =>
+          rect(g.x, g.y, g.width, g.height, "fill-card stroke-separator", `group ${g.id}`),
         )}
-        {shownGroups.flatMap((g) =>
-          g.states.map((state, index) => {
-            const place = statePlace(g, index);
-            return rect(
-              place.x,
-              place.y + LABEL,
-              THUMB.width,
-              THUMB.height,
-              "fill-muted/35",
-              state.id,
-            );
-          }),
+        {nodes.map((node) =>
+          picture(node, node.kind === "screen" ? "fill-muted/50" : "fill-muted/25"),
         )}
-        {decisions.map((d) =>
-          rect(d.x, d.y, DECISION.width, DECISION.height, "fill-muted/25", d.id),
-        )}
+        {shownGroups.flatMap((g) => g.states.map((state) => picture(state, "fill-muted/35")))}
         {rect(
           -view.x / view.k,
           -view.y / view.k,
@@ -673,34 +693,37 @@ function Minimap({
 // ---------- Detail ----------
 
 // The review order as a tree: each step, with its states folded under it.
-const screenTree: TreeNode[] = reviewOrder.reduce<TreeNode[]>((nodes, item) => {
-  const node = { value: item.screen.id, label: item.screen.title };
-  const parent = nodes.at(-1);
-  if (item.depth && parent) parent.children = [...(parent.children ?? []), node];
-  else nodes.push(node);
-  return nodes;
-}, []);
+const treeOf = (reviewOrder: ReviewItem[]) =>
+  reviewOrder.reduce<TreeNode[]>((nodes, item) => {
+    const node = { value: item.screen.id, label: item.screen.title };
+    const parent = nodes.at(-1);
+    if (item.depth && parent) parent.children = [...(parent.children ?? []), node];
+    else nodes.push(node);
+    return nodes;
+  }, []);
 
 function Detail({
   id,
+  reviewOrder,
   onOpen,
   onClose,
 }: {
   id: string;
+  reviewOrder: ReviewItem[];
   onOpen: (id: string) => void;
   onClose: () => void;
 }) {
   const index = reviewOrder.findIndex((item) => item.screen.id === id);
   const current = reviewOrder[index];
+  const screenTree = treeOf(reviewOrder);
   const prev = reviewOrder[index - 1];
   const next = reviewOrder[index + 1];
   const box = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
+  const [room, setRoom] = useState({ width: 0, height: 0 });
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
-    const measure = () =>
-      setScale(Math.min(el.clientWidth / SHOT.width, el.clientHeight / SHOT.height, 0.75));
+    const measure = () => setRoom({ width: el.clientWidth, height: el.clientHeight });
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
@@ -709,6 +732,8 @@ function Detail({
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => dialog.current?.focus(), []);
   if (!current) return null;
+  const { size } = current.screen;
+  const shown = size.width * Math.min(room.width / size.width, room.height / size.height, 0.75);
 
   return (
     // Open in place over the canvas, which goes inert meanwhile; it takes Escape and the arrows.
@@ -749,9 +774,9 @@ function Detail({
         <div ref={box} className="grid min-h-0 w-full place-items-center">
           <div
             className="shadow-2xl ring-1 ring-popup-border"
-            style={{ borderRadius: SHOT.width * scale * 0.075 }}
+            style={{ borderRadius: cornerOf(current.screen, shown) }}
           >
-            <Shot screen={current.screen} width={SHOT.width * scale} />
+            <Shot screen={current.screen} width={shown} />
           </div>
         </div>
         <div className="flex items-center gap-4">
