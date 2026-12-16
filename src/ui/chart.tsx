@@ -92,7 +92,8 @@ export function ChartContainer({
         style={vars as CSSProperties}
         className={cn(
           "relative aspect-video w-full min-w-0 text-xs [--chart-surface:var(--color-panel)]",
-          "[&_.recharts-cartesian-axis-tick_text]:fill-muted [&_.recharts-polar-angle-axis-tick_text]:fill-muted",
+          // Recharts sets the tick colour in an inline style, so only !important wins.
+          "[&_.recharts-cartesian-axis-tick-value]:fill-muted! [&_.recharts-polar-angle-axis-tick-value]:fill-muted!",
           "[&_.recharts-cartesian-grid_line]:stroke-chart-grid [&_.recharts-polar-grid_*]:stroke-chart-grid",
           "[&_.recharts-reference-line_line]:stroke-border [&_.recharts-label]:fill-muted",
           "[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-hover [&_.recharts-rectangle.recharts-tooltip-cursor]:stroke-none [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border",

@@ -175,7 +175,7 @@ export function PromptInput({
             send();
           }}
           className={cn(
-            "field-sizing-content block max-h-48 min-h-[2lh] w-full resize-none bg-transparent px-1.5 pt-1 text-sm outline-none placeholder:text-disabled",
+            "field-sizing-content block max-h-48 min-h-[2lh] w-full resize-none bg-transparent px-1.5 pt-1 text-sm outline-none placeholder:text-placeholder",
             well && "max-h-80 min-h-[5lh]",
           )}
         />

@@ -436,6 +436,42 @@ test("terminal renders ANSI colours without escape codes", async ({ page }) => {
   await expect(log.getByText("FAILED", { exact: true }).first()).toHaveClass(/text-ansi-red/);
 });
 
+test("chart axis labels take the muted text colour", async ({ page }) => {
+  await page.goto("/overview?frame=1");
+  const label = page.locator(".recharts-cartesian-axis-tick-value").first();
+  await expect(label).toBeVisible();
+  const [fill, muted] = await label.evaluate((el) => {
+    const probe = document.body.appendChild(document.createElement("span"));
+    probe.style.color = "var(--text-muted)";
+    const colors = [getComputedStyle(el).fill, getComputedStyle(probe).color];
+    probe.remove();
+    return colors;
+  });
+  expect(fill).toBe(muted);
+});
+
+test("placeholders use their own colour, not the disabled one", async ({ page }) => {
+  await page.goto("/new-task?frame=1");
+  const box = page.getByPlaceholder(/Describe the task/);
+  const [placeholder, token] = await box.evaluate((el) => {
+    const probe = document.body.appendChild(document.createElement("span"));
+    probe.style.color = "var(--text-placeholder, red)";
+    const colors = [getComputedStyle(el, "::placeholder").color, getComputedStyle(probe).color];
+    probe.remove();
+    return colors;
+  });
+  expect(placeholder).toBe(token);
+});
+
+test("a waiting permission request says it needs approval", async ({ page }) => {
+  await page.goto("/permission");
+  const card = page.getByRole("region", { name: "Claude Agent asks for permission" });
+  await expect(card.getByText("Needs approval")).toBeVisible();
+  await card.getByRole("button", { name: "Deny" }).click();
+  await expect(card).toBeHidden();
+  await expect(page.getByText("Denied:")).toBeVisible();
+});
+
 test("permission request records the answer", async ({ page }) => {
   await page.goto("/permission");
   await page

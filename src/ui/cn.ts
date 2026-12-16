@@ -14,6 +14,7 @@ export const themeColors = [
   "popup-border",
   "fg",
   "muted",
+  "placeholder",
   "disabled",
   "on-accent",
   "accent",

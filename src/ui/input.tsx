@@ -24,7 +24,7 @@ export function Input({ start, clearable, className, ...props }: InputProps) {
     <InputGroup className={cn(fieldBox, className)}>
       {start ? <span className="flex text-muted">{start}</span> : null}
       <SdkInput
-        className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-disabled"
+        className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-placeholder"
         {...props}
       />
       {clearable ? (

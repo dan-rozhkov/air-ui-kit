@@ -402,7 +402,7 @@ function NoteDraft({
               onCancel();
             }
           }}
-          className="max-h-40 min-h-10 flex-1 resize-none self-stretch bg-transparent py-0.5 text-sm text-fg outline-none [field-sizing:content] placeholder:text-disabled"
+          className="max-h-40 min-h-10 flex-1 resize-none self-stretch bg-transparent py-0.5 text-sm text-fg outline-none [field-sizing:content] placeholder:text-placeholder"
         />
         <Button
           type="submit"

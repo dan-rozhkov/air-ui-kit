@@ -78,7 +78,7 @@ export function PeoplePicker({
         <ComboboxInput
           aria-label={label}
           placeholder={placeholder}
-          className="h-5 min-w-24 flex-1 bg-transparent outline-none placeholder:text-disabled"
+          className="h-5 min-w-24 flex-1 bg-transparent outline-none placeholder:text-placeholder"
         />
       </ComboboxChips>
       <ComboboxContent sideOffset={4} className={cn(popupContent, "w-(--anchor-width)")}>

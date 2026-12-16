@@ -82,7 +82,7 @@ export function CommandPalette({
             <CommandInput
               aria-label={title}
               placeholder={placeholder}
-              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-disabled"
+              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-placeholder"
             />
           </div>
           <CommandEmpty className="px-4 py-6 text-center text-muted not-data-empty:hidden">

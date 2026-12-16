@@ -1,5 +1,6 @@
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/react/collapsible";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Badge } from "./badge";
 import { Button } from "./button";
 import { cn, focusRing } from "./cn";
 import { ChevronRightIcon, ShieldIcon } from "./icons";
@@ -78,13 +79,16 @@ export function PermissionRequest({
       ) : (
         <section
           aria-label={`${typeof agent === "string" ? agent : "Agent"} asks for permission`}
-          className={cn("grid gap-3 rounded-lg border border-warning/40 bg-card p-4", className)}
+          className={cn("grid gap-3 rounded-lg border border-warning bg-card p-4", className)}
         >
-          <header className="flex items-center gap-2 text-sm">
+          <header className="flex flex-wrap items-center gap-2 text-sm">
             <span className="flex text-muted">{agentIcon ?? <ShieldIcon />}</span>
             <span className="font-semibold">{agent}</span>
             <span className="text-muted">wants to</span>
             <span className="font-semibold">{title}</span>
+            <Badge tone="warning" className="ml-auto">
+              Needs approval
+            </Badge>
           </header>
           <Collapsible className="grid gap-1.5">
             <div className="flex min-w-0 items-start gap-1 rounded-md border border-code-block-border bg-code-block-bg px-2.5 py-2 font-mono text-xs leading-5">
@@ -127,7 +131,7 @@ export function PermissionRequest({
             >
               {alwaysScope ? `Always allow ${alwaysScope}` : "Always allow"}
             </Button>
-            <Button variant="ghost" className="ml-auto" onClick={() => decide("deny")}>
+            <Button className="ml-auto" onClick={() => decide("deny")}>
               Deny
             </Button>
           </div>

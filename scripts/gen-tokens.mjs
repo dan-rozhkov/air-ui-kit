@@ -28,6 +28,7 @@ export const SEMANTIC = {
   "popup-border": ["gray-4", "gray-11"], // Popup.borderColor
   text: ["gray-12", "gray-1"],
   "text-muted": ["gray-9", "gray-7"],
+  "text-placeholder": ["gray-9", "gray-6"], // lighter than the IDE's, so it can be read
   "text-disabled": ["gray-6", "gray-8"],
   "text-on-accent": ["gray-14", "gray-14"],
   accent: ["blue-6", "blue-4"], // Button.default

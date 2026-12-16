@@ -34,7 +34,7 @@ export function PasswordInput({
         aria-invalid={invalid}
         placeholder={placeholder}
         data-1p-ignore
-        className="min-w-0 flex-1 bg-transparent font-mono text-sm outline-none placeholder:font-sans placeholder:text-disabled"
+        className="min-w-0 flex-1 bg-transparent font-mono text-sm outline-none placeholder:font-sans placeholder:text-placeholder"
       />
       <PasswordInputToggle
         aria-label={label ? `Show ${label}` : "Show value"}

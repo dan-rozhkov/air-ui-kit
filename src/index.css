@@ -80,6 +80,7 @@
   --color-popup-border: var(--popup-border);
   --color-fg: var(--text);
   --color-muted: var(--text-muted);
+  --color-placeholder: var(--text-placeholder);
   --color-disabled: var(--text-disabled);
   --color-on-accent: var(--text-on-accent);
   --color-accent: var(--accent);

@@ -111,6 +111,7 @@
   --popup-border: var(--gray-4);
   --text: var(--gray-12);
   --text-muted: var(--gray-9);
+  --text-placeholder: var(--gray-9);
   --text-disabled: var(--gray-6);
   --text-on-accent: var(--gray-14);
   --accent: var(--blue-6);
@@ -233,6 +234,7 @@
   --popup-border: var(--gray-11);
   --text: var(--gray-1);
   --text-muted: var(--gray-7);
+  --text-placeholder: var(--gray-6);
   --text-disabled: var(--gray-8);
   --text-on-accent: var(--gray-14);
   --accent: var(--blue-4);

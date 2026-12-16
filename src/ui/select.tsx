@@ -46,7 +46,7 @@ export function Select({ options, className, "aria-label": ariaLabel, ...props }
           className,
         )}
       >
-        <SelectValue className="flex min-w-0 items-center gap-2 truncate data-placeholder:text-disabled">
+        <SelectValue className="flex min-w-0 items-center gap-2 truncate data-placeholder:text-placeholder">
           {(state) => {
             const option = options.find((o) => o.value === state.value);
             return (
