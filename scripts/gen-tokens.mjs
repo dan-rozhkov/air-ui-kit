@@ -21,32 +21,37 @@ export function palette(theme) {
 }
 
 // Meaning → palette step in each theme. Steps follow the theme's own component colors
-// (Button, Component, ToolTip, List, ToolWindow in expUI_*.theme.json).
+// (Button, Component, ToolTip, List, ToolWindow in expUI_*.theme.json), except where the
+// IDE's step is too faint to read: text takes the first step that reaches 4.5:1 on every
+// surface it sits on, and white reaches it on a filled button, hovered too. gen-tokens.test.ts
+// lists the pairs.
 export const SEMANTIC = {
   border: ["gray-5", "gray-9"], // Component.borderColor
   separator: ["gray-3", "gray-12"],
   "popup-border": ["gray-4", "gray-11"], // Popup.borderColor
   text: ["gray-12", "gray-1"],
-  "text-muted": ["gray-9", "gray-7"],
-  "text-placeholder": ["gray-9", "gray-6"], // lighter than the IDE's, so it can be read
+  "text-muted": ["gray-10", "gray-5"],
+  "text-placeholder": ["gray-10", "gray-6"], // never stronger than muted text
   "text-disabled": ["gray-6", "gray-8"],
   "text-on-accent": ["gray-14", "gray-14"],
-  accent: ["blue-6", "blue-4"], // Button.default
-  "accent-hover": ["blue-7", "blue-3"],
+  accent: ["blue-5", "blue-3"], // Button.default, one step darker
+  "accent-hover": ["blue-4", "blue-2"],
+  danger: ["red-5", "red-3"], // a filled destructive button
+  "danger-hover": ["red-4", "red-2"],
   focus: ["blue-6", "blue-4"],
   selection: ["blue-2", "blue-11"], // *.selectionBackground
   "selection-inactive": ["gray-4", "gray-11"],
-  link: ["blue-9", "blue-2"],
+  link: ["blue-11", "blue-1"],
   "tooltip-bg": ["gray-2", "gray-2"],
   "tooltip-border": ["gray-4", "gray-2"],
   "tooltip-text": ["gray-12", "gray-14"],
   "tooltip-muted": ["gray-9", "gray-8"],
-  error: ["red-7", "red-4"],
+  error: ["red-8", "red-3"],
   "error-border": ["red-5", "red-4"],
-  warning: ["yellow-5", "yellow-1"],
-  success: ["green-6", "green-4"],
-  "diff-added": ["green-8", "green-4"],
-  "diff-removed": ["red-8", "red-4"],
+  warning: ["yellow-6", "yellow-1"],
+  success: ["green-8", "green-3"],
+  "diff-added": ["green-9", "green-1"],
+  "diff-removed": ["red-10", "red-1"],
 };
 
 /**
@@ -79,6 +84,12 @@ function block(selector, vars) {
   return `${selector} {\n${vars.map(([k, v]) => `  ${k}: ${v};`).join("\n")}\n}\n`;
 }
 
+/** Dark is the default on :root, so the steps only it has are unset in light. */
+function darkOnly(dark, light) {
+  const names = new Set(palette(light).map(([name]) => name));
+  return palette(dark).flatMap(([name]) => (names.has(name) ? [] : [[name, "initial"]]));
+}
+
 export function buildCss(dark, light) {
   const semantic = (i) => [
     ...Object.entries(LAYERS).map(([k, values]) => [`--${k}`, values[i]]),
@@ -91,7 +102,12 @@ export function buildCss(dark, light) {
       ...palette(dark),
       ...semantic(0),
     ]),
-    block('[data-theme="light"]', [["color-scheme", "light"], ...palette(light), ...semantic(1)]),
+    block('[data-theme="light"]', [
+      ["color-scheme", "light"],
+      ...palette(light),
+      ...darkOnly(dark, light),
+      ...semantic(1),
+    ]),
   ].join("\n");
 }
 

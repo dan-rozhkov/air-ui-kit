@@ -6,10 +6,16 @@ import { Select } from "@/ui/select";
 export const Route = createFileRoute("/select")({ component: SelectPage });
 
 const agents = [
-  { value: "claude", label: "Claude Agent" },
-  { value: "junie", label: "Junie by JetBrains" },
+  { value: "claude", label: "Claude" },
+  { value: "junie", label: "Junie" },
   { value: "codex", label: "Codex" },
   { value: "copilot", label: "GitHub Copilot", disabled: true },
+];
+
+const models = [
+  { value: "opus", label: "Opus 5.5" },
+  { value: "sonnet", label: "Sonnet 5.5" },
+  { value: "haiku", label: "Haiku 5.5" },
 ];
 
 function SelectPage() {
@@ -17,11 +23,7 @@ function SelectPage() {
     <Page title="Select">
       <Section title="Drop-down list">
         <Select aria-label="Agent" options={agents} defaultValue="claude" />
-        <Select
-          aria-label="Model"
-          options={[{ value: "fable", label: "Fable 5" }]}
-          placeholder="Choose a model"
-        />
+        <Select aria-label="Model" options={models} placeholder="Choose a model" />
         <Select
           aria-label="Region"
           options={[{ value: "eu", label: "EU" }]}

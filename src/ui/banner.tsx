@@ -82,7 +82,7 @@ export function BannerAction(props: { children: ReactNode; onClick?: () => void 
     <button
       type="button"
       onClick={props.onClick}
-      className="rounded-sm text-sm text-link outline-none hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-focus"
+      className="h-6 shrink-0 rounded-sm text-sm text-link outline-none hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-focus"
     >
       {props.children}
     </button>

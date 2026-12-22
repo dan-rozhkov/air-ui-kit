@@ -45,7 +45,7 @@ export function RadioGroup({
           className={cn(
             "flex items-start gap-2 text-sm has-data-disabled:text-disabled",
             cards &&
-              "rounded-md border border-border p-3 has-data-checked:border-accent has-data-checked:bg-accent/8 has-data-disabled:bg-transparent",
+              "rounded-md border border-border p-3 has-data-checked:border-focus has-data-checked:bg-accent/8 has-data-disabled:bg-transparent",
           )}
         >
           {/* h-lh: a box one text line tall, so the circle centres on the label's first line. */}
@@ -54,8 +54,10 @@ export function RadioGroup({
               value={option.value}
               disabled={option.disabled}
               className={cn(
-                "grid size-4 shrink-0 place-items-center rounded-full border border-border bg-surface",
-                "data-checked:border-accent data-checked:bg-accent data-disabled:opacity-40",
+                "relative grid size-4 shrink-0 place-items-center rounded-full border border-border bg-surface",
+                "data-checked:border-focus data-checked:bg-focus data-disabled:opacity-40",
+                // The press area is 24px, the drawing stays 16px.
+                "after:absolute after:-inset-[5px]",
                 focusRing,
               )}
             >

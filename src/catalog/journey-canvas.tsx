@@ -1,4 +1,5 @@
 import {
+  type CSSProperties,
   type PointerEvent,
   type ReactNode,
   useCallback,
@@ -42,6 +43,10 @@ import { Tree, type TreeNode } from "@/ui/tree";
 
 const MIN_ZOOM = 0.15;
 const MAX_ZOOM = 1.6;
+/** The least zoom the journey opens at: titles and captions stay readable. */
+const READABLE_ZOOM = 0.9;
+/** The least size of a button's hit area on screen, at any zoom. */
+const HIT_AREA = 24;
 
 interface View {
   x: number;
@@ -233,6 +238,7 @@ function Thumbnail({
       <button
         type="button"
         aria-label={`${screen.title}, ${screen.caption}`}
+        title={`${screen.title}, ${screen.caption}`}
         onClick={() => onOpen(screen.id)}
         className="absolute inset-0 cursor-pointer outline-none"
       />
@@ -306,7 +312,9 @@ export function JourneyCanvas({ journey, actions }: { journey: Journey; actions?
   const [animate, setAnimate] = useState(false);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ x: number; y: number; view: View; moved: boolean } | null>(null);
-  const touched = useRef(false);
+  // What a resize of the canvas frames again: the opening view or the whole journey. Nothing
+  // once the user moves or zooms it.
+  const framing = useRef<"start" | "fit" | null>("start");
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(groups.map((group) => [group.id, true])),
   );
@@ -333,17 +341,28 @@ export function JourneyCanvas({ journey, actions }: { journey: Journey; actions?
     });
   }, [size, bounds]);
 
+  // The whole journey at once would shrink its titles to a few pixels, so it opens on its
+  // start, in the top left corner; Fit the journey shows the rest.
   useEffect(() => {
-    if (!touched.current) fit();
-  }, [fit]);
+    if (size.width === 0 || framing.current === null) return;
+    const k = READABLE_ZOOM;
+    const spare = { x: size.width - bounds.width * k, y: size.height - bounds.height * k };
+    if (framing.current === "fit" || (spare.x >= 0 && spare.y >= 0)) fit();
+    else
+      setView({
+        k,
+        x: Math.max(spare.x / 2, 0) - bounds.x * k,
+        y: Math.max(spare.y / 2, 0) - bounds.y * k,
+      });
+  }, [fit, size, bounds]);
 
   const moved = useCallback(() => {
-    touched.current = true;
+    framing.current = null;
     setAnimate(false);
   }, []);
 
   const zoomAt = useCallback((factor: number, px: number, py: number, glide = false) => {
-    touched.current = true;
+    framing.current = null;
     setAnimate(glide);
     setView((current) => {
       if (current === null) return current;
@@ -376,7 +395,7 @@ export function JourneyCanvas({ journey, actions }: { journey: Journey; actions?
   }, [zoomAt, moved]);
 
   const refit = () => {
-    touched.current = false;
+    framing.current = "fit";
     fit();
   };
 
@@ -384,6 +403,31 @@ export function JourneyCanvas({ journey, actions }: { journey: Journey; actions?
   const centreOn = (mx: number, my: number) => {
     moved();
     setView((c) => c && { ...c, x: size.width / 2 - mx * c.k, y: size.height / 2 - my * c.k });
+  };
+
+  /** Brings a button reached by Tab into view when it sits off the visible canvas. */
+  const reveal = (target: HTMLElement, layer: HTMLElement) => {
+    // A press focuses too, and a canvas that moves under it would lose the click.
+    if (view === null || !target.matches(":focus-visible")) return;
+    // Its place on the map: on screen it may still be gliding to the last one.
+    let left = 0;
+    let top = 0;
+    for (let el: Element | null = target; el instanceof HTMLElement && el !== layer;) {
+      left += el.offsetLeft;
+      top += el.offsetTop;
+      el = el.offsetParent;
+    }
+    const { x, y, k } = view;
+    const { offsetWidth: width, offsetHeight: height } = target;
+    if (
+      x + left * k >= 0 &&
+      y + top * k >= 0 &&
+      x + (left + width) * k <= size.width &&
+      y + (top + height) * k <= size.height
+    )
+      return;
+    centreOn(left + width / 2, top + height / 2);
+    setAnimate(true);
   };
 
   const v = view ?? { x: 0, y: 0, k: 1 };
@@ -462,7 +506,13 @@ export function JourneyCanvas({ journey, actions }: { journey: Journey; actions?
             "absolute top-0 left-0 origin-top-left",
             animate && "transition-transform duration-300 ease-out motion-reduce:transition-none",
           )}
-          style={{ transform: `translate(${v.x}px, ${v.y}px) scale(${v.k})` }}
+          style={
+            {
+              transform: `translate(${v.x}px, ${v.y}px) scale(${v.k})`,
+              "--hit-area": `${HIT_AREA / v.k}px`,
+            } as CSSProperties
+          }
+          onFocus={(event) => reveal(event.target, event.currentTarget)}
         >
           {openGroups.map((group) => {
             const box = group.place;
@@ -486,6 +536,8 @@ export function JourneyCanvas({ journey, actions }: { journey: Journey; actions?
                     onClick={() => setOpen((all) => ({ ...all, [group.id]: false }))}
                     className={cn(
                       "absolute top-3 right-3 grid size-control place-items-center rounded-md text-muted hover:bg-hover hover:text-fg",
+                      // Zoomed out, the hit area grows up and to both sides, off the screens under it.
+                      "after:absolute after:-bottom-1 after:h-[max(100%,var(--hit-area))] after:w-[max(100%,var(--hit-area))]",
                       focusRing,
                     )}
                   >
@@ -527,6 +579,8 @@ export function JourneyCanvas({ journey, actions }: { journey: Journey; actions?
                 aria-label={`${group.title}, ${statesLabel(group.states.length)}`}
                 onClick={() => setOpen((all) => ({ ...all, [group.id]: !shown }))}
                 className={cn(
+                  // Zoomed out, the hit area grows down, off the screen above it.
+                  "after:absolute after:top-0 after:left-1/2 after:h-[max(100%,var(--hit-area))] after:w-[max(100%,var(--hit-area))] after:-translate-x-1/2",
                   "absolute flex -translate-x-1/2 items-center gap-1 rounded-full border border-separator bg-panel pr-1.5 pl-2.5 text-xs whitespace-nowrap text-muted hover:bg-hover hover:text-fg aria-expanded:text-fg",
                   focusRing,
                 )}

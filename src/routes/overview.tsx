@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { agentSeries } from "@/catalog/agent-colors";
+import { projectFiles } from "@/catalog/project";
 import { ScreenLink, ScreenPage, type ScreenPath } from "@/catalog/screen";
 import {
   type PointerEvent as ReactPointerEvent,
@@ -8,9 +10,9 @@ import {
   useState,
 } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
-import { AirRail, SideToolbar } from "@/catalog/air-shell";
-import { NOW, OwnerMark, steps, t } from "@/catalog/schedule";
-import { AnswerList, AskActions, HeaderDivider } from "@/catalog/work";
+import { AirRail, currentUser, SideToolbar } from "@/catalog/air-shell";
+import { NOW, type Owner, OwnerMark, ownerName, steps, t } from "@/catalog/schedule";
+import { AnswerList, AskActions, HeaderDivider, useAnswer } from "@/catalog/work";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import {
@@ -46,31 +48,101 @@ import {
   MenuTrigger,
 } from "@/ui/menu";
 import { ReviewCard } from "@/ui/review-card";
-import { StatusIcon, statusColors, type WorkStatus } from "@/ui/status-icon";
+import { StatusIcon, statusColors, statusLabels, type WorkStatus } from "@/ui/status-icon";
 import { SegmentedControl } from "@/ui/segmented";
+import { type Column, DataTable } from "@/ui/table";
+import { Tree } from "@/ui/tree";
 
 export const Route = createFileRoute("/overview")({ component: OverviewPage });
 
+type OpenTask = { title: string; status: WorkStatus; owner: Owner; updated: string };
+
+const you: Owner = { person: currentUser };
+
+/** The project's open tasks: the ones the inbox lists. */
+const openTasks: OpenTask[] = [
+  { title: "Fix discount rounding", status: "needs", owner: you, updated: "25m ago" },
+  { title: "Ship the cart API timeout fix", status: "needs", owner: you, updated: "2h ago" },
+  {
+    title: "Email buyers when an order is delayed",
+    status: "needs",
+    owner: you,
+    updated: "12m ago",
+  },
+  { title: "Upgrade Ktor to 3.2", status: "needs", owner: you, updated: "20m ago" },
+  { title: "Rotate the payments API keys", status: "needs", owner: you, updated: "4h ago" },
+  {
+    title: "Document the cart API",
+    status: "review",
+    owner: { agent: "Gemini" },
+    updated: "25m ago",
+  },
+  {
+    title: "Find the flaky OrderTest",
+    status: "progress",
+    owner: { agent: "Codex" },
+    updated: "2m ago",
+  },
+  {
+    title: "Check refund edge cases",
+    status: "progress",
+    owner: { person: "Mira Holm" },
+    updated: "3h ago",
+  },
+  {
+    title: "Migrate the build to Gradle 9",
+    status: "queued",
+    owner: { agent: "Junie" },
+    updated: "5h ago",
+  },
+  {
+    title: "Clean up unused coupon codes",
+    status: "queued",
+    owner: { agent: "Junie" },
+    updated: "1d ago",
+  },
+  {
+    title: "Audit checkout for screen readers",
+    status: "snoozed",
+    owner: { agent: "Claude" },
+    updated: "2d ago",
+  },
+  {
+    title: "Add Polish to the storefront",
+    status: "snoozed",
+    owner: { person: "Mira Holm" },
+    updated: "3d ago",
+  },
+  {
+    title: "Cache the product search",
+    status: "snoozed",
+    owner: { agent: "Codex" },
+    updated: "4d ago",
+  },
+];
+
+const doneCount = 12;
+
+/** This week's tasks by status: the open ones and the finished. */
 const counts: { status: WorkStatus; value: number }[] = [
-  { status: "needs", value: 5 },
-  { status: "review", value: 1 },
-  { status: "progress", value: 2 },
-  { status: "queued", value: 2 },
-  { status: "snoozed", value: 3 },
-  { status: "done", value: 12 },
+  ...(["needs", "review", "progress", "queued", "snoozed"] as const).map((status) => ({
+    status,
+    value: openTasks.filter((task) => task.status === status).length,
+  })),
+  { status: "done", value: doneCount },
 ];
 
 const needsYou: { title: string; note: string; end: ReactNode; to: ScreenPath }[] = [
   {
     title: "Pick where to round the discount",
-    note: "Claude asked · 36 min ago",
+    note: "Claude asked · 36m ago",
     end: <OwnerMark owner={{ agent: "Claude" }} />,
     to: "/schedule",
   },
   {
     title: "Approve merging shop-api #312",
     note: "Merge approval · checks passed",
-    end: <Badge tone="error">Today</Badge>,
+    end: <Badge tone="warning">Today</Badge>,
     to: "/inbox",
   },
   {
@@ -82,7 +154,7 @@ const needsYou: { title: string; note: string; end: ReactNode; to: ScreenPath }[
   {
     title: "Let Codex run Gradle in Docker",
     note: "Permission · waits 3 hours",
-    end: <Badge tone="warning">3h</Badge>,
+    end: <Badge tone="error">3h</Badge>,
     to: "/inbox",
   },
   {
@@ -105,9 +177,9 @@ const agentHours = [
 ];
 
 const agentConfig = {
-  Claude: { label: "Claude", color: "var(--color-chart-1)" },
-  Codex: { label: "Codex", color: "var(--color-chart-2)" },
-  Junie: { label: "Junie", color: "var(--color-chart-3)" },
+  Claude: agentSeries("Claude"),
+  Codex: agentSeries("Codex"),
+  Junie: agentSeries("Junie"),
 } satisfies ChartConfig;
 const agentKeys = Object.keys(agentConfig) as (keyof typeof agentConfig)[];
 
@@ -148,13 +220,16 @@ const openArrow = cn(
 /** A card on the overview: a heading line with its menu and an open arrow, then its content. */
 function Card({
   title,
+  label = title,
   action,
   to,
   menu,
   children,
   className,
 }: {
-  title: ReactNode;
+  title: string;
+  /** Names the region where another widget has the same title. */
+  label?: string;
   action?: string;
   /** Where the open arrow goes, where the kit has that screen. */
   to?: ScreenPath;
@@ -165,7 +240,7 @@ function Card({
 }) {
   return (
     <section
-      aria-label={typeof title === "string" ? title : undefined}
+      aria-label={label}
       className={cn(
         "flex min-h-0 flex-col rounded-lg border border-separator bg-panel p-pad-lg",
         className,
@@ -253,7 +328,7 @@ function StatusBar() {
           />
         ))}
       </span>
-      <b className="font-medium text-fg tabular-nums">12</b> done
+      <b className="font-medium text-fg tabular-nums">{doneCount}</b> done
     </span>
   );
 }
@@ -435,9 +510,76 @@ function WidgetMenu({
   );
 }
 
+const taskColumns: Column<OpenTask>[] = [
+  {
+    key: "title",
+    header: "Task",
+    cell: (task) => (
+      <span className="flex items-center gap-2.5">
+        <StatusIcon status={task.status} />
+        {task.title}
+      </span>
+    ),
+  },
+  {
+    key: "status",
+    header: "Status",
+    width: "10rem",
+    cell: (task) => <span className="text-muted">{statusLabels[task.status]}</span>,
+  },
+  {
+    key: "owner",
+    header: "Owner",
+    width: "12rem",
+    cell: (task) => (
+      <span className="flex items-center gap-2">
+        <OwnerMark owner={task.owner} />
+        {ownerName(task.owner)}
+      </span>
+    ),
+  },
+  {
+    key: "updated",
+    header: "Updated",
+    width: "8rem",
+    align: "end",
+    cell: (task) => <span className="text-muted">{task.updated}</span>,
+  },
+];
+
+/** The Tasks section: every open task with its status, its owner and when it last moved. */
+function TasksSection() {
+  return (
+    <div className="min-h-0 flex-1 overflow-auto px-3 pb-3">
+      <DataTable
+        aria-label="Open tasks"
+        columns={taskColumns}
+        rows={openTasks}
+        rowId={(task) => task.title}
+        className="rounded-lg"
+      />
+    </div>
+  );
+}
+
+/** The Files section: the project's file tree. */
+function FilesSection() {
+  return (
+    <div className="min-h-0 flex-1 overflow-auto px-3 pb-3">
+      <Tree
+        aria-label="Project files"
+        items={projectFiles}
+        defaultExpanded={["src", "src/cart", "src/orders", "test"]}
+        defaultValue="src/cart/Discount.kt"
+        className="max-w-md"
+      />
+    </div>
+  );
+}
+
 function OverviewPanel() {
   const [section, setSection] = useState("overview");
-  const [verdict, setVerdict] = useState<number | null>(null);
+  const { answer, list } = useAnswer(["Merge into main", "Request changes"]);
 
   const widgets: Widget[] = [
     {
@@ -546,14 +688,20 @@ function OverviewPanel() {
           }}
           kind="Merge approval"
           kindIcon={
-            <span className="-mr-1.5 flex items-center gap-1">
-              <Badge tone="error">Today</Badge>
+            // The badge and the menu share a place, so the hidden menu takes no room from the title.
+            <span className="-mr-1.5 grid items-center justify-items-end *:col-start-1 *:row-start-1">
+              <Badge
+                tone="warning"
+                className="mr-1.5 group-hover/widget:opacity-0 group-has-focus-visible/widget:opacity-0 group-has-data-open/widget:opacity-0"
+              >
+                Today
+              </Badge>
               {menu}
             </span>
           }
           title="Merge shop-api #312 into main"
-          description="Raises the cart API timeout to 8 s and retries once."
-          actions={<AskActions ready={verdict !== null} />}
+          description="Raises the cart API timeout to 8s and retries once."
+          actions={<AskActions ready={answer !== null} />}
         >
           <ul aria-label="Checks" className="grid text-sm">
             {checks.map((check) => (
@@ -564,12 +712,7 @@ function OverviewPanel() {
               </li>
             ))}
           </ul>
-          <AnswerList
-            answers={["Merge into main", "Request changes"]}
-            value={verdict}
-            onValueChange={setVerdict}
-            other="What should change?"
-          />
+          <AnswerList {...list} other="What should change?" />
         </ReviewCard>
       ),
     },
@@ -578,7 +721,13 @@ function OverviewPanel() {
       label: "Needs you list",
       span: 4,
       render: (menu) => (
-        <Card title="Needs you" action="Open the inbox" to="/inbox" menu={menu}>
+        <Card
+          title="Needs you"
+          label="Needs you list"
+          action="Open the inbox"
+          to="/inbox"
+          menu={menu}
+        >
           <ul aria-label="Needs you" className="-mx-2 -mb-2 grid">
             {needsYou.map((item) => (
               <li key={item.title}>
@@ -729,80 +878,93 @@ function OverviewPanel() {
               value: "tasks",
               label: (
                 <>
-                  Tasks <span className="text-muted">13</span>
+                  Tasks <span className="text-muted">{openTasks.length}</span>
                 </>
               ),
             },
             { value: "files", label: "Files" },
           ]}
         />
-        <Menu>
-          <MenuTrigger
-            render={<Button ref={widgetsButton} variant="ghost" className="ml-auto gap-2 px-2.5" />}
-          >
-            <SlidersIcon className="text-muted" />
-            Widgets
-            {hidden.length ? <span className="text-muted"> {hidden.length} hidden</span> : null}
-          </MenuTrigger>
-          <MenuContent align="end">
-            {order.map((id) => (
-              <MenuCheckboxItem
-                key={id}
-                value={id}
-                checked={!hidden.includes(id)}
-                onCheckedChange={(checked) => show(id, checked)}
-              >
-                {label(id)}
-              </MenuCheckboxItem>
-            ))}
-            <MenuSeparator />
-            <MenuItem value="reset" icon={null} disabled={!changed} onSelect={reset}>
-              Reset layout
-            </MenuItem>
-          </MenuContent>
-        </Menu>
-        <Button render={<ScreenLink to="/new-task" />}>New task</Button>
+        {section === "overview" ? (
+          <Menu>
+            <MenuTrigger
+              render={
+                <Button ref={widgetsButton} variant="ghost" className="ml-auto gap-2 px-2.5" />
+              }
+            >
+              <SlidersIcon className="text-muted" />
+              Widgets
+              {hidden.length ? <span className="text-muted"> {hidden.length} hidden</span> : null}
+            </MenuTrigger>
+            <MenuContent align="end">
+              {order.map((id) => (
+                <MenuCheckboxItem
+                  key={id}
+                  value={id}
+                  checked={!hidden.includes(id)}
+                  onCheckedChange={(checked) => show(id, checked)}
+                >
+                  {label(id)}
+                </MenuCheckboxItem>
+              ))}
+              <MenuSeparator />
+              <MenuItem value="reset" icon={null} disabled={!changed} onSelect={reset}>
+                Reset layout
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+        ) : null}
+        <Button
+          render={<ScreenLink to="/new-task" />}
+          className={cn(section !== "overview" && "ml-auto")}
+        >
+          New task
+        </Button>
       </header>
       <p aria-live="polite" className="sr-only">
         {said}
       </p>
-      <div
-        className="grid min-h-0 flex-1 grid-cols-12 gap-3 overflow-auto px-3 pb-3"
-        style={{ gridTemplateRows: rowTemplate(placed) }}
-      >
-        {placed.map((widget, i) => (
-          <div
-            key={widget.id}
-            data-widget={widget.id}
-            data-dragging={dragging === widget.id ? "" : undefined}
-            onPointerDown={(event) => grab(widget.id, event)}
-            onPointerMove={pull}
-            onPointerUp={drop}
-            onPointerCancel={drop}
-            className={cn(
-              spans[widget.span],
-              "group/widget grid min-h-0 min-w-0 rounded-lg",
-              "[&>*>header]:cursor-grab [&>*>header]:touch-none [&>*>header]:select-none data-dragging:cursor-grabbing data-dragging:opacity-50 data-dragging:[&>*>header]:cursor-grabbing",
-            )}
-          >
-            {widget.render(
-              <WidgetMenu
-                label={widget.label}
-                first={i === 0}
-                last={i === placed.length - 1}
-                onMove={(by) => move(widget.id, by)}
-                onHide={() => hide(widget.id)}
-              />,
-            )}
-          </div>
-        ))}
-        {placed.length === 0 ? (
-          <div className="col-span-12 grid place-content-center justify-items-center gap-3 text-sm text-muted">
-            All widgets are hidden.
-            <Button onClick={reset}>Show all widgets</Button>
-          </div>
-        ) : null}
-      </div>
+      {section === "tasks" ? <TasksSection /> : null}
+      {section === "files" ? <FilesSection /> : null}
+      {section === "overview" ? (
+        <div
+          className="grid min-h-0 flex-1 grid-cols-12 gap-3 overflow-auto px-3 pb-3"
+          style={{ gridTemplateRows: rowTemplate(placed) }}
+        >
+          {placed.map((widget, i) => (
+            <div
+              key={widget.id}
+              data-widget={widget.id}
+              data-dragging={dragging === widget.id ? "" : undefined}
+              onPointerDown={(event) => grab(widget.id, event)}
+              onPointerMove={pull}
+              onPointerUp={drop}
+              onPointerCancel={drop}
+              className={cn(
+                spans[widget.span],
+                "group/widget grid min-h-0 min-w-0 rounded-lg",
+                "[&>*>header]:cursor-grab [&>*>header]:touch-none [&>*>header]:select-none data-dragging:cursor-grabbing data-dragging:opacity-50 data-dragging:[&>*>header]:cursor-grabbing",
+              )}
+            >
+              {widget.render(
+                <WidgetMenu
+                  label={widget.label}
+                  first={i === 0}
+                  last={i === placed.length - 1}
+                  onMove={(by) => move(widget.id, by)}
+                  onHide={() => hide(widget.id)}
+                />,
+              )}
+            </div>
+          ))}
+          {placed.length === 0 ? (
+            <div className="col-span-12 grid place-content-center justify-items-center gap-3 text-sm text-muted">
+              All widgets are hidden.
+              <Button onClick={reset}>Show all widgets</Button>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </section>
   );
 }

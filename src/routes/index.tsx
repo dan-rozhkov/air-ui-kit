@@ -7,14 +7,16 @@ const families = ["gray", "blue", "green", "red", "yellow", "orange", "purple", 
 const steps = Array.from({ length: 14 }, (_, i) => i + 1);
 
 const semantic = [
-  ["bg", "Editor"],
-  ["panel", "Tool windows, toolbars"],
-  ["surface", "Popups, inputs"],
+  ["bg", "Layer 0: window, page"],
+  ["panel", "Layer 1: panel in the window"],
+  ["card", "Layer 2: card in a panel"],
+  ["popup", "Menus, selects, toasts"],
+  ["surface", "Inputs, secondary buttons"],
   ["hover", "Hover"],
   ["selection", "Selected row"],
   ["border", "Control border"],
   ["separator", "Separator"],
-  ["accent", "Primary action, focus"],
+  ["accent", "Primary action"],
   ["text", "Text"],
   ["text-muted", "Secondary text"],
   ["error", "Error"],
@@ -29,7 +31,7 @@ function Tokens() {
           {semantic.map(([name, use]) => (
             <div key={name} className="flex items-center gap-2">
               <span
-                className="size-8 shrink-0 rounded-md border border-separator"
+                className="size-8 shrink-0 rounded-md border border-border"
                 style={{ background: `var(--${name})` }}
               />
               <span className="grid">
@@ -50,7 +52,12 @@ function Tokens() {
                   key={s}
                   title={`--${f}-${s}`}
                   className="h-6 rounded-sm"
-                  style={{ background: `var(--${f}-${s}, transparent)` }}
+                  // A step the theme lacks is unset, which drops both declarations: no swatch.
+                  // The edge keeps the end greys visible on the panel.
+                  style={{
+                    background: `var(--${f}-${s})`,
+                    boxShadow: `inset 0 0 0 1px color-mix(in srgb, var(--${f}-${s}), var(--text) 20%)`,
+                  }}
                 />
               ))}
             </div>

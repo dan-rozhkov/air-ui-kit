@@ -20,9 +20,9 @@ function DialogPage() {
                 setResult(details.returnValue ? `Started: ${details.returnValue}` : "Cancelled");
             }}
           >
-            <DialogTrigger render={<Button variant="primary" />}>New Session…</DialogTrigger>
+            <DialogTrigger render={<Button variant="primary" />}>New session…</DialogTrigger>
             <DialogContent
-              title="New Agent Session"
+              title="New session"
               description="The agent works in its own worktree, so your branch stays as it is."
             >
               <form method="dialog" className="grid gap-4">

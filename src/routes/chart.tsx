@@ -23,6 +23,7 @@ import {
   agents,
   type Consumer,
   consumers,
+  compact,
   consumerTotal,
   creditsByModel,
   dailyCredits,
@@ -45,6 +46,7 @@ import {
   chartAxis,
   chartBarRadius,
   chartGap,
+  chartPeriodAxis,
   useChartAnimation,
 } from "@/ui/chart";
 import { CountTable, DayColumns } from "@/ui/chart";
@@ -55,8 +57,6 @@ import { type Column, DataTable, type Sort, sortRows } from "@/ui/table";
 export const Route = createFileRoute("/chart")({ component: ChartPage });
 
 const number = (value: number) => value.toLocaleString("en-US");
-const compact = (value: number) =>
-  value >= 10_000 ? `${Math.round(value / 1000)}K` : value.toLocaleString("en-US");
 const percent = (value: number) => `${value}%`;
 const r = chartBarRadius;
 
@@ -143,7 +143,7 @@ function CreditsByAgent() {
         >
           <BarChart data={data} margin={{ right: 0, top: 4 }}>
             <CartesianGrid vertical={false} />
-            <XAxis dataKey="date" tickFormatter={dayLabel} minTickGap={24} {...chartAxis} />
+            <XAxis dataKey="date" tickFormatter={dayLabel} {...chartPeriodAxis} />
             <YAxis tickFormatter={compact} width={48} {...chartAxis} />
             <ChartTooltip
               content={<ChartTooltipContent total labelFormatter={(l) => dayLabel(String(l))} />}
@@ -175,7 +175,7 @@ function AccessAndUsage() {
       <ChartContainer config={accessConfig} aria-label="AI access and active consumers per month">
         <BarChart data={monthlyAccess} barGap={2} margin={{ right: 0, top: 4 }}>
           <CartesianGrid vertical={false} />
-          <XAxis dataKey="month" {...chartAxis} />
+          <XAxis dataKey="month" {...chartPeriodAxis} />
           <YAxis width={48} {...chartAxis} />
           <ChartTooltip content={<ChartTooltipContent />} />
           <ChartLegend content={<ChartLegendContent />} />
@@ -259,7 +259,7 @@ function CodeOrigin() {
       >
         <AreaChart data={weeklyOrigin} margin={{ right: 8, top: 4 }}>
           <CartesianGrid vertical={false} />
-          <XAxis dataKey="week" minTickGap={24} {...chartAxis} />
+          <XAxis dataKey="week" {...chartPeriodAxis} />
           <YAxis tickFormatter={compact} width={48} {...chartAxis} />
           <ChartTooltip content={<ChartTooltipContent indicator="line" total />} />
           <ChartLegend content={<ChartLegendContent />} />
@@ -295,7 +295,7 @@ function Acceptance() {
       >
         <LineChart data={weeklyAcceptance} margin={{ right: 36, top: 8 }}>
           <CartesianGrid vertical={false} />
-          <XAxis dataKey="week" minTickGap={24} {...chartAxis} />
+          <XAxis dataKey="week" {...chartPeriodAxis} />
           <YAxis
             domain={[0, 100]}
             ticks={[0, 25, 50, 75, 100]}
@@ -369,7 +369,8 @@ function TopConsumers() {
               position="right"
               offset={8}
               formatter={(v) => number(Number(v))}
-              className="fill-fg text-xs tabular-nums"
+              fill="var(--color-fg)"
+              className="text-xs tabular-nums"
             />
           </Bar>
         </BarChart>

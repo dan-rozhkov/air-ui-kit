@@ -12,7 +12,7 @@ const tasks: Task[] = [
     title: "Fix discount rounding",
     status: "running",
     icon: <ClaudeLogo />,
-    meta: "Git Worktree · fix/discount · 4 min",
+    meta: "Git Worktree · fix/discount · 4m",
   },
   {
     value: "ktor",
@@ -33,14 +33,14 @@ const tasks: Task[] = [
     title: "Review PR #482",
     status: "done",
     icon: <ClaudeLogo />,
-    meta: "Cloud · 3 comments · 12:40",
+    meta: "Cloud · 3 comments · 12:40 PM",
   },
   {
     value: "docs",
     title: "Write docs for cart API",
     status: "suspended",
     icon: <GeminiLogo />,
-    meta: "Cloud · Resume before 14:30",
+    meta: "Cloud · Resume before 2:30 PM",
   },
   {
     value: "flaky",

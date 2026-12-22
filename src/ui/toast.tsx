@@ -8,7 +8,7 @@ import {
   ToastTitle,
 } from "@ui-sdk/react/toast";
 import { cn } from "./cn";
-import { CheckIcon, CloseIcon } from "./icons";
+import { CheckIcon, CloseIcon, ErrorIcon, InfoIcon, WarningIcon } from "./icons";
 
 /** The app's notification queue: toast("…"), toast.success, .error, .loading, .promise. */
 export const toast = createToaster();
@@ -38,20 +38,20 @@ export function Toaster() {
               aria-hidden="true"
             >
               <CheckIcon className="hidden text-success group-data-[type=success]:block" />
-              <span className="hidden size-2.5 rounded-full bg-error group-data-[type=error]:block" />
-              <span className="hidden size-2.5 rounded-full bg-warning group-data-[type=warning]:block" />
-              <span className="hidden size-2.5 rounded-full bg-accent group-data-[type=info]:block group-data-[type=default]:block" />
+              <ErrorIcon className="hidden text-error group-data-[type=error]:block" />
+              <WarningIcon className="hidden text-warning group-data-[type=warning]:block" />
+              <InfoIcon className="hidden text-link group-data-[type=info]:block group-data-[type=default]:block" />
               <span className="hidden size-3 animate-spin rounded-full border-[1.5px] border-fg border-t-transparent group-data-[type=loading]:block motion-reduce:animate-none" />
             </span>
             <div className="grid min-w-0 gap-0.5">
               <ToastTitle className="text-sm font-semibold" />
-              <ToastDescription className="text-sm text-muted empty:hidden" />
+              <ToastDescription className="text-sm text-muted text-pretty empty:hidden" />
               <ToastAction className="mt-1 justify-self-start text-sm text-link hover:underline empty:hidden data-pending:opacity-60" />
             </div>
           </div>
           <ToastClose
             aria-label="Dismiss"
-            className="absolute top-3.5 right-3.5 grid size-5 place-items-center rounded-sm text-muted hover:bg-hover hover:text-fg"
+            className="absolute top-3 right-3 grid size-6 place-items-center rounded-sm text-muted hover:bg-hover hover:text-fg"
           >
             <CloseIcon className="size-3.5" />
           </ToastClose>

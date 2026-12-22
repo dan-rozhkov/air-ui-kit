@@ -1,14 +1,16 @@
 import { Avatar as SdkAvatar, AvatarFallback, AvatarImage } from "@ui-sdk/react/avatar";
 import { cn } from "./cn";
 
-// Int UI avatars: a round photo, or initials on a colour picked from the name.
+// Int UI avatars: a round photo, or initials on a colour picked from the name. Each fill
+// is the lightest palette step that keeps the white initials at 4.5:1; the light theme's
+// ramps run the other way, so it has its own steps.
 const palette = [
-  "bg-(--avatar-1)",
-  "bg-(--avatar-2)",
-  "bg-(--avatar-3)",
-  "bg-(--avatar-4)",
-  "bg-(--avatar-5)",
-  "bg-(--avatar-6)",
+  "bg-(--blue-5) in-data-[theme=light]:bg-(--blue-3)",
+  "bg-(--green-5) in-data-[theme=light]:bg-(--green-3)",
+  "bg-(--purple-6) in-data-[theme=light]:bg-(--purple-4)",
+  "bg-(--orange-3) in-data-[theme=light]:bg-(--orange-2)",
+  "bg-(--teal-5) in-data-[theme=light]:bg-(--teal-2)",
+  "bg-(--red-5) in-data-[theme=light]:bg-(--red-3)",
 ];
 
 function hash(text: string) {
@@ -24,7 +26,8 @@ function initials(name: string) {
   ).toUpperCase();
 }
 
-// Initials are part of the picture, not a type size: they take 42% of the circle at any size.
+// Initials are part of the picture, not a type size: two take 42% of the circle. Two don't
+// fit legibly in 20px, so the small size shows one, at 55%.
 const sizes = {
   sm: "size-5",
   md: "size-6",
@@ -51,8 +54,11 @@ export function Avatar({ name, src, size = "md", className }: AvatarProps) {
       )}
     >
       {src ? <AvatarImage src={src} alt={name} className="size-full object-cover" /> : null}
-      <AvatarFallback aria-label={name} className="text-[42cqw] leading-none">
-        {initials(name)}
+      <AvatarFallback
+        aria-label={name}
+        className={cn("leading-none", size === "sm" ? "text-[55cqw]" : "text-[42cqw]")}
+      >
+        {size === "sm" ? initials(name).slice(0, 1) : initials(name)}
       </AvatarFallback>
     </SdkAvatar>
   );

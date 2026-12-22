@@ -77,12 +77,19 @@ export function TaskList({ tasks, onValueChange, onOpen, className, ...props }: 
             )}
           >
             <span className="flex text-muted">{task.icon}</span>
-            <span className="truncate text-sm">{task.title}</span>
+            <span title={task.title} className="truncate text-sm">
+              {task.title}
+            </span>
             <Badge tone={badge.tone} busy={badge.busy} className="justify-self-end">
               {badge.label}
             </Badge>
             {task.meta ? (
-              <span className="col-start-2 col-end-4 truncate text-xs text-muted">{task.meta}</span>
+              <span
+                title={typeof task.meta === "string" ? task.meta : undefined}
+                className="col-start-2 col-end-4 truncate text-xs text-muted"
+              >
+                {task.meta}
+              </span>
             ) : null}
           </ListboxItem>
         );

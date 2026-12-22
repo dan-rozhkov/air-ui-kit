@@ -43,7 +43,7 @@ export function TabsList({
       ) : null}
       {children}
       {variant === "line" ? (
-        <TabsIndicator className="absolute bottom-[-1px] left-(--active-tab-left) h-0.5 w-(--active-tab-width) rounded-full bg-accent" />
+        <TabsIndicator className="absolute bottom-[-1px] left-(--active-tab-left) h-0.5 w-(--active-tab-width) rounded-full bg-focus" />
       ) : null}
     </SdkTabsList>
   );

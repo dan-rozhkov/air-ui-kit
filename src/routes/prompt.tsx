@@ -30,10 +30,10 @@ type Agent = { name: string; logo: ReactNode; models: [string, ...string[]] };
 
 // Model names are samples for the mockup; check them against the agents' current lists.
 const agents: [Agent, ...Agent[]] = [
-  { name: "Claude Agent", logo: <ClaudeLogo />, models: ["Opus 5.5", "Sonnet 5.5", "Haiku 5.5"] },
+  { name: "Claude", logo: <ClaudeLogo />, models: ["Opus 5.5", "Sonnet 5.5", "Haiku 5.5"] },
   { name: "Codex", logo: <CodexLogo />, models: ["GPT-5.1-Codex", "GPT-5.1-Codex-Mini"] },
   { name: "Junie", logo: <JunieLogo />, models: ["Claude Sonnet 5.5", "GPT-5.1"] },
-  { name: "Gemini CLI", logo: <GeminiLogo />, models: ["Gemini 3 Pro", "Gemini 3 Flash"] },
+  { name: "Gemini", logo: <GeminiLogo />, models: ["Gemini 3 Pro", "Gemini 3 Flash"] },
 ];
 
 const pickerButton = "min-w-0 gap-1 px-1.5 text-muted hover:text-fg";

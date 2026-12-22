@@ -10,9 +10,47 @@ export const t = (h: number, m: number) => h * 60 + m;
 
 export type Owner = { agent: AgentName } | { person: string };
 
-export type Step = Omit<GanttStep, "owner"> & { owner: Owner; task: string };
+/** What an agent needs from you before it can go on: a question, or leave to run a command. */
+export type Ask = { agent: AgentName } & (
+  | { question: string; answers: string[] }
+  | { request: { title: string; detail: string; where: string; alwaysScope: string } }
+);
+
+export type Step = Omit<GanttStep, "owner"> & {
+  owner: Owner;
+  task: string;
+  /** What a step that needs you asks for. */
+  ask?: Ask;
+};
 
 export const rounding = "Fix discount rounding";
+const delayEmails = "Email buyers when an order is delayed";
+const flakyTest = "Find the flaky OrderTest";
+
+/** The shop-api pull requests of each task that has some. */
+export const pullRequests: Record<string, string> = {
+  [rounding]: "#318",
+  [delayEmails]: "#298",
+  [flakyTest]: "3 PRs",
+};
+
+/** Claude's question about the rounding fix, on the Inbox and the timeline. */
+export const roundingAsk = {
+  agent: "Claude",
+  question: "Where should the percentage discount be rounded?",
+  answers: [
+    "Once, on the order total",
+    "On each line item, as today",
+    "Follow the payment provider's rule",
+  ],
+} satisfies Ask;
+
+/** A length of time in minutes, like "45m" or "2h 10m". */
+export function formatDuration(minutes: number) {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return [h ? `${h}h` : "", m || !h ? `${m}m` : ""].filter(Boolean).join(" ");
+}
 
 export const steps: Step[] = [
   {
@@ -53,6 +91,7 @@ export const steps: Step[] = [
     owner: { person: currentUser },
     task: rounding,
     after: ["repro"],
+    ask: roundingAsk,
   },
   {
     id: "suite",
@@ -80,7 +119,7 @@ export const steps: Step[] = [
     status: "queued",
     start: t(16, 10),
     end: t(17, 50),
-    owner: { agent: "Junie" },
+    owner: { agent: "Codex" },
     task: "Upgrade Ktor to 3.2",
   },
 ];
@@ -94,7 +133,7 @@ export const otherSteps: Step[] = [
     start: t(12, 10),
     end: t(13, 30),
     owner: { agent: "Claude" },
-    task: "Email buyers when an order is delayed",
+    task: delayEmails,
   },
   {
     id: "copy",
@@ -103,8 +142,17 @@ export const otherSteps: Step[] = [
     start: t(13, 30),
     end: t(15, 40),
     owner: { person: currentUser },
-    task: "Email buyers when an order is delayed",
+    task: delayEmails,
     after: ["emails"],
+    ask: {
+      agent: "Claude",
+      question: "Can the three delay emails go out with this copy?",
+      answers: [
+        "Yes, send them as written",
+        "Shorten the first email",
+        "Leave out the refund offer",
+      ],
+    },
   },
   {
     id: "docs",
@@ -122,7 +170,7 @@ export const otherSteps: Step[] = [
     start: t(13, 20),
     end: t(16, 40),
     owner: { agent: "Codex" },
-    task: "Find the flaky OrderTest",
+    task: flakyTest,
   },
   {
     id: "docker",
@@ -132,15 +180,29 @@ export const otherSteps: Step[] = [
     end: t(16, 0),
     owner: { person: currentUser },
     task: "Upgrade Ktor to 3.2",
+    ask: {
+      agent: "Codex",
+      request: {
+        title: "run a command",
+        detail: "docker run --rm gradle:9-jdk21 gradle build",
+        where: "Cloud environment · shop-api · air/upgrade-ktor",
+        alwaysScope: "Docker in this task",
+      },
+    },
   },
   {
     id: "keys",
     title: "Rotate the payments API keys",
-    status: "queued",
+    status: "needs",
     start: t(16, 20),
     end: t(17, 40),
-    owner: { agent: "Junie" },
+    owner: { person: currentUser },
     task: "Rotate the payments API keys",
+    ask: {
+      agent: "Junie",
+      question: "Which window should I take to rotate the staging keys?",
+      answers: ["Today, 4:20 – 5:40 PM", "Tonight, after 10:00 PM", "Tomorrow morning"],
+    },
   },
 ];
 

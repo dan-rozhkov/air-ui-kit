@@ -13,7 +13,7 @@ export const pr = {
   followUp: "7d1f0b3",
   approver: "Lena Vogt",
   asker: "Mira Holm",
-  email: "ana@example.com",
+  email: "ana@shop.dev",
   app: "Basket",
 } as const;
 
@@ -22,9 +22,9 @@ export type Check = { name: string; time: string };
 /** The required checks; the last one fails once and is fixed. */
 export const checks: Check[] = [
   { name: "Lint & typecheck", time: "1m 12s" },
-  { name: "Unit tests · web", time: "2m 03s" },
+  { name: "Unit tests · web", time: "2m 3s" },
   { name: "Unit tests · iOS", time: "3m 41s" },
-  { name: "Unit tests · Android", time: "4m 05s" },
+  { name: "Unit tests · Android", time: "4m 5s" },
   { name: "E2E passkey flows · Safari 18", time: "2m 47s" },
   { name: "E2E passkey flows · Chrome 129", time: "2m 31s" },
   { name: "Device flows · iOS 18 simulator", time: "5m 10s" },

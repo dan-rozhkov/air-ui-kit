@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Page, Section } from "@/catalog/section";
 import { Badge, type BadgeTone } from "@/ui/badge";
 import { Button } from "@/ui/button";
+import { formatClock } from "@/ui/gantt";
 import { MoreIcon } from "@/ui/icons";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/ui/menu";
 import { Pager } from "@/ui/pager";
@@ -28,7 +29,7 @@ const tones: Record<Run["status"], BadgeTone> = {
 const triggers = [
   "Pull request #482 opened",
   "Pull request #479 opened",
-  "Every day at 09:00",
+  "Every day at 9:00 AM",
   "Jira SHOP-311 moved",
   "Webhook",
 ];
@@ -47,10 +48,16 @@ const runs: Run[] = Array.from({ length: 23 }, (_, i) => ({
   id: `run-${230 - i}`,
   trigger: triggers[i % triggers.length] ?? "Webhook",
   status: i === 0 ? "Running" : (statuses[i % statuses.length] ?? "Done"),
-  started: `Dec ${String(2 - Math.floor(i / 8)).padStart(2, "0")}, ${String(18 - (i % 8)).padStart(2, "0")}:${String((i * 7) % 60).padStart(2, "0")}`,
+  started: `Dec ${2 - Math.floor(i / 8)}, ${formatClock((18 - (i % 8)) * 60 + ((i * 7) % 60))}`,
   minutes: Math.round((((i * 37) % 11) + 1.4) * 10) / 10,
   credits: Math.round((((i * 13) % 9) * 0.3 + 0.4) * 10) / 10,
 }));
+
+/** 5.4 minutes as "5m 24s". */
+function duration(minutes: number) {
+  const seconds = Math.round(minutes * 60);
+  return `${Math.floor(seconds / 60)}m${seconds % 60 ? ` ${seconds % 60}s` : ""}`;
+}
 
 const columns: Column<Run>[] = [
   {
@@ -82,7 +89,7 @@ const columns: Column<Run>[] = [
   {
     key: "time",
     header: "Duration",
-    cell: (r) => (r.status === "Running" ? "—" : `${r.minutes} min`),
+    cell: (r) => (r.status === "Running" ? "—" : duration(r.minutes)),
     sortValue: (r) => r.minutes,
     align: "end",
     width: "6.5rem",
@@ -112,7 +119,7 @@ const columns: Column<Run>[] = [
             Create PR
           </MenuItem>
           <MenuItem value="rerun">Rerun</MenuItem>
-          <MenuItem value="copy">Copy Diagnostic Info</MenuItem>
+          <MenuItem value="copy">Copy diagnostic info</MenuItem>
         </MenuContent>
       </Menu>
     ),

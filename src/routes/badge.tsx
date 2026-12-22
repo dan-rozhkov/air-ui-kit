@@ -32,7 +32,7 @@ const tasks = [
   {
     name: "Nightly dependency check",
     repo: "web-shop",
-    status: <Badge tone="warning">Suspended</Badge>,
+    status: <Badge>Suspended</Badge>,
     who: ["Aiko Sato"],
   },
   {
@@ -52,13 +52,17 @@ function BadgePage() {
         </Badge>
         <Badge tone="success">Done</Badge>
         <Badge tone="error">Failed</Badge>
-        <Badge tone="warning">Suspended</Badge>
+        <Badge tone="warning">Input required</Badge>
+        <Badge>Suspended</Badge>
         <Badge>Archived</Badge>
         <Badge tone="info">Admin</Badge>
         <Badge>Member</Badge>
       </Section>
       <Section title="Cloud tasks">
-        <ul aria-label="Tasks" className="grid w-full divide-y divide-separator">
+        <ul
+          aria-label="Tasks"
+          className="grid w-full grid-cols-[minmax(0,1fr)] divide-y divide-separator"
+        >
           {tasks.map((t) => (
             <li key={t.name} className="flex h-10 items-center gap-2">
               <SparkleIcon className="shrink-0 text-muted" />

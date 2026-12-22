@@ -22,7 +22,17 @@ function MenuPage() {
       <Section title="Session actions: icons where they help, muted shortcuts on the right">
         <div className="grid gap-2">
           <Menu>
-            <MenuTrigger render={<Button variant="ghost" icon aria-label="Session actions" />}>
+            <MenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  icon
+                  aria-label="Session actions"
+                  // The icon, not its button, starts on the text's line.
+                  className="-ml-[calc((var(--spacing-control)-16px)/2)]"
+                />
+              }
+            >
               <MoreIcon />
             </MenuTrigger>
             <MenuContent>

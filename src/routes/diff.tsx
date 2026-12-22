@@ -33,7 +33,7 @@ const startNotes: Record<string, DiffNote[]> = {
       id: "keep-none",
       line: "new:46",
       body: "Why not keep NONE as Discount(0)? The named argument adds nothing here.",
-      meta: meta(46, "2 min ago"),
+      meta: meta(46, "2m ago"),
     },
   ],
 };
@@ -82,10 +82,10 @@ function DiffPage() {
               onNext: () => go(1),
             }}
           >
-            <Tooltip content="Go to Session">
-              <ToolbarButton aria-label="Go to Session" className="w-auto gap-1.5 px-2">
+            <Tooltip content="Go to session">
+              <ToolbarButton aria-label="Go to session" className="w-auto gap-1.5 px-2">
                 <SparkleIcon />
-                Go to Session
+                Go to session
               </ToolbarButton>
             </Tooltip>
           </DiffToolbar>

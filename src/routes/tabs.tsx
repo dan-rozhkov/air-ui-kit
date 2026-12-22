@@ -42,7 +42,7 @@ function TabsPage() {
             Claude asked which rounding rule refunds follow
           </TabsPanel>
           <TabsPanel value="activity" className="pt-3 text-muted">
-            Claude edited Discount.kt · 25 min ago
+            Claude edited Discount.kt · 25m ago
           </TabsPanel>
           <TabsPanel value="outcomes" className="pt-3 text-muted">
             PR #318 with the rounding fix

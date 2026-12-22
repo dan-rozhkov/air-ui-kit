@@ -211,12 +211,12 @@ const hotfix: Workflow = {
     },
     {
       from: "air",
-      text: "Set up 7 steps. Touches payments? sends those patches to Security review; the rest go straight to Canary deploy.",
+      text: "Set up 7 steps. “Touches payments?” sends those patches to “Security review”; the rest go straight to “Canary deploy”.",
     },
     { from: "you", text: "What if errors go up after the canary?" },
     {
       from: "air",
-      text: "Watch the error rate sends the work back to Patch, and Coder fixes it before the rollout goes on.",
+      text: "“Watch the error rate” sends the work back to “Patch”, and Coder fixes it before the rollout goes on.",
     },
   ],
 };
@@ -273,7 +273,7 @@ const apiChange: Workflow = {
     { from: "you", text: "Who signs off a breaking change?" },
     {
       from: "air",
-      text: "The API owners. Nothing after Draft the proposal runs until one of them approves.",
+      text: "The API owners. Nothing after “Draft the proposal” runs until one of them approves.",
     },
   ],
 };
@@ -315,7 +315,7 @@ const release: Workflow = {
   ],
   chat: [
     { from: "you", text: "Who signs off the release?" },
-    { from: "air", text: "You do. Ship waits for your approval before the first wave." },
+    { from: "air", text: "You do. “Ship” waits for your approval before the first wave." },
   ],
 };
 
@@ -355,7 +355,7 @@ const dependencies: Workflow = {
   ],
   chat: [
     { from: "you", text: "Keep it to one dependency per PR." },
-    { from: "air", text: "Done. Bump and build opens one PR for each dependency." },
+    { from: "air", text: "Done. “Bump and build” opens one PR for each dependency." },
   ],
 };
 

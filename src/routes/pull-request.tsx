@@ -1,13 +1,15 @@
-import emailCodeShot from "@/catalog/evidence/email-code.webp";
-import errorShot from "@/catalog/evidence/error.webp";
-import faceIdShot from "@/catalog/evidence/face-id.webp";
-import savePasskeyShot from "@/catalog/evidence/save-passkey.webp";
-import settingsShot from "@/catalog/evidence/settings.webp";
 import { createFileRoute } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { AgentMark, type AgentName } from "@/catalog/agents";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
-import { ChangesPanel } from "@/catalog/changes-panel";
+import { ChangesPanel, Counts } from "@/catalog/changes-panel";
+import {
+  EmailCodeCapture,
+  FaceIdCapture,
+  PasskeySavedCapture,
+  PasskeySettingsCapture,
+  ShopCapture,
+} from "@/catalog/evidence";
 import {
   checks,
   guideSnippet,
@@ -75,7 +77,7 @@ function PrHeader() {
         </span>
       </div>
       <h2 className="mt-2 text-lg font-semibold text-balance">
-        PR #{pr.number}: {pr.title}
+        {pr.title} <span className="font-normal text-muted">#{pr.number}</span>
       </h2>
       <p className="mt-1 truncate text-sm text-muted">{pr.task}</p>
     </header>
@@ -164,7 +166,7 @@ function AddedLines({
       <code className="grid min-w-max">
         {lines.map((line, i) => (
           <span key={i} className="flex bg-diff-inserted pr-3">
-            <span className="w-10 shrink-0 pr-2 text-right text-editor-line-number select-none">
+            <span className="w-10 shrink-0 pr-2 text-right text-editor-fg/75 select-none">
               {start + i}
             </span>
             <span className="w-4 shrink-0 text-diff-added select-none">+</span>
@@ -188,7 +190,7 @@ function ReviewerNote({ children }: { children: ReactNode }) {
       <span className="flex h-lh items-center">
         <AgentMark name="Codex" className="size-4.5" />
       </span>
-      <p className="text-pretty">
+      <p className="max-w-[720px] text-pretty">
         <span className="font-medium">Reviewer</span> {children}
       </p>
     </div>
@@ -234,28 +236,87 @@ function ReadingGuide() {
   );
 }
 
-function Overview() {
+// ---------- Details: who wrote, reviewed and merged it ----------
+
+function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid max-w-[880px] gap-pad-lg">
-      <Checks />
-      <ReadingGuide />
+    <div className="grid gap-1.5">
+      <dt className="text-xs text-muted">{label}</dt>
+      {children}
     </div>
   );
 }
 
-// ---------- Evidence ----------
-
-/** A phone capture from QA: the whole screen, as tall as its tile allows. */
-function PhoneCapture({ src, alt }: { src: string; alt: string }) {
+/** A person or an agent on a line of their own, with their part in the PR at the end. */
+function Who({ name, agent, children }: { name: string; agent?: AgentName; children?: ReactNode }) {
   return (
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      className="absolute top-3 left-1/2 h-[calc(100%-1.5rem)] w-auto -translate-x-1/2 rounded-[10px] border border-popup-border"
-    />
+    <dd className="flex items-center gap-2 text-sm">
+      {agent ? <AgentMark name={agent} /> : <Avatar name={name} size="sm" />}
+      <span className="truncate">{name}</span>
+      <span className="ml-auto shrink-0 text-muted">{children}</span>
+    </dd>
   );
 }
+
+const totals = prFiles.reduce(
+  (sum, f) => ({ added: sum.added + f.added, removed: sum.removed + f.removed }),
+  { added: 0, removed: 0 },
+);
+
+/** A tab's content with the PR's details in a column on the right, or below when there is no room. */
+function WithDetails({ children }: { children: ReactNode }) {
+  return (
+    <div className="@container">
+      <div className="grid gap-pad-lg @3xl:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="min-w-0">{children}</div>
+        <aside
+          aria-label="Details"
+          className="@3xl:border-l @3xl:border-separator @3xl:py-1.5 @3xl:pl-pad-lg"
+        >
+          <dl className="grid gap-pad">
+            <Detail label="Author">
+              <Who name="Coder" agent="Claude">
+                Claude
+              </Who>
+            </Detail>
+            <Detail label="Reviewers">
+              <Who name="Reviewer" agent="Codex">
+                3 notes
+              </Who>
+              <Who name={pr.approver}>Approved</Who>
+            </Detail>
+            <Detail label="Merged by">
+              <Who name={pr.approver}>
+                <Code>{pr.followUp}</Code>
+              </Who>
+            </Detail>
+            <Detail label="Changes">
+              <dd className="flex items-center text-sm">
+                {prFiles.length} files
+                <span className="ml-auto">
+                  <Counts {...totals} />
+                </span>
+              </dd>
+            </Detail>
+          </dl>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function Overview() {
+  return (
+    <WithDetails>
+      <div className="grid gap-pad-lg">
+        <Checks />
+        <ReadingGuide />
+      </div>
+    </WithDetails>
+  );
+}
+
+// ---------- Evidence ----------
 
 function Shot({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -282,23 +343,17 @@ function Evidence() {
     <ul aria-label="Captures" className="grid grid-cols-3 gap-x-3 gap-y-4">
       <li>
         <Shot label="Face ID sign-in completes on iOS 18">
-          <PhoneCapture
-            src={faceIdShot}
-            alt="System sheet asking to use Face ID to sign in with a passkey"
-          />
+          <FaceIdCapture />
         </Shot>
       </li>
       <li>
-        <Shot label="New passkey saves to iCloud Keychain">
-          <PhoneCapture
-            src={savePasskeyShot}
-            alt="System sheet saving a passkey to iCloud Keychain"
-          />
+        <Shot label="New passkey is saved on the phone">
+          <PasskeySavedCapture />
         </Shot>
       </li>
       <li>
         <Shot label="No passkey falls back to an email code">
-          <PhoneCapture src={emailCodeShot} alt="Screen asking for the code sent by email" />
+          <EmailCodeCapture />
           <Veil>
             <PlayIcon className="size-8" />
           </Veil>
@@ -309,12 +364,7 @@ function Evidence() {
       </li>
       <li>
         <Shot label="Settings lists each device's passkey">
-          <img
-            src={settingsShot}
-            alt="Account settings page listing a saved passkey"
-            loading="lazy"
-            className="absolute top-3 left-3 w-[calc(100%-1.5rem)] rounded-t-sm border border-popup-border"
-          />
+          <PasskeySettingsCapture className="absolute top-3 left-3 w-[calc(100%-1.5rem)]" />
         </Shot>
       </li>
       <li>
@@ -334,7 +384,7 @@ function Evidence() {
       </li>
       <li>
         <Shot label={`All ${pr.captures} captures · iOS · Android · Safari · Chrome`}>
-          <PhoneCapture src={errorShot} alt="Sign-in screen with an error message" />
+          <ShopCapture />
           <Veil>
             <span className="text-sm font-medium">+{pr.captures - 5}</span>
           </Veil>
@@ -383,22 +433,22 @@ function Event({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 
 function Discussion() {
   return (
-    <div className="max-w-[880px]">
-      <ol aria-label="Comments" className="grid gap-4">
-        <Message who="Coder" agent="Claude" when="20 min ago">
+    <WithDetails>
+      <ol aria-label="Comments" className="grid max-w-[720px] gap-4">
+        <Message who="Coder" agent="Claude" when="20m ago">
           <span className="font-medium">Decision:</span> no saved passkey falls back to the
           six-digit email code on every platform, not the old password form. The spec didn't cover
           it.
         </Message>
-        <Message who="Reviewer" agent="Codex" when="12 min ago">
+        <Message who="Reviewer" agent="Codex" when="12m ago">
           Review done: 3 notes, none blocking. Start with <Code>packages/auth/webauthn.ts</Code>;
           the Android cold-start failure was fixed in <Code>{pr.fix}</Code>. {pr.captures} QA
           captures attached.
         </Message>
-        <Message who={pr.asker} when="8 min ago">
+        <Message who={pr.asker} when="8m ago">
           Can the email link sit under the passkey button on iOS too? It does on web.
         </Message>
-        <Message who="Coder" agent="Claude" when="5 min ago">
+        <Message who="Coder" agent="Claude" when="5m ago">
           Done in <Code>{pr.followUp}</Code>. iOS now matches web and Android, and QA re-captured
           the screen.
         </Message>
@@ -413,7 +463,7 @@ function Discussion() {
           </span>
         </Event>
       </ol>
-    </div>
+    </WithDetails>
   );
 }
 

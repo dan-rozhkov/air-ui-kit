@@ -1,12 +1,21 @@
 import { cn } from "./cn";
-import { SnoozeIcon } from "./icons";
+import { EyeIcon, SnoozeIcon } from "./icons";
 
 /**
  * Where a task or step stands. needs: waits for you; review: done, waits for a check;
  * progress: an agent or person works on it; queued: starts later on its own;
- * todo: not planned yet; snoozed: hidden for now; done: finished.
+ * todo: not planned yet; snoozed: hidden for now; stopped: ended before it finished;
+ * done: finished.
  */
-export type WorkStatus = "needs" | "review" | "progress" | "queued" | "todo" | "snoozed" | "done";
+export type WorkStatus =
+  | "needs"
+  | "review"
+  | "progress"
+  | "queued"
+  | "todo"
+  | "snoozed"
+  | "stopped"
+  | "done";
 
 export const statusLabels: Record<WorkStatus, string> = {
   needs: "Needs you",
@@ -15,17 +24,19 @@ export const statusLabels: Record<WorkStatus, string> = {
   queued: "Queued",
   todo: "To do",
   snoozed: "Snoozed",
+  stopped: "Stopped",
   done: "Done",
 };
 
 /** The colour each status draws in, for a legend swatch or a count bar. */
 export const statusColors: Record<WorkStatus, string> = {
-  needs: "var(--color-accent)",
+  needs: "var(--color-status-needs)",
   review: "var(--color-status-review)",
   progress: "var(--color-status-progress)",
   queued: "var(--color-muted)",
   todo: "var(--color-muted)",
   snoozed: "var(--color-muted)",
+  stopped: "var(--color-muted)",
   done: "var(--color-success)",
 };
 
@@ -56,23 +67,20 @@ export function StatusIcon({ status, label, className }: StatusIconProps) {
   switch (status) {
     case "needs":
       return (
-        <svg {...common} className={cn("text-accent", base)}>
+        <svg {...common} className={cn("text-status-needs", base)}>
           <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <circle cx="8" cy="8" r="3" fill="currentColor" />
         </svg>
       );
     case "review":
       return (
-        <svg {...common} className={cn("text-status-review", base)}>
-          <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          <path
-            d="M5.5 4.75h5M5.5 11.25h5M6 4.75c0 2 4 2.25 4 3.25S6 9.25 6 11.25M10 4.75c0 2-4 2.25-4 3.25s4 1.25 4 3.25"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.1"
-            strokeLinecap="round"
-          />
-        </svg>
+        <EyeIcon
+          {...a11y}
+          data-slot="status-icon"
+          data-status={status}
+          strokeWidth="1.5"
+          className={cn("text-status-review", base)}
+        />
       );
     case "progress":
       return (
@@ -109,6 +117,13 @@ export function StatusIcon({ status, label, className }: StatusIconProps) {
           data-status={status}
           className={cn("text-muted", base)}
         />
+      );
+    case "stopped":
+      return (
+        <svg {...common} className={cn("text-muted", base)}>
+          <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <rect x="5.5" y="5.5" width="5" height="5" rx="0.75" fill="currentColor" />
+        </svg>
       );
     case "done":
       return (

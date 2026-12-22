@@ -78,7 +78,9 @@ function WorkflowChat({ workflow, selected }: { workflow: Workflow; selected?: W
       <div className="px-pad pb-pad">
         <PromptInput
           aria-label="Message"
-          placeholder={pinned ? `Ask about or change ${pinned.title}…` : "Ask about the workflow…"}
+          placeholder={
+            pinned ? `Ask about or change “${pinned.title}”…` : "Ask about the workflow…"
+          }
           triggers={triggers}
           onSubmit={(text) => setSent((list) => [...list, { from: "you", text }])}
           context={
@@ -195,7 +197,7 @@ function StepSettings({
           </Tooltip>
         }
       />
-      <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-pad pb-pad">
+      <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-pad pt-1.5 pb-pad">
         <Field label="Owner">
           <Select
             aria-label="Owner"
@@ -314,7 +316,7 @@ function CanvasPanel({
       aria-label="Workflow"
       className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
     >
-      <header className="flex h-10 shrink-0 items-center gap-2 pr-1.5 pl-1.5">
+      <header className="flex h-10 shrink-0 items-center gap-2 pr-1.5 pl-inset">
         <Menu>
           <MenuTrigger
             render={
@@ -322,7 +324,7 @@ function CanvasPanel({
                 type="button"
                 aria-label={`Workflow: ${workflow.name}`}
                 className={cn(
-                  "flex h-control min-w-0 items-center gap-1.5 rounded-md px-1.5 hover:bg-hover data-open:bg-hover",
+                  "flex h-control min-w-0 items-center gap-1.5 rounded-md px-2.5 hover:bg-hover data-open:bg-hover",
                   focusRing,
                 )}
               />

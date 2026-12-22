@@ -23,7 +23,8 @@ function ButtonPage() {
         </Button>
       </Section>
       <Section title="Toolbar icons with tooltips">
-        <div className="flex gap-0.5">
+        {/* The first icon, not its button, starts on the title's line. */}
+        <div className="-ml-[calc((var(--spacing-control)-16px)/2)] flex gap-0.5">
           <Tooltip content="Search Everywhere">
             <Button variant="ghost" icon aria-label="Search">
               <SearchIcon />

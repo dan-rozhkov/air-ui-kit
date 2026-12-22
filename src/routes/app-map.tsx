@@ -107,15 +107,15 @@ function MapPanel({
       aria-label="App map"
       className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
     >
-      <header className="flex h-10 shrink-0 items-center gap-2 pr-pad pl-1.5">
+      <header className="flex h-10 shrink-0 items-center gap-2 pr-pad pl-inset">
         <Menu>
           <MenuTrigger
             render={
               <button
                 type="button"
-                aria-label={`App: ${map.app}`}
+                aria-label={`App: ${map.app} ${platformLabel[map.platform]}`}
                 className={cn(
-                  "flex h-control min-w-0 items-center gap-1.5 rounded-md px-1.5 hover:bg-hover data-open:bg-hover",
+                  "flex h-control min-w-0 items-center gap-1.5 rounded-md px-2.5 hover:bg-hover data-open:bg-hover",
                   focusRing,
                 )}
               />
@@ -312,7 +312,7 @@ function ScreenPanel({
                     aria-current={index === capture}
                     onClick={() => setCapture(index)}
                     className={cn(
-                      "block overflow-hidden rounded-sm border border-separator aria-[current=true]:outline-2 aria-[current=true]:outline-accent aria-[current=true]:outline-solid",
+                      "block overflow-hidden rounded-sm border border-separator aria-[current=true]:outline-2 aria-[current=true]:outline-focus aria-[current=true]:outline-solid",
                       map.platform === "ios" ? "h-14 w-7" : "h-9 w-14",
                       focusRing,
                     )}
@@ -392,7 +392,7 @@ function ScreenPanel({
                         <ArrowLeftIcon className="shrink-0 text-muted" />
                       )}
                       <AreaDot tone={toneOf(map, other.area)} />
-                      <span className="min-w-0 flex-1 truncate">
+                      <span className="min-w-0 flex-1 truncate" title={other.name}>
                         <span className="sr-only">{direction === "out" ? "To " : "From "}</span>
                         {other.name}
                       </span>

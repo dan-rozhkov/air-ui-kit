@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { AirRail } from "@/catalog/air-shell";
+import { AirRail, SideToolbar } from "@/catalog/air-shell";
 import { Button } from "@/ui/button";
 import { JourneyCanvas } from "@/catalog/journey-canvas";
 import { journey, source } from "@/catalog/journey";
@@ -54,7 +54,7 @@ function JourneyPage() {
         aria-label="UI journey review"
         className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
       >
-        <header className="flex h-12 shrink-0 items-center gap-3 border-b border-separator pr-pad pl-4">
+        <header className="flex h-12 shrink-0 items-center gap-3 border-b border-separator px-pad">
           <h2 className="text-sm font-semibold">UI journey review</h2>
           <p className="flex min-w-0 items-baseline gap-1 truncate text-sm text-muted">
             {journey.name} · {screenCount} screens · from
@@ -77,7 +77,7 @@ function JourneyPage() {
               target="_blank"
               rel="noreferrer"
               className={cn(
-                "flex items-center gap-1 rounded-sm text-sm text-muted hover:text-fg",
+                "flex h-control items-center gap-1 rounded-sm text-sm text-muted hover:text-fg",
                 focusRing,
               )}
             >
@@ -88,6 +88,7 @@ function JourneyPage() {
         </header>
         <JourneyCanvas journey={journey} />
       </section>
+      <SideToolbar />
     </ScreenPage>
   );
 }

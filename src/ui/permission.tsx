@@ -8,7 +8,7 @@ import { ChevronRightIcon, ShieldIcon } from "./icons";
 export type PermissionDecision = "once" | "always" | "deny";
 
 type PermissionRequestProps = {
-  /** Who asks, like "Claude Agent", with its logo. */
+  /** Who asks, like "Claude", with its logo. */
   agent: ReactNode;
   agentIcon?: ReactNode;
   /** What it wants to do, in plain words: "Run a command". */
@@ -116,7 +116,10 @@ export function PermissionRequest({
                 )}
               >
                 <ChevronRightIcon className="group-data-open:rotate-90" />
-                Show full command
+                <span>
+                  <span className="group-data-open:hidden">Show</span>
+                  <span className="hidden group-data-open:inline">Hide</span> full command
+                </span>
               </CollapsibleTrigger>
             ) : null}
           </Collapsible>

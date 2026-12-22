@@ -63,7 +63,7 @@ function RoutineDraft() {
         )}
       </header>
       <StepList aria-label="Routine steps" steps={draftSteps} className="gap-1" />
-      <footer className="flex items-center gap-2 border-t border-separator pt-3">
+      <footer className="flex items-center gap-2 border-t border-popup-border pt-3">
         {state === "saved" ? (
           <>
             <span className="flex items-center gap-1.5 text-xs text-muted">
@@ -101,8 +101,8 @@ function Conversation() {
       aria-label="Chat"
       className="flex min-w-0 flex-1 flex-col overflow-x-auto overflow-y-hidden rounded-lg border border-separator bg-panel"
     >
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-separator px-3">
-        <span className="flex items-center gap-1.5 pl-1 text-sm text-muted">
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-separator px-pad">
+        <span className="flex items-center gap-1.5 text-sm text-muted">
           <FolderIcon />
           shop-api
         </span>

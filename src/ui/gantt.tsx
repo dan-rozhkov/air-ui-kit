@@ -10,7 +10,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { cn, focusRing } from "./cn";
-import { ListIcon } from "./icons";
+import { ChevronLeftIcon, ChevronRightIcon, ListIcon } from "./icons";
 import { StatusIcon, statusLabels, type WorkStatus } from "./status-icon";
 
 export type GanttStep = {
@@ -19,7 +19,10 @@ export type GanttStep = {
   status: WorkStatus;
   /** When the step starts, in minutes from midnight: 13 * 60 + 30 is 1:30 PM. */
   start: number;
-  /** When it ends or is planned to. The bar spans start to end; without it, it fits its text. */
+  /**
+   * When it ends or is planned to. The bar spans exactly start to end: a title that does
+   * not fit is cut or left to the list. Without an end the bar fits its text.
+   */
   end?: number;
   /** Shown at the end of the bar, like an agent mark or an avatar. */
   owner?: ReactNode;
@@ -44,8 +47,9 @@ type GanttProps = {
   /**
    * The narrowest an hour of the scale may get, in px. Set it and a scale that does not
    * fit scrolls sideways in the parent while the list column stays put; the parent
-   * needs \`overflow-x-auto\` and the panel's background behind the gantt. Without it the
-   * scale squeezes into whatever width there is.
+   * needs \`overflow-x-auto\` and the panel's background behind the gantt. A row whose bar
+   * is out of view then points to it, and a click brings the bar in. Without it the scale
+   * squeezes into whatever width there is.
    */
   hourWidth?: number;
   /** Fade the last rows out, for a list that goes on below. */
@@ -70,6 +74,10 @@ const ROW = 44;
 const STUB = 10;
 /** Arrowhead length, in px. */
 const TIP = 5;
+/** Room a time label takes with a gap around it, in px: "12:30 PM" at the roomier density. */
+const LABEL = 64;
+/** How far a time label may slide away from the now label, in px, still over its line. */
+const SLIDE = 28;
 
 /** An orthogonal polyline with its corners rounded. */
 function elbow(points: [number, number][], radius = 4) {
@@ -89,12 +97,33 @@ function elbow(points: [number, number][], radius = 4) {
   return `${d} L${lx},${ly}`;
 }
 
-/** "1:30 PM", or "1:30" without the period. */
-export function formatClock(minutes: number, period = true) {
+/** The part of the scale a scroller shows beside the pinned list, in px of the scale. */
+function visiblePart(scroller: HTMLElement, listWidth: number) {
+  const left = Math.round(scroller.scrollLeft);
+  return { left, right: left + scroller.clientWidth - listWidth };
+}
+
+/**
+ * The side of the visible part a bar is out of, if it is. All in px of the scale. A sliver
+ * under the edge counts as out while the scale can still scroll that way; at its end, all
+ * there is to see is in view.
+ */
+export function offscreenSide(
+  bar: { left: number; right: number },
+  shown: { left: number; right: number },
+  width: number,
+) {
+  if (width - shown.right > 1 && bar.left > shown.right - 16) return "right";
+  if (shown.left > 1 && bar.right < shown.left + 16) return "left";
+  return undefined;
+}
+
+/** "1:30 PM" */
+export function formatClock(minutes: number) {
   const h = Math.floor(minutes / 60) % 24;
   const m = String(minutes % 60).padStart(2, "0");
   const h12 = h % 12 || 12;
-  return period ? `${h12}:${m} ${h < 12 ? "AM" : "PM"}` : `${h12}:${m}`;
+  return `${h12}:${m} ${h < 12 ? "AM" : "PM"}`;
 }
 
 /**
@@ -124,8 +153,6 @@ export function Gantt({
   const at = (minutes: number) => `${((minutes - from) / span) * 100}%`;
   const ticks: number[] = [];
   for (let t = Math.ceil(from / tick) * tick; t < to; t += tick) if (t > from) ticks.push(t);
-  // On a narrow scale every second or third label goes, so they never touch. The now
-  // label takes the place of those it would overlap, and one at either edge would be cut.
   const scale = useRef<HTMLSpanElement>(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {
@@ -176,13 +203,13 @@ export function Gantt({
     if (next.start !== step.start) onMove(step.id, next.start, next.end);
   };
 
-  // Arrows leave a bar where it ends on screen, and a bar is never narrower than its text,
-  // so the bar widths are watched.
+  // Arrows leave a bar where it ends on screen, and a scrolled gantt points to bars out of
+  // view. A bar without an end is as wide as its text, so the bar widths are watched.
   const bars = useRef(new Map<string, HTMLElement>());
   const [barWidths, setBarWidths] = useState<Record<string, number>>({});
   const ids = steps.map((step) => step.id).join(" ");
   useLayoutEffect(() => {
-    if (!dependencies) return;
+    if (!dependencies && !hourWidth) return;
     // The observer reports after layout and before paint; flushSync draws the arrows in
     // that same frame, so they never show for a frame from the bar's start.
     const observer = new ResizeObserver((entries) =>
@@ -202,7 +229,7 @@ export function Gantt({
     );
     for (const node of bars.current.values()) observer.observe(node);
     return () => observer.disconnect();
-  }, [dependencies, ids]);
+  }, [dependencies, hourWidth, ids]);
   const px = (minutes: number) => ((minutes - from) / span) * width;
   const rowOf = new Map(placed.map((step, i) => [step.id, i]));
   const links =
@@ -250,13 +277,16 @@ export function Gantt({
   const titles = new Map(steps.map((step) => [step.id, step.title]));
 
   const stride = width ? Math.max(1, Math.ceil(88 / ((tick / span) * width))) : 1;
-  const labels = ticks.filter(
-    (t, i) =>
-      i % stride === 0 &&
-      (now === undefined || Math.abs(t - now) >= tick * 0.8 * stride) &&
-      (to - t) / span > 0.05 &&
-      (t - from) / span > 0.04,
-  );
+  // On a narrow scale every second or third label goes, so they never touch, and one at
+  // either edge would be cut. One beside the now label slides away from it as far as it
+  // still covers its line; closer than that, the now label takes its place.
+  const labels = ticks.flatMap((t, i) => {
+    const x = px(t);
+    if (i % stride !== 0 || x < LABEL / 2 || width - x < LABEL / 2) return [];
+    const gap = now === undefined ? LABEL : x - px(now);
+    const slide = Math.max(0, LABEL - Math.abs(gap));
+    return slide > SLIDE ? [] : [{ t, slide: slide * Math.sign(gap) }];
+  });
   const track = {
     "--gantt-list": `${listWidth}px`,
     "--gantt-scale": hourWidth ? `${Math.round((span / 60) * hourWidth)}px` : "0px",
@@ -266,8 +296,46 @@ export function Gantt({
   // in for the grid's own, which scrolls away.
   const pinned = hourWidth ? "sticky left-0 z-30" : undefined;
 
+  // Which part of the scale shows while it scrolls in the parent, in px of the scale.
+  const root = useRef<HTMLElement>(null);
+  const [view, setView] = useState<{ left: number; right: number } | null>(null);
+  useEffect(() => {
+    const scroller = root.current?.parentElement;
+    if (!hourWidth || !scroller) return;
+    const read = () => {
+      const next = visiblePart(scroller, listWidth);
+      setView((v) => (v?.left === next.left && v.right === next.right ? v : next));
+    };
+    read();
+    scroller.addEventListener("scroll", read, { passive: true });
+    const observer = new ResizeObserver(read);
+    observer.observe(scroller);
+    return () => {
+      scroller.removeEventListener("scroll", read);
+      observer.disconnect();
+    };
+  }, [hourWidth, listWidth]);
+  /** The side a step's bar has left the view on, if it is out of it. */
+  const hiddenSide = (step: GanttStep, shown = view) => {
+    if (!shown || !width) return undefined;
+    const left = px(step.start);
+    const right = step.end === undefined ? left + (barWidths[step.id] ?? Infinity) : px(step.end);
+    return offscreenSide({ left, right }, shown, width);
+  };
+  const select = (step: GanttStep) => {
+    // The parent may open a panel beside the gantt: draw that first, then look at what shows.
+    flushSync(() => onSelect?.(step.id));
+    const scroller = root.current?.parentElement;
+    if (!hourWidth || !scroller || !hiddenSide(step, visiblePart(scroller, listWidth))) return;
+    scroller.scrollTo({
+      left: px(step.start) - 40,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  };
+
   return (
     <section
+      ref={root}
       aria-label={label}
       data-slot="gantt"
       style={track}
@@ -279,10 +347,10 @@ export function Gantt({
     >
       <div
         aria-hidden="true"
-        className="col-span-2 grid grid-cols-subgrid border-b border-separator text-muted"
+        className="col-span-2 col-start-1 row-start-1 grid grid-cols-subgrid border-b border-separator text-muted"
       >
         <span
-          className={cn("flex h-row items-center gap-2 px-pad", pinned && `${pinned} bg-panel`)}
+          className={cn("flex h-row items-center gap-3 px-pad", pinned && `${pinned} bg-panel`)}
         >
           <ListIcon />
           {heading}
@@ -290,33 +358,33 @@ export function Gantt({
         <span ref={scale} className="relative h-row">
           {/* While a bar moves, the scale reads its new start and end instead. */}
           {(moving
-            ? [moving.start, ...(moving.end === undefined ? [] : [moving.end])]
+            ? [moving.start, moving.end].flatMap((t) => (t === undefined ? [] : [{ t, slide: 0 }]))
             : labels
-          ).map((t) => (
+          ).map(({ t, slide }) => (
             <span
               key={t}
               className={cn(
                 "absolute top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap tabular-nums",
                 moving && "font-medium text-fg",
               )}
-              style={{ left: at(t) }}
+              style={{ left: at(t), marginLeft: slide }}
             >
               {formatClock(t)}
             </span>
           ))}
           {now !== undefined && !moving ? (
             <span
-              className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 font-medium text-accent tabular-nums"
+              className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 font-medium whitespace-nowrap text-link tabular-nums"
               style={{ left: at(now) }}
             >
-              {formatClock(now, false)}
+              {formatClock(now)}
             </span>
           ) : null}
         </span>
       </div>
       <div
         className={cn(
-          "relative col-span-2 grid grid-cols-subgrid",
+          "relative col-span-2 col-start-1 row-start-2 grid grid-cols-subgrid",
           fade && "mask-[linear-gradient(to_bottom,black_55%,transparent)]",
         )}
       >
@@ -335,7 +403,7 @@ export function Gantt({
           {now !== undefined ? (
             <span
               data-slot="gantt-now"
-              className="absolute inset-y-0 z-10 w-px bg-accent/40"
+              className="absolute inset-y-0 z-10 w-px bg-focus"
               style={{ left: at(now) }}
             />
           ) : null}
@@ -352,7 +420,7 @@ export function Gantt({
                   <g
                     key={link.key}
                     data-slot="gantt-link"
-                    className={cn(link.active && "text-accent", link.late && "text-error")}
+                    className={cn(link.active && "text-link", link.late && "text-error")}
                   >
                     <path
                       d={link.d}
@@ -382,6 +450,8 @@ export function Gantt({
               ? (step.after ?? []).flatMap((id) => titles.get(id) ?? [])
               : [];
             const quiet = step.status === "todo" || step.status === "queued";
+            const timed = step.end !== undefined;
+            const hidden = hiddenSide(step);
             return (
               <li key={step.id} className="col-span-2 grid grid-cols-subgrid">
                 <button
@@ -391,7 +461,7 @@ export function Gantt({
                   onClick={() => {
                     // A drag ends in a click; the drag has handled it.
                     if (dragged.current) dragged.current = false;
-                    else onSelect?.(step.id);
+                    else select(step);
                   }}
                   onKeyDown={nudge(original)}
                   className={cn(
@@ -415,10 +485,31 @@ export function Gantt({
                       )}
                     >
                       <StatusIcon status={step.status} />
-                      <span className={cn("truncate", quiet && "text-muted")}>{step.title}</span>
+                      <span title={step.title} className={cn("truncate", quiet && "text-muted")}>
+                        {step.title}
+                      </span>
                     </span>
                   </span>
-                  <span aria-hidden="true" className="relative min-w-0 overflow-hidden">
+                  {/* Clip, not hidden: that would make it a scroller and unstick the arrow. */}
+                  <span
+                    aria-hidden="true"
+                    className="relative flex min-w-0 items-center overflow-clip"
+                  >
+                    {hidden ? (
+                      <span
+                        data-slot="gantt-offscreen"
+                        className={cn(
+                          "sticky z-22 flex h-row items-center gap-0.5 rounded-sm bg-panel px-1 text-xs whitespace-nowrap text-muted tabular-nums group-hover/step:text-fg",
+                          hidden === "right"
+                            ? "right-1 ml-auto"
+                            : "left-[calc(var(--gantt-list)+4px)]",
+                        )}
+                      >
+                        {hidden === "left" ? <ChevronLeftIcon /> : null}
+                        {formatClock(step.start)}
+                        {hidden === "right" ? <ChevronRightIcon /> : null}
+                      </span>
+                    ) : null}
                     <span
                       ref={(node) => {
                         if (node) bars.current.set(step.id, node);
@@ -427,35 +518,47 @@ export function Gantt({
                       data-slot="gantt-bar"
                       data-step={step.id}
                       data-dragging={drag?.id === step.id || undefined}
+                      title={step.title}
                       onPointerDown={grab(original)}
                       onPointerMove={pull}
                       onPointerUp={drop(original)}
                       onPointerCancel={() => setDrag(null)}
                       className={cn(
-                        "absolute top-1/2 z-20 inline-flex h-7 min-w-max -translate-y-1/2 items-center gap-2 rounded-md border border-popup-border bg-card pr-3 pl-2 whitespace-nowrap shadow-xs",
+                        "absolute top-1/2 z-20 h-7 -translate-y-1/2 rounded-md border border-popup-border bg-card shadow-xs",
+                        timed && "@container",
                         // Hover lays the overlay grey over the card, so arrows never show through.
                         // No colour transition: it would fade the selection outline in from the text colour.
                         "group-hover/step:bg-[linear-gradient(var(--color-hover),var(--color-hover))]",
                         onMove &&
                           "cursor-grab touch-pan-y select-none data-dragging:cursor-grabbing data-dragging:shadow-md",
+                        // A short step's bar can be a few px wide; it still takes a 24px grab.
+                        onMove &&
+                          "after:absolute after:inset-y-0 after:left-1/2 after:w-full after:min-w-6 after:-translate-x-1/2",
                         // The active bar takes the focus ring: 2px outline, 1px off the edge.
                         "group-aria-current/step:outline-solid group-aria-current/step:outline-2 group-aria-current/step:outline-offset-1 group-aria-current/step:outline-focus",
                         quiet && "text-muted",
-                        // With arrows the bar keeps to its time exactly and clips its title.
-                        dependencies && step.end !== undefined && "min-w-14",
                       )}
                       style={{
                         left: at(step.start),
                         width: step.end ? `${((step.end - step.start) / span) * 100}%` : undefined,
                       }}
                     >
-                      <StatusIcon status={step.status} />
-                      <span className={cn("flex-1", dependencies && "min-w-0 truncate")}>
-                        {step.title}
+                      {/* The bar is as wide as its time. As it gets narrow the title goes
+                          first, then the status, which the list has too, then the owner. */}
+                      <span className="flex h-full items-center gap-2 overflow-hidden pr-1.5 pl-2 whitespace-nowrap @max-[56px]:justify-center @max-[56px]:px-0">
+                        <StatusIcon
+                          status={step.status}
+                          className={step.owner ? "@max-[56px]:hidden" : "@max-[20px]:hidden"}
+                        />
+                        <span className="min-w-0 flex-1 truncate @max-[100px]:hidden">
+                          {step.title}
+                        </span>
+                        {step.owner ? (
+                          <span className="ml-auto flex shrink-0 @max-[56px]:ml-0 @max-[22px]:hidden">
+                            {step.owner}
+                          </span>
+                        ) : null}
                       </span>
-                      {step.owner ? (
-                        <span className="-mr-1.5 flex shrink-0">{step.owner}</span>
-                      ) : null}
                     </span>
                   </span>
                 </button>
@@ -464,6 +567,14 @@ export function Gantt({
           })}
         </ol>
       </div>
+      {/* The scale fades out at the right edge while there is more of it to scroll to. */}
+      {view && width - view.right > 1 ? (
+        <span
+          aria-hidden="true"
+          data-slot="gantt-more"
+          className="pointer-events-none sticky right-0 z-21 col-start-2 row-span-2 row-start-1 w-10 justify-self-end bg-linear-to-l from-panel"
+        />
+      ) : null}
     </section>
   );
 }

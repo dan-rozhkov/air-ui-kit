@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
 import { ScreenPage } from "@/catalog/screen";
 import {
@@ -8,6 +8,7 @@ import {
   accessConfig,
   agentKeys,
   agents,
+  compact,
   consumerTotal,
   dailyAccess,
   dailyCredits,
@@ -44,6 +45,7 @@ import {
   chartAxis,
   chartBarRadius,
   chartGap,
+  chartPeriodAxis,
   useChartAnimation,
 } from "@/ui/chart";
 import { cn, focusRing } from "@/ui/cn";
@@ -72,8 +74,6 @@ export const Route = createFileRoute("/usage")({ component: UsagePage });
 
 const r = chartBarRadius;
 const number = (value: number) => value.toLocaleString("en-US");
-const compact = (value: number) =>
-  value >= 10_000 ? `${Math.round(value / 1000)}K` : value.toLocaleString("en-US");
 const dateLabel = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
     month: "short",
@@ -244,7 +244,7 @@ function Adoption({ filters }: { filters: Filters }) {
         >
           <BarChart data={credits} margin={{ right: 0, top: 4 }}>
             <CartesianGrid vertical={false} />
-            <XAxis dataKey={x} tickFormatter={tick} minTickGap={24} {...chartAxis} />
+            <XAxis dataKey={x} tickFormatter={tick} {...chartPeriodAxis} />
             <YAxis tickFormatter={compact} width={48} {...chartAxis} />
             <ChartTooltip
               content={
@@ -276,26 +276,33 @@ function Adoption({ filters }: { filters: Filters }) {
           aria-label="Principals with AI access and active AI consumers"
           className="aspect-auto h-56"
         >
-          <BarChart data={access} barGap={2} margin={{ right: 0, top: 4 }}>
+          <LineChart data={access} margin={{ right: 16, top: 4 }}>
             <CartesianGrid vertical={false} />
-            <XAxis dataKey={x} tickFormatter={tick} minTickGap={24} {...chartAxis} />
+            <XAxis dataKey={x} tickFormatter={tick} {...chartPeriodAxis} />
             <YAxis width={40} allowDecimals={false} {...chartAxis} />
             <ChartTooltip
-              content={<ChartTooltipContent labelFormatter={(l) => (tick ? tick(String(l)) : l)} />}
+              content={
+                <ChartTooltipContent
+                  indicator="line"
+                  labelFormatter={(l) => (tick ? tick(String(l)) : l)}
+                />
+              }
             />
             {(["access", "active"] as const).map((key) => (
-              <Bar
+              <Line
                 key={key}
                 dataKey={key}
-                fill={`var(--color-${key})`}
-                maxBarSize={16}
-                radius={[r, r, 0, 0]}
+                type="linear"
+                stroke={`var(--color-${key})`}
+                strokeWidth={2}
+                dot={false}
+                activeDot={{ r: 4, stroke: "var(--chart-surface)", strokeWidth: 2 }}
                 isAnimationActive={animate}
               />
             ))}
-          </BarChart>
+          </LineChart>
         </ChartContainer>
-        <SeriesLegend config={accessConfig} className="mt-3" />
+        <SeriesLegend config={accessConfig} indicator="line" className="mt-3" />
       </Card>
       <Card title="Number of AI consumers who hit their AI credit limit" className="col-span-6">
         <ChartContainer
@@ -305,7 +312,7 @@ function Adoption({ filters }: { filters: Filters }) {
         >
           <BarChart data={hits} margin={{ right: 0, top: 4 }}>
             <CartesianGrid vertical={false} />
-            <XAxis dataKey={x} tickFormatter={tick} minTickGap={24} {...chartAxis} />
+            <XAxis dataKey={x} tickFormatter={tick} {...chartPeriodAxis} />
             <YAxis width={40} domain={[0, hitTicks.at(-1) ?? 1]} ticks={hitTicks} {...chartAxis} />
             <ChartTooltip
               content={<ChartTooltipContent labelFormatter={(l) => (tick ? tick(String(l)) : l)} />}
@@ -740,7 +747,7 @@ function UsagePage() {
       <Tabs
         value={report}
         onValueChange={(v) => setReport(String(v))}
-        render={<main aria-label="Usage" />}
+        render={<section aria-label="Usage" />}
         className="flex min-w-0 flex-1 flex-col overflow-x-auto overflow-y-hidden rounded-lg border border-separator bg-panel"
       >
         <header className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-2">

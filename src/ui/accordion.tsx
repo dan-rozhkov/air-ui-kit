@@ -42,10 +42,12 @@ export function AccordionItem({ value, title, hint, children, disabled }: Accord
             focusRing,
           )}
         >
-          <ChevronRightIcon className="shrink-0 text-muted group-data-open:rotate-90" />
+          <ChevronRightIcon className="shrink-0 text-muted group-data-disabled:text-disabled group-data-open:rotate-90" />
           <span className="truncate">{title}</span>
           {hint ? (
-            <span className="ml-auto truncate pl-3 text-xs font-normal text-muted">{hint}</span>
+            <span className="ml-auto truncate pl-3 text-xs font-normal text-muted group-data-disabled:text-disabled">
+              {hint}
+            </span>
           ) : null}
         </AccordionTrigger>
       </AccordionHeader>

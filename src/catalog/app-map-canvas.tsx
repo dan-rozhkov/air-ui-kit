@@ -38,6 +38,8 @@ const CELL = 24;
 const START_HEIGHT = 36;
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 1.6;
+/** The least zoom the map opens at and shows a selected screen at: labels stay readable. */
+const READABLE_ZOOM = 0.9;
 
 /** Classes of an area, written out so Tailwind finds them: the chart series colours. */
 export const AREA_TONE: Record<AppMapTone, { dot: string; fill: string; stroke: string }> = {
@@ -315,13 +317,14 @@ export function AppMapCanvas({
   const [view, setView] = useState<View | null>(null);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ x: number; y: number; view: View; moved: boolean } | null>(null);
-  // Set once the user moves or zooms the map; until then it refits when the canvas resizes.
-  const touched = useRef(false);
+  // What the view shows, framed again when the canvas resizes: a screen or the whole map.
+  // Nothing once the user moves or zooms the map.
+  const framing = useRef<{ id: string } | "fit" | null>({ id: selectedId ?? map.entry });
   // Only fitting and centring a selected screen glide: direct input follows the pointer at once,
   // in step with the dot grid and the line widths, which are not animated.
   const [animate, setAnimate] = useState(false);
   const moved = useCallback(() => {
-    touched.current = true;
+    framing.current = null;
     setAnimate(false);
   }, []);
 
@@ -386,26 +389,42 @@ export function AppMapCanvas({
     });
   }, [size, width, height, rightInset, topInset, graph]);
 
-  useEffect(() => {
-    if (!touched.current) fit();
-  }, [fit]);
+  /** The map around a screen at a readable zoom, without empty room past the map's edges. */
+  const around = useCallback(
+    (id: string, k: number): View | null => {
+      const box = graph?.boxes.get(id);
+      if (!box || size.width === 0) return null;
+      const free = { width: size.width - rightInset, height: size.height - topInset };
+      const place = (centre: number, room: number, length: number) =>
+        length <= room
+          ? (room - length) / 2
+          : Math.min(0, Math.max(room - length, room / 2 - centre));
+      return {
+        k,
+        x: place((box.x + node.width / 2) * k, free.width, width * k),
+        y:
+          topInset +
+          place((box.y + node.height / 2 - LABEL_HEIGHT / 2) * k, free.height, height * k),
+      };
+    },
+    [graph, size, rightInset, topInset, width, height, node],
+  );
 
-  // Bring a newly selected screen into the free part of the canvas, once per selection: a
-  // resize afterwards keeps the user's pan and zoom. Adjusted during render, as React advises
-  // for state that follows a prop.
-  const [centred, setCentred] = useState<string | null>(null);
-  if (selectedId === null && centred !== null) setCentred(null);
-  const selectedBox = selectedId ? graph?.boxes.get(selectedId) : undefined;
-  if (selectedId !== null && selectedId !== centred && selectedBox && size.width > 0) {
-    setCentred(selectedId);
-    setAnimate(true);
-    const k = Math.max(view?.k ?? 1, 0.6);
-    setView({
-      k,
-      x: (size.width - rightInset) / 2 - (selectedBox.x + node.width / 2) * k,
-      y: size.height / 2 - (selectedBox.y + node.height / 2 - LABEL_HEIGHT / 2) * k,
-    });
-  }
+  // The whole map at once would shrink its labels to a few pixels, so it opens on the screen
+  // selected first, or on the entry; Fit the map shows the rest. A newly selected screen is
+  // framed the same way.
+  const lastSelected = useRef(selectedId);
+  useEffect(() => {
+    if (selectedId !== null && selectedId !== lastSelected.current)
+      framing.current = { id: selectedId };
+    lastSelected.current = selectedId;
+    const target = framing.current;
+    if (target === "fit") fit();
+    else if (target !== null) {
+      setAnimate(true);
+      setView((current) => around(target.id, Math.max(current?.k ?? 0, READABLE_ZOOM)) ?? current);
+    }
+  }, [selectedId, fit, around]);
 
   const zoomAt = useCallback(
     (factor: number, px: number, py: number) => {
@@ -464,7 +483,7 @@ export function AppMapCanvas({
   };
 
   const refit = () => {
-    touched.current = false;
+    framing.current = "fit";
     fit();
   };
 
@@ -604,26 +623,28 @@ export function AppMapCanvas({
                 key={edge.key}
                 className={cn(
                   "transition-colors",
-                  active ? "fill-accent stroke-accent" : "fill-muted/60 stroke-muted/40",
+                  active ? "fill-focus stroke-focus" : "fill-muted stroke-muted/80",
                 )}
               >
-                <path
-                  d={edge.d}
-                  className="fill-none"
-                  strokeWidth={active ? 2 : 1.25}
-                  vectorEffect="non-scaling-stroke"
-                />
-                <circle cx={edge.start.x} cy={edge.start.y} r={3.5} className="stroke-none" />
-                <circle cx={edge.end.x} cy={edge.end.y} r={3.5} className="stroke-none" />
+                {/* Lines keep their width on screen, or they fade when the whole map shows. */}
+                <path d={edge.d} className="fill-none" strokeWidth={(active ? 2 : 1.5) / v.k} />
+                {[edge.start, edge.end].map((at, i) => (
+                  <circle
+                    key={i}
+                    cx={at.x}
+                    cy={at.y}
+                    r={Math.min(3 / v.k, 5)}
+                    className="stroke-none"
+                  />
+                ))}
               </g>
             );
           })}
           {entryBox && (
             <path
               d={`M${entryBox.x - START_SPACE / 2} ${entryBox.y + node.height / 2}H${entryBox.x}`}
-              className="fill-none stroke-muted/40"
-              strokeWidth={1.25}
-              vectorEffect="non-scaling-stroke"
+              className="fill-none stroke-muted/80"
+              strokeWidth={1.5 / v.k}
             />
           )}
         </svg>
@@ -653,7 +674,10 @@ export function AppMapCanvas({
                 aria-pressed={selected}
                 aria-label={`${screen.name}, ${area}${screen.bugs.length ? `, ${screen.bugs.length} ${screen.bugs.length === 1 ? "bug" : "bugs"}` : ""}`}
                 onClick={() => onSelect(screen.id)}
-                onFocus={() => reveal(screen.id)}
+                // A press focuses too, and a map that moves under it would lose the click.
+                onFocus={(event) => {
+                  if (event.currentTarget.matches(":focus-visible")) reveal(screen.id);
+                }}
                 className="group absolute flex flex-col items-center outline-none"
                 style={{ left: box.x, top: box.y - LABEL_HEIGHT, width: node.width }}
               >
@@ -671,7 +695,7 @@ export function AppMapCanvas({
                     "relative block w-full overflow-hidden border border-separator bg-card shadow-sm transition-shadow motion-reduce:transition-none",
                     map.platform === "ios" ? "rounded-xl" : "rounded-lg",
                     "group-hover:shadow-md group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-focus group-focus-visible:outline-solid",
-                    selected && "ring-2 ring-accent ring-offset-2 ring-offset-panel",
+                    selected && "ring-2 ring-focus ring-offset-2 ring-offset-panel",
                   )}
                   style={{ height: node.height }}
                 >

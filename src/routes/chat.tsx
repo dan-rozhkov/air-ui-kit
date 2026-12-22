@@ -3,10 +3,16 @@ import { ScreenLink, ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { AirRail, type SideTool, SideToolbar } from "@/catalog/air-shell";
 import { changedFiles, diffs } from "@/catalog/changes";
-import { ChangesPanel } from "@/catalog/changes-panel";
+import { ChangesPanel, Counts } from "@/catalog/changes-panel";
 import { projectFiles } from "@/catalog/project";
-import { ExpandButton, type PanelWidth } from "@/catalog/work";
-import { ClaudeLogo, CodexLogo, GeminiLogo, JunieLogo } from "@/ui/agent-icons";
+import {
+  claudeModels,
+  permissionModes,
+  roundingTotals as totals,
+  shopApiTasks,
+} from "@/catalog/session";
+import { PanelHeader, type PanelWidth } from "@/catalog/work";
+import { ClaudeLogo } from "@/ui/agent-icons";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { cn, focusRing } from "@/ui/cn";
@@ -35,7 +41,8 @@ import { Input } from "@/ui/input";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/ui/menu";
 import { PermissionRequest } from "@/ui/permission";
 import { PromptInput, PromptMessage, type PromptTrigger } from "@/ui/prompt";
-import { type Task, TaskList, type TaskStatus } from "@/ui/task-list";
+import { TaskList, type TaskStatus } from "@/ui/task-list";
+import { StatusIcon } from "@/ui/status-icon";
 import { Terminal } from "@/ui/terminal";
 import { Timeline, TimelineItem } from "@/ui/timeline";
 import { Toolbar, ToolbarButton } from "@/ui/toolbar";
@@ -100,11 +107,6 @@ const detektRun = [
   `${E}[1;32mBUILD SUCCESSFUL${E}[0m in 9s`,
 ];
 
-const totals = changedFiles.reduce(
-  (sum, f) => ({ added: sum.added + f.added, removed: sum.removed + f.removed }),
-  { added: 0, removed: 0 },
-);
-
 /** Session phases of the task in this mockup. */
 type Phase = "waiting" | "running" | "done" | "thinking" | "stopped";
 
@@ -135,14 +137,8 @@ function Spinner({ className }: { className?: string }) {
   );
 }
 
-/** Added and removed line counts, in the diff colours. */
-function Counts({ added, removed }: { added: number; removed: number }) {
-  return (
-    <span className="flex shrink-0 gap-1.5 font-mono text-xs tabular-nums">
-      <span className="text-diff-added">+{added}</span>
-      <span className="text-diff-removed">−{removed}</span>
-    </span>
-  );
+function StoppedMark() {
+  return <span aria-hidden="true" className="size-2 shrink-0 rounded-xs bg-muted" />;
 }
 
 /** Files are named after the last part of their path. */
@@ -197,7 +193,9 @@ function EditedFile({ path }: { path: string }) {
         )}
       >
         <FileIcon className="shrink-0 text-link" />
-        <span className="truncate">{nameOf(path)}</span>
+        <span title={path} className="truncate">
+          {nameOf(path)}
+        </span>
         <Counts {...stats} />
         <ChevronDownIcon className="ml-auto size-3.5 shrink-0 text-muted group-aria-expanded:rotate-180" />
       </button>
@@ -303,7 +301,7 @@ function AgentStatus({ phase }: { phase: Phase }) {
     ),
     stopped: (
       <>
-        <span aria-hidden="true" className="size-2 rounded-xs bg-muted" />
+        <StoppedMark />
         Stopped by you
       </>
     ),
@@ -317,62 +315,31 @@ function AgentStatus({ phase }: { phase: Phase }) {
 
 // ---------- Left: rail and task sidebar ----------
 
-const otherTasks: Task[] = [
-  {
-    value: "orders",
-    title: "Paginate the orders endpoint",
-    status: "done",
-    icon: <CodexLogo />,
-    meta: "Review required · +128 −14",
-  },
-  {
-    value: "ktor",
-    title: "Upgrade Ktor to 3.2",
-    status: "running",
-    icon: <JunieLogo />,
-    meta: "air/upgrade-ktor · 12 min",
-  },
-  {
-    value: "docs",
-    title: "Document the cart API",
-    status: "suspended",
-    icon: <GeminiLogo />,
-    meta: "Resume or add a follow-up",
-  },
-];
-
-function TasksSidebar({ phase }: { phase: Phase }) {
+function TasksSidebar({ phase, className }: { phase: Phase; className?: string }) {
   const [selected, setSelected] = useState("rounding");
-  const tasks: Task[] = [
-    {
-      value: "rounding",
-      title: "Fix discount rounding",
-      status: taskStatus[phase],
-      icon: <ClaudeLogo />,
-      meta: `air/fix-discount-rounding · +${totals.added} −${totals.removed}`,
-    },
-    ...otherTasks,
-  ];
   return (
     <aside
       aria-label="Tasks"
-      className="flex w-[300px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
+      className={cn(
+        "flex w-[300px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel",
+        className,
+      )}
     >
-      <header className="grid gap-1 px-pad pt-3 pb-2">
-        <h2 className="text-sm font-semibold">Tasks</h2>
+      <PanelHeader title="Tasks" />
+      <div className="grid px-pad pb-2">
         <Button
           variant="ghost"
           render={<ScreenLink to="/new-task" />}
           className="-mx-2.5 justify-start gap-2 border-0 px-2.5"
         >
           <PlusIcon />
-          New Task
+          New task
         </Button>
-      </header>
+      </div>
       <div className="mx-pad border-t border-separator" />
       <div className="flex items-center gap-1 px-pad pt-2">
         <Button variant="ghost" className="-ml-2.5 min-w-0 gap-1 border-0 px-2.5">
-          All Tasks
+          All tasks
           <ChevronDownIcon className="size-3.5 text-muted" />
         </Button>
         <Toolbar aria-label="Task list" className="ml-auto -mr-1.5">
@@ -394,7 +361,7 @@ function TasksSidebar({ phase }: { phase: Phase }) {
       </p>
       <TaskList
         aria-label="acme/shop-api tasks"
-        tasks={tasks}
+        tasks={shopApiTasks(taskStatus[phase])}
         value={selected}
         onValueChange={setSelected}
         className="min-h-0 overflow-auto px-inset pb-2"
@@ -405,31 +372,48 @@ function TasksSidebar({ phase }: { phase: Phase }) {
 
 // ---------- Middle: task header and chat ----------
 
+/** Where the task stands: a spinner only while the agent works, not while it waits for you. */
+function PhaseMark({ phase }: { phase: Phase }) {
+  const marks: Record<Phase, { icon: ReactNode; label: string }> = {
+    waiting: { icon: <StatusIcon status="needs" />, label: "Needs you" },
+    running: { icon: <Spinner className="text-fg" />, label: "Running" },
+    thinking: { icon: <Spinner className="text-fg" />, label: "Running" },
+    done: { icon: <CheckIcon className="shrink-0 text-success" />, label: "Done" },
+    stopped: { icon: <StoppedMark />, label: "Stopped" },
+  };
+  const { icon, label } = marks[phase];
+  return (
+    <>
+      {icon}
+      <span className="sr-only">{label}:</span>
+    </>
+  );
+}
+
 /** The chat panel's top line: where the task runs, its status and title, Create PR. */
 function TaskHeader({ phase }: { phase: Phase }) {
   return (
-    <header className="flex h-11 shrink-0 items-center gap-2 border-b border-separator pr-1.5 pl-pad text-sm">
-      <span className="text-muted">shop-api</span>
+    // As tall as the panel headers beside it. The divider is a shadow, so it takes no room
+    // and the three titles stay on one line.
+    <header className="flex h-10 shrink-0 items-center gap-2 pr-1.5 pl-pad text-sm shadow-[inset_0_-1px_var(--separator)]">
+      <span className="shrink-0 text-muted">shop-api</span>
       <span className="flex min-w-0 items-center gap-1 text-muted">
         <BranchIcon className="shrink-0" />
-        <span className="truncate">air/fix-discount-rounding</span>
+        <span title="air/fix-discount-rounding" className="truncate">
+          air/fix-discount-rounding
+        </span>
       </span>
       <span aria-hidden="true" className="text-muted">
         /
       </span>
       <span className="flex min-w-0 items-center gap-1.5">
-        {phase === "done" ? (
-          <>
-            <CheckIcon className="shrink-0 text-success" />
-            <span className="sr-only">Done:</span>
-          </>
-        ) : (
-          <Spinner className="text-fg" />
-        )}
-        <h2 className="truncate font-medium">Fix discount rounding</h2>
+        <PhaseMark phase={phase} />
+        <h2 title="Fix discount rounding" className="truncate font-medium">
+          Fix discount rounding
+        </h2>
       </span>
       <Tooltip content="Runs in the cloud">
-        <span className="flex text-muted">
+        <span className="flex shrink-0 text-muted">
           <CloudIcon />
           <span className="sr-only">Cloud task</span>
         </span>
@@ -456,19 +440,18 @@ function PickerButton({ label, children }: { label: string; children: ReactNode 
 }
 
 function SessionControls() {
-  const [model, setModel] = useState("Opus 5.5");
-  const [mode, setMode] = useState("Ask Permission");
+  const [model, setModel] = useState<string>(claudeModels[0]);
+  const [mode, setMode] = useState<string>("Ask Permission");
   return (
     <>
       <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-separator" />
       <Menu>
-        <PickerButton label={`Agent: Claude Agent, model: ${model}`}>
+        <PickerButton label={`Claude ${model}, agent and model`}>
           <ClaudeLogo className="size-3.5" />
-          Claude Agent
-          <span className="text-disabled">{model}</span>
+          Claude {model}
         </PickerButton>
         <MenuContent>
-          {["Opus 5.5", "Sonnet 5", "Haiku 5"].map((m) => (
+          {claudeModels.map((m) => (
             <MenuItem key={m} value={m} selected={m === model} onSelect={() => setModel(m)}>
               {m}
             </MenuItem>
@@ -478,7 +461,7 @@ function SessionControls() {
       <Menu>
         <PickerButton label={`Permission mode: ${mode}`}>{mode}</PickerButton>
         <MenuContent>
-          {["Plan", "Ask Permission", "Auto-Edit", "Full Access"].map((m) => (
+          {permissionModes.map((m) => (
             <MenuItem key={m} value={m} selected={m === mode} onSelect={() => setMode(m)}>
               {m}
             </MenuItem>
@@ -559,7 +542,10 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
     >
       <TaskHeader phase={phase} />
       <div ref={scroller} className="min-h-0 flex-1 overflow-auto">
-        <ol aria-label="Messages" className="mx-auto grid max-w-[680px] gap-4 px-pad pt-5 pb-4">
+        <ol
+          aria-label="Messages"
+          className="mx-auto grid max-w-[680px] grid-cols-[minmax(0,1fr)] gap-4 px-pad pt-5 pb-4"
+        >
           <li className="flex justify-end">
             <PromptMessage triggers={triggers} className="max-w-[80%]">
               {
@@ -568,7 +554,7 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
             </PromptMessage>
           </li>
 
-          <li className="grid gap-3 text-sm leading-relaxed">
+          <li className="grid grid-cols-[minmax(0,1fr)] gap-3 text-sm leading-relaxed">
             <Processed
               steps={
                 <>
@@ -576,7 +562,7 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
                     status="complete"
                     icon={<FileIcon />}
                     title="Read Discount.kt"
-                    time="0.1 s"
+                    time="0.1s"
                   />
                   <TimelineItem
                     status="complete"
@@ -586,7 +572,7 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
                         Searched <C>Discount(</C> in src
                       </>
                     }
-                    time="0.3 s"
+                    time="0.3s"
                   >
                     7 matches in 4 files
                   </TimelineItem>
@@ -594,13 +580,13 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
                     status="complete"
                     icon={<FileIcon />}
                     title="Read CheckoutService.kt"
-                    time="0.1 s"
+                    time="0.1s"
                   />
                   <TimelineItem
                     status="complete"
                     icon={<FileIcon />}
                     title="Read CartServiceTest.kt"
-                    time="0.1 s"
+                    time="0.1s"
                   />
                 </>
               }
@@ -620,7 +606,7 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
             <Plan phase={phase} />
           </li>
 
-          <li className="grid gap-3 text-sm leading-relaxed">
+          <li className="grid grid-cols-[minmax(0,1fr)] gap-3 text-sm leading-relaxed">
             <Processed
               steps={
                 <>
@@ -628,19 +614,19 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
                     status="complete"
                     icon={<FileIcon />}
                     title="Edited Discount.kt"
-                    time="0.4 s"
+                    time="0.4s"
                   />
                   <TimelineItem
                     status="complete"
                     icon={<FileIcon />}
                     title="Created DiscountTest.kt"
-                    time="0.2 s"
+                    time="0.2s"
                   />
                   <TimelineItem
                     status="complete"
                     icon={<FileIcon />}
                     title="Edited build.gradle.kts"
-                    time="0.1 s"
+                    time="0.1s"
                   />
                 </>
               }
@@ -654,7 +640,7 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
             <RanCommand
               command={`./gradlew test --tests "shop.cart.*"`}
               lines={testRun}
-              time="14 s"
+              time="14s"
               defaultOpen
             />
             <p className="text-pretty">
@@ -663,9 +649,9 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
             </p>
           </li>
 
-          <li className="grid gap-3 text-sm leading-relaxed">
+          <li className="grid grid-cols-[minmax(0,1fr)] gap-3 text-sm leading-relaxed">
             <PermissionRequest
-              agent="Claude Agent"
+              agent="Claude"
               agentIcon={<ClaudeLogo />}
               title="run a command"
               detail="./gradlew detekt"
@@ -675,7 +661,7 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
             />
             {finished && phase !== "stopped" ? (
               <>
-                <RanCommand command="./gradlew detekt" lines={detektRun} time="9 s" />
+                <RanCommand command="./gradlew detekt" lines={detektRun} time="9s" />
                 <p className="text-pretty">
                   Done. <C>Discount</C> now rounds half up to cents once, a 0% discount has no
                   label, and <C>DiscountTest</C> covers both. Tests and detekt pass.
@@ -695,7 +681,7 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
                         to="/code-review"
                         className={cn("ml-auto rounded-sm text-link hover:underline", focusRing)}
                       >
-                        Review Code
+                        Review code
                       </ScreenLink>
                     </p>
                     <ul className="grid gap-0.5">
@@ -722,7 +708,7 @@ function Chat({ phase, onPhase }: { phase: Phase; onPhase: (phase: Phase) => voi
           ))}
         </ol>
       </div>
-      <div className="mx-auto grid w-full max-w-[680px] gap-1.5 px-pad pb-4">
+      <div className="mx-auto grid w-full max-w-[680px] grid-cols-[minmax(0,1fr)] gap-1.5 px-pad pb-4">
         <AgentStatus phase={phase} />
         <PromptInput
           aria-label="Follow-up"
@@ -756,8 +742,8 @@ const toolList: SideTool<ToolName>[] = [
 ];
 
 const commits = [
-  { title: "Round discounts half up to cents", meta: "Claude Agent · 2 min ago" },
-  { title: "Add DiscountTest", meta: "Claude Agent · 3 min ago" },
+  { title: "Round discounts half up to cents", meta: "Claude · 2m ago" },
+  { title: "Add DiscountTest", meta: "Claude · 3m ago" },
   { title: "Merge pull request #212 from acme/orders-page", meta: "Jonas Lindqvist · Nov 28" },
 ];
 
@@ -773,7 +759,7 @@ function ChangesTool() {
             id: "half-even",
             line: "new:21",
             body: "Checkout uses HALF_EVEN. Should we match it?",
-            meta: "Mira Holm · Line 21 · 5 min ago",
+            meta: "Mira Holm · Line 21 · 5m ago",
           },
         ],
       }}
@@ -791,17 +777,17 @@ function ToolPanel({ tool, width }: { tool: ToolName; width: PanelWidth }) {
         width.expanded && "w-auto min-w-0 flex-1",
       )}
     >
-      <header className="flex h-10 shrink-0 items-center gap-2 pr-1.5 pl-pad">
-        <h2 className="text-sm font-semibold">{label}</h2>
-        <Toolbar aria-label={`${label} actions`} className="ml-auto">
-          <ExpandButton {...width} />
+      <PanelHeader
+        title={label}
+        width={width}
+        actions={
           <Tooltip content="More">
             <ToolbarButton aria-label="More">
               <MoreIcon />
             </ToolbarButton>
           </Tooltip>
-        </Toolbar>
-      </header>
+        }
+      />
       {tool === "changes" ? <ChangesTool /> : null}
       {tool === "files" ? (
         <Tree
@@ -826,7 +812,9 @@ function ToolPanel({ tool, width }: { tool: ToolName; width: PanelWidth }) {
         <ul aria-label="Commits" className="grid gap-px px-1.5">
           {commits.map((c) => (
             <li key={c.title} className="grid rounded-md px-2.5 py-1.5 hover:bg-hover">
-              <span className="truncate text-sm">{c.title}</span>
+              <span title={c.title} className="truncate text-sm">
+                {c.title}
+              </span>
               <span className="text-xs text-muted">{c.meta}</span>
             </li>
           ))}
@@ -864,7 +852,8 @@ function ChatPage() {
       <AirRail active="tasks" />
       {/* Kept mounted while the tools fill the window, so the chat keeps its follow-ups. */}
       <div className={wide ? "hidden" : "contents"}>
-        <TasksSidebar phase={phase} />
+        {/* On a narrow window the open tools leave no room for the task list, so it goes first. */}
+        <TasksSidebar phase={phase} className={tools ? "max-[1400px]:hidden" : undefined} />
         <Chat phase={phase} onPhase={setPhase} />
       </div>
       {tools ? <ToolPanel tool={tool} width={{ expanded, onExpandedChange: setExpanded }} /> : null}

@@ -19,6 +19,8 @@ export const themeColors = [
   "on-accent",
   "accent",
   "accent-hover",
+  "danger",
+  "danger-hover",
   "focus",
   "selection",
   "selection-inactive",
@@ -98,6 +100,7 @@ export const themeColors = [
   "chart-4",
   "chart-5",
   "chart-grid",
+  "status-needs",
   "status-progress",
   "status-review",
 ];

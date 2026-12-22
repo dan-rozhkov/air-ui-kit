@@ -29,7 +29,7 @@ export type StepStatus = TimelineStatus | "failed";
 
 type TimelineItemProps = {
   title: ReactNode;
-  /** Shown on the right, like "12 s" or "14:02". */
+  /** Shown on the right, like "12s" or "14:02". */
   time?: ReactNode;
   dateTime?: string;
   status?: StepStatus;

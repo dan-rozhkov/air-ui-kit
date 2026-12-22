@@ -50,7 +50,8 @@ export function Progress({
             fill,
             "data-indeterminate:absolute data-indeterminate:inset-y-0 data-indeterminate:w-1/3 data-indeterminate:animate-[progress-slide_1.4s_ease-in-out_infinite]",
             "data-indeterminate:bg-linear-to-r data-indeterminate:from-(--blue-9) data-indeterminate:to-(--blue-5)",
-            "motion-reduce:data-indeterminate:w-full motion-reduce:data-indeterminate:animate-none motion-reduce:data-indeterminate:opacity-60",
+            // Without motion the segment rests mid-track, so it reads neither as 33% nor as done.
+            "motion-reduce:data-indeterminate:left-1/3 motion-reduce:data-indeterminate:animate-none",
           )}
         />
       </ProgressTrack>

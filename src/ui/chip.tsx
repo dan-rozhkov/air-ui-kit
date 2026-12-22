@@ -45,7 +45,7 @@ export function Chip({
           aria-label={removeLabel ?? `Remove ${typeof children === "string" ? children : ""}`}
           onClick={onRemove}
           className={cn(
-            "-ml-0.5 grid size-[calc(var(--spacing-control)-12px)] place-items-center rounded-sm text-muted hover:bg-pressed hover:text-fg [&_svg]:size-3",
+            "relative -ml-0.5 grid size-[calc(var(--spacing-control)-12px)] place-items-center rounded-sm after:absolute after:-inset-1 text-muted hover:bg-pressed hover:text-fg [&_svg]:size-3",
             focusRing,
           )}
         >

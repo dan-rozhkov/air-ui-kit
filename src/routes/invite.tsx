@@ -30,7 +30,7 @@ function InvitePage() {
           />
         </Field>
       </Section>
-      <Section title="Invite Members dialog">
+      <Section title="Invite members dialog">
         <div className="grid gap-2">
           <Dialog
             onOpenChange={(open, details) => {
@@ -40,9 +40,9 @@ function InvitePage() {
                 );
             }}
           >
-            <DialogTrigger render={<Button variant="primary" />}>Invite Members…</DialogTrigger>
+            <DialogTrigger render={<Button variant="primary" />}>Invite members…</DialogTrigger>
             <DialogContent
-              title="Invite Members to shop-api"
+              title="Invite members to shop-api"
               footer={
                 <>
                   <DialogClose>Cancel</DialogClose>

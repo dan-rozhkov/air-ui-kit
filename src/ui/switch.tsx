@@ -15,7 +15,9 @@ export function Switch({ children, description, className, ...props }: SwitchPro
     <SdkSwitch
       className={cn(
         "relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-border",
-        "data-checked:bg-accent data-disabled:opacity-40",
+        "data-checked:bg-focus data-disabled:opacity-40",
+        // The press area is 24px tall, the track stays 16px.
+        "after:absolute after:-inset-y-1 after:inset-x-0",
         focusRing,
       )}
       {...props}

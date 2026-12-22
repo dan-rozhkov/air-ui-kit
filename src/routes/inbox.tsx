@@ -3,7 +3,16 @@ import { ScreenLink, ScreenPage } from "@/catalog/screen";
 import { type ReactNode, useState } from "react";
 import { type AgentName, AgentMark } from "@/catalog/agents";
 import { AirRail, currentUser, SideToolbar } from "@/catalog/air-shell";
-import { AskCard, HeaderDivider, type PanelWidth, Property, TaskBar } from "@/catalog/work";
+import { roundingAsk } from "@/catalog/schedule";
+import {
+  type AskState,
+  AskCard,
+  HeaderDivider,
+  newAsk,
+  type PanelWidth,
+  Property,
+  TaskBar,
+} from "@/catalog/work";
 import { Avatar } from "@/ui/avatar";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
@@ -27,7 +36,8 @@ import {
 import { PromptInput } from "@/ui/prompt";
 import { SegmentedControl } from "@/ui/segmented";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/ui/tabs";
-import { StatusIcon, type WorkStatus } from "@/ui/status-icon";
+import { StatusIcon, statusLabels, type WorkStatus } from "@/ui/status-icon";
+import { Timeline, TimelineItem } from "@/ui/timeline";
 import { Toolbar, ToolbarButton } from "@/ui/toolbar";
 import { Tooltip } from "@/ui/tooltip";
 
@@ -50,10 +60,16 @@ function OwnerMark({ owner }: { owner: Owner }) {
   return <Avatar name={owner.kind === "you" ? me : owner.name} size="sm" />;
 }
 
+/** On a narrower list the due date stays and the other badges give way to the owner's text. */
+const secondary = "@max-[720px]/inbox:hidden";
+
 /** Agent run progress: one dot per step, filled up to the current one. */
 function StepDots({ done, total }: { done: number; total: number }) {
   return (
-    <span title={`Step ${done} of ${total}`} className="flex shrink-0 items-center gap-0.5">
+    <span
+      title={`Step ${done} of ${total}`}
+      className="flex shrink-0 items-center gap-0.5 @max-[180px]/owner:sr-only"
+    >
       <span className="sr-only">
         Step {done} of {total}
       </span>
@@ -76,7 +92,7 @@ function StepDots({ done, total }: { done: number; total: number }) {
 /** A linked thing (a repo PR, a factory): a neutral Badge with an icon. */
 function Chip({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <Badge className="[&_b]:text-fg [&_svg]:size-3">
+    <Badge className={cn("[&_b]:text-fg [&_svg]:size-3", secondary)}>
       {icon}
       {children}
     </Badge>
@@ -87,7 +103,7 @@ function Chip({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 function DocsChip({ docs }: { docs: string[] }) {
   const label = docs.length === 1 ? docs[0] : `${docs.length} documents: ${docs.join(", ")}`;
   return (
-    <span title={docs.join(", ")} aria-label={label} className="flex">
+    <span title={docs.join(", ")} aria-label={label} className={cn("flex", secondary)}>
       <Badge className="[&_svg]:size-3">
         <DocumentIcon />
         {docs.length > 1 ? <span aria-hidden="true">{docs.length}</span> : null}
@@ -158,7 +174,7 @@ const baseGroups: Group[] = [
             <Chip icon={<PullRequestIcon />}>
               shop-api <b className="font-medium">#312</b>
             </Chip>
-            <DueChip tone="error">Today</DueChip>
+            <DueChip tone="warning">Today</DueChip>
           </>
         ),
       },
@@ -187,7 +203,7 @@ const baseGroups: Group[] = [
         end: (
           <>
             <DocsChip docs={["Migration notes"]} />
-            <DueChip tone="warning">3h</DueChip>
+            <DueChip tone="error">3h</DueChip>
           </>
         ),
       },
@@ -305,6 +321,74 @@ const baseGroups: Group[] = [
   { status: "done", label: "Done", count: 27, open: false, rows: [] },
 ];
 
+/** The Following scope: tasks others hold that you keep an eye on. */
+const followingGroups: Group[] = [
+  {
+    status: "review",
+    label: "For review",
+    count: 1,
+    open: true,
+    rows: [
+      {
+        id: "orders",
+        title: "Paginate the orders endpoint",
+        owner: { kind: "agent", name: "Codex" },
+        ownerLabel: "",
+        action: "Codex",
+        note: "for Jonas Lindqvist",
+        end: (
+          <Chip icon={<PullRequestIcon />}>
+            shop-api <b className="font-medium">#305</b>
+          </Chip>
+        ),
+      },
+    ],
+  },
+  {
+    status: "progress",
+    label: "In progress",
+    count: 2,
+    open: true,
+    rows: [
+      {
+        id: "dark-checkout",
+        title: "Add a dark theme to checkout",
+        owner: { kind: "agent", name: "Claude" },
+        ownerLabel: "",
+        action: "Claude",
+        note: "for Mira Holm",
+        steps: { done: 2, total: 4 },
+        end: <Chip icon={<BranchIcon />}>air/dark-checkout</Chip>,
+      },
+      {
+        id: "refunds",
+        title: "Check refund edge cases",
+        owner: { kind: "person", name: "Mira Holm" },
+        ownerLabel: "",
+        action: "Mira Holm",
+        end: <DocsChip docs={["Refund cases"]} />,
+      },
+    ],
+  },
+  {
+    status: "queued",
+    label: "Queued",
+    count: 1,
+    open: true,
+    rows: [
+      {
+        id: "gradle",
+        title: "Migrate the build to Gradle 9",
+        owner: { kind: "agent", name: "Junie" },
+        ownerLabel: "",
+        action: "Junie",
+        note: "Starts Tue 10:00 AM",
+      },
+    ],
+  },
+  { status: "done", label: "Done", count: 9, open: false, rows: [] },
+];
+
 /**
  * The inbox after you answer Claude's rounding question: the task leaves Needs you and
  * Claude picks it up again, one step further on.
@@ -352,10 +436,12 @@ function InboxRow({
   selected: boolean;
   onSelect: () => void;
 }) {
+  // Your rows say what to do, the others when the work goes on.
+  const detail = row.ownerLabel ? row.action : row.note;
   return (
     <li
       className={cn(
-        "overflow-hidden",
+        "col-span-full grid grid-cols-subgrid overflow-hidden",
         row.motion === "in" && "animate-[inbox-row-in_420ms_cubic-bezier(.2,.7,.2,1)_both]",
         row.motion === "out" && "animate-[inbox-row-out_320ms_cubic-bezier(.4,0,.6,1)_both]",
       )}
@@ -365,28 +451,30 @@ function InboxRow({
         aria-current={selected || undefined}
         onClick={onSelect}
         className={cn(
-          "grid h-[calc(var(--ui-control)+4px)] w-full grid-cols-[16px_minmax(0,232px)_minmax(0,1fr)_auto] items-center gap-x-3 rounded-md pr-3 pl-7 text-left text-sm",
+          "col-span-full grid h-[calc(var(--ui-control)+4px)] grid-cols-subgrid items-center rounded-md pr-3 text-left text-sm",
           "hover:bg-hover aria-current:bg-selection-inactive",
           focusRing,
           "focus-visible:-outline-offset-2",
         )}
       >
-        <StatusIcon status={status} />
-        <span className="truncate">{row.title}</span>
-        <span className="flex min-w-0 items-center gap-2">
+        <StatusIcon status={status} className="justify-self-end" />
+        <span title={row.title} className="truncate">
+          {row.title}
+        </span>
+        {/* The name always shows whole. Short of room the text after it goes first, while a few
+            words of it would still fit, then the step dots. */}
+        <span className="@container/owner relative flex min-w-0 items-center gap-2 overflow-hidden">
           <OwnerMark owner={row.owner} />
-          {row.ownerLabel ? <b className="shrink-0 font-medium">{row.ownerLabel}</b> : null}
-          {row.action ? (
-            <span
-              className={cn(
-                "min-w-0 truncate",
-                row.ownerLabel ? "text-muted" : "shrink-0 text-fg/80",
-              )}
-            >
-              {row.action}
+          {row.ownerLabel ? (
+            <b className="shrink-0 font-medium">{row.ownerLabel}</b>
+          ) : (
+            <span className="shrink-0 text-fg/80">{row.action}</span>
+          )}
+          {detail ? (
+            <span title={detail} className="truncate text-muted @max-[240px]/owner:sr-only">
+              {detail}
             </span>
           ) : null}
-          {row.note ? <span className="truncate text-muted">{row.note}</span> : null}
           {row.steps ? <StepDots {...row.steps} /> : null}
         </span>
         <span className="flex items-center justify-end gap-1.5">{row.end}</span>
@@ -397,35 +485,39 @@ function InboxRow({
 
 function InboxGroup({
   group,
+  open,
+  onOpenChange,
   selected,
   onSelect,
 }: {
   group: Group;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   selected: string;
   onSelect: (id: string) => void;
 }) {
-  const [open, setOpen] = useState(group.open);
   const listId = `inbox-${group.status}`;
   return (
-    <li>
+    <li className="col-span-full grid grid-cols-subgrid">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={group.rows.length ? listId : undefined}
-        onClick={() => setOpen(!open)}
+        onClick={() => onOpenChange(!open)}
         className={cn(
-          "group flex h-[calc(var(--ui-control)+4px)] w-full items-center gap-2 rounded-md px-1.5 text-left text-sm hover:bg-hover",
+          "group col-span-full flex h-[calc(var(--ui-control)+4px)] items-center gap-2 rounded-md px-1.5 text-left text-sm hover:bg-hover",
           focusRing,
           "focus-visible:-outline-offset-2",
         )}
       >
         <ChevronRightIcon className="size-3.5 shrink-0 text-muted group-aria-expanded:rotate-90" />
-        <StatusIcon status={group.status} />
+        {/* 12px to the label, as in the rows, so it starts where their titles do. */}
+        <StatusIcon status={group.status} className="mr-1" />
         <span className="font-medium">{group.label}</span>
         <span className="text-muted">{group.count}</span>
       </button>
       {open && group.rows.length ? (
-        <ul id={listId} aria-label={group.label}>
+        <ul id={listId} aria-label={group.label} className="col-span-full grid grid-cols-subgrid">
           {group.rows.map((row) => (
             <InboxRow
               key={`${group.status}:${row.id}`}
@@ -442,32 +534,39 @@ function InboxGroup({
 }
 
 function InboxPanel({ answer }: { answer: "open" | "moving" | "moved" }) {
-  const groups = groupsFor(answer);
-  const waiting = groups.find((g) => g.status === "needs")?.count ?? 0;
   const [scope, setScope] = useState("mine");
+  const groups = scope === "mine" ? groupsFor(answer) : followingGroups;
+  // My work counts what waits for you, Following the tasks still open.
+  const counted = groups.filter((g) =>
+    scope === "mine" ? g.status === "needs" : g.status !== "done",
+  );
+  const count = counted.reduce((sum, g) => sum + g.count, 0);
   const [selected, setSelected] = useState("rounding");
+  // The groups you opened or closed, by scope and status, so a scope comes back as you left it.
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
   return (
     <section
       aria-label="Inbox"
-      className="flex min-w-0 flex-1 flex-col overflow-x-auto overflow-y-hidden rounded-lg border border-separator bg-panel"
+      className="@container/inbox flex min-w-0 flex-1 flex-col overflow-x-auto overflow-y-hidden rounded-lg border border-separator bg-panel"
     >
       <header className="flex items-center gap-2 px-2 pt-3 pb-2">
         <Button variant="ghost" className="min-w-0 gap-2 border-0 px-1.5">
           <InboxIcon className="text-muted" />
-          Inbox <span className="text-muted">{waiting}</span>
+          Inbox <span className="text-muted">{count}</span>
         </Button>
         <HeaderDivider />
         <SegmentedControl
           aria-label="Scope"
+          className="shrink-0 whitespace-nowrap"
           value={scope}
           onValueChange={setScope}
           options={[
-            { value: "mine", label: "My Work" },
+            { value: "mine", label: "My work" },
             {
               value: "following",
               label: (
                 <>
-                  <BulbIcon className="size-3.5" />
+                  <BulbIcon className="size-3.5 @max-[560px]/inbox:hidden" />
                   Following
                 </>
               ),
@@ -493,33 +592,61 @@ function InboxPanel({ answer }: { answer: "open" | "moving" | "moved" }) {
         </Toolbar>
         <Button render={<ScreenLink to="/new-task" />}>New task</Button>
       </header>
-      <ul aria-label="Tasks" className="min-h-0 flex-1 overflow-auto px-2 pb-2">
-        {groups.map((group) => (
-          <InboxGroup key={group.status} group={group} selected={selected} onSelect={setSelected} />
-        ))}
-      </ul>
+      {/* All rows share these columns: the title takes the width it needs, then the owner. */}
+      <div className="min-h-0 flex-1 overflow-auto px-2 pb-2">
+        <ul
+          aria-label="Tasks"
+          className="grid grid-cols-[44px_minmax(10rem,max-content)_minmax(6.5rem,1fr)_auto] gap-x-3"
+        >
+          {groups.map((group) => {
+            const key = `${scope}:${group.status}`;
+            return (
+              <InboxGroup
+                key={key}
+                group={group}
+                open={toggled[key] ?? group.open}
+                onOpenChange={(open) => setToggled((all) => ({ ...all, [key]: open }))}
+                selected={selected}
+                onSelect={setSelected}
+              />
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
 }
 
 // ---------- Task details ----------
 
-const answers = [
-  "Once, on the order total",
-  "On each line item, as today",
-  "Follow the payment provider's rule",
-];
+/** What the task has made so far, and what is still to come. */
+function outcomesFor(answered: boolean): { title: string; icon: ReactNode; status: Status }[] {
+  return [
+    { title: "Discount.kt notes", icon: <DocumentIcon />, status: "done" },
+    { title: "Test plan", icon: <DocumentIcon />, status: "done" },
+    {
+      title: "Rounding fix in Discount.kt",
+      icon: <FileIcon />,
+      status: answered ? "progress" : "needs",
+    },
+    { title: "Pull request shop-api #318", icon: <PullRequestIcon />, status: "todo" },
+  ];
+}
 
 function DetailsPanel({
+  ask,
+  onAskChange,
   onClose,
   onAnswer,
   width,
 }: {
+  ask: AskState;
+  onAskChange: (ask: AskState) => void;
   onClose: () => void;
   onAnswer: () => void;
   width: PanelWidth;
 }) {
-  const [answered, setAnswered] = useState(false);
+  const answered = ask.sent;
   return (
     <section
       aria-label="Task details"
@@ -539,7 +666,7 @@ function DetailsPanel({
         <h2 className="mt-2 text-lg font-semibold">Fix discount rounding at checkout</h2>
         <p className="mt-1 flex gap-3 text-xs text-muted">
           <span>Created Dec 1</span>
-          <span>Updated 25 min ago</span>
+          <span>Updated 25m ago</span>
         </p>
         <p className="mt-3 text-sm">
           Percentage discounts are rounded on every line item, so a three-item cart can come out a
@@ -588,24 +715,53 @@ function DetailsPanel({
           </TabsList>
           <TabsPanel value="asks" className="py-3 outline-none">
             <AskCard
-              agent="Claude"
+              {...roundingAsk}
               count="1 of 2"
-              question="Where should the percentage discount be rounded?"
-              answers={answers}
-              onSubmit={() => {
-                setAnswered(true);
-                onAnswer();
-              }}
+              state={ask}
+              onStateChange={onAskChange}
+              onSubmit={onAnswer}
             />
           </TabsPanel>
           <TabsPanel value="activity" className="py-3 text-sm text-muted">
-            Claude edited Discount.kt · 25 min ago
+            Claude edited Discount.kt · 25m ago
           </TabsPanel>
-          <TabsPanel value="outcomes" className="py-3 text-sm text-muted">
-            4 outcomes
+          <TabsPanel value="outcomes" className="py-3">
+            <ul aria-label="Outcomes" className="grid text-sm">
+              {outcomesFor(answered).map((outcome) => (
+                <li key={outcome.title} className="flex h-8 items-center gap-2">
+                  <span className="flex text-muted">{outcome.icon}</span>
+                  <span className="truncate">{outcome.title}</span>
+                  <span className="ml-auto flex shrink-0 items-center gap-1.5 text-xs text-muted">
+                    <StatusIcon status={outcome.status} />
+                    {statusLabels[outcome.status]}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </TabsPanel>
-          <TabsPanel value="workflow" className="py-3 text-sm text-muted">
-            Plan → Fix → Test → Review
+          <TabsPanel value="workflow" className="py-3 text-sm">
+            <Timeline aria-label="Workflow steps">
+              <TimelineItem status="complete" title="Read the cart code" />
+              <TimelineItem status="complete" title="Reproduce the cent-off total" />
+              {/* Waiting for you is not work in progress, so no spinner. */}
+              <TimelineItem
+                status={answered ? "complete" : undefined}
+                title="Pick the rounding rule"
+                time={
+                  answered ? undefined : (
+                    <span className="flex items-center gap-1.5">
+                      <StatusIcon status="needs" />
+                      Needs you
+                    </span>
+                  )
+                }
+              />
+              <TimelineItem
+                status={answered ? "current" : "upcoming"}
+                title="Fix Discount.kt and run the tests"
+              />
+              <TimelineItem status="upcoming" title="Review the pull request" />
+            </Timeline>
           </TabsPanel>
         </Tabs>
       </div>
@@ -637,6 +793,8 @@ function InboxPage() {
     setDetails(shown);
     if (!shown) setExpanded(false);
   };
+  // Kept here, so the draft and the sent answer outlast the Asks tab and the details panel.
+  const [ask, setAsk] = useState(newAsk);
   const [answer, setAnswer] = useState<"open" | "moving" | "moved">("open");
   return (
     <ScreenPage title="Inbox screen" testId="inbox-screen">
@@ -647,6 +805,8 @@ function InboxPage() {
       </div>
       {details ? (
         <DetailsPanel
+          ask={ask}
+          onAskChange={setAsk}
           width={{ expanded, onExpandedChange: setExpanded }}
           onClose={() => showDetails(false)}
           onAnswer={() => {

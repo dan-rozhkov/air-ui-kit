@@ -1,5 +1,8 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import { type Density, useTheme } from "@/theme";
 import { cn, focusRing } from "@/ui/cn";
 import { MoonIcon, SidebarIcon, SunIcon } from "@/ui/icons";
@@ -60,72 +63,148 @@ const navGroups = [
   { label: "Screens", links: screens },
 ] as const;
 
+const narrowQuery = "(max-width: 767.98px)";
+
+/** A phone-sized window: the page list opens over the page instead of beside it. */
+function useNarrow() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = matchMedia(narrowQuery);
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => matchMedia(narrowQuery).matches,
+  );
+}
+
+/** The page list over a narrow page: closed until opened, kept apart from the wide sidebar's choice. */
+const useDrawer = create<{ open: boolean; setOpen: (open: boolean) => void }>()(
+  persist((set) => ({ open: false, setOpen: (open) => set({ open }) }), { name: "air-ui-drawer" }),
+);
+
+function DensitySwitch({ className }: { className?: string }) {
+  const { density, setDensity } = useTheme();
+  return (
+    <fieldset
+      className={cn(
+        "flex h-7 min-w-0 shrink-0 items-center rounded-md border border-border p-px",
+        className,
+      )}
+    >
+      <legend className="sr-only">Density</legend>
+      {(["compact", "comfortable"] as Density[]).map((value) => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={density === value}
+          onClick={() => setDensity(value)}
+          className={cn(
+            "h-full rounded-sm px-2 text-xs text-muted hover:text-fg aria-pressed:bg-selection aria-pressed:text-fg",
+            focusRing,
+          )}
+        >
+          {value === "compact" ? "Compact" : "Comfortable"}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
 // The shell stays free of ui-sdk so every page pays only for its own components.
 function Layout() {
-  const { theme, toggle, density, setDensity, sidebar, setSidebar } = useTheme();
+  const { theme, toggle, sidebar, setSidebar } = useTheme();
+  const drawer = useDrawer();
+  const narrow = useNarrow();
+  const frame = useFrame();
+  const navRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const shown = narrow ? drawer.open : sidebar;
+  const setShown = narrow ? drawer.setOpen : setSidebar;
+
+  // The list scrolls by itself, so bring the open page's link into view when it appears.
+  useEffect(() => {
+    if (frame || !shown) return;
+    navRef.current
+      ?.querySelector('[data-status="active"]')
+      ?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [frame, shown]);
+
+  // Over the page, Escape closes the list, wherever the focus is.
+  useEffect(() => {
+    if (frame || !narrow || !shown) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      setShown(false);
+      toggleRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [frame, narrow, shown, setShown]);
+
   // A screen opened alone (in the catalog's iframe or a tab of its own) gets no catalog around it.
-  if (useFrame()) return <Outlet />;
+  if (frame) return <Outlet />;
+
   return (
     <div
       className={cn(
         "grid min-h-dvh grid-rows-[40px_1fr] bg-bg",
-        sidebar ? "grid-cols-[200px_1fr]" : "grid-cols-[1fr]",
+        shown && !narrow ? "grid-cols-[200px_minmax(0,1fr)]" : "grid-cols-[minmax(0,1fr)]",
       )}
     >
-      <header
-        className={cn(
-          "flex items-center gap-3 border-b border-separator bg-panel pr-4 pl-2",
-          sidebar && "col-span-2",
-        )}
-      >
+      <header className="sticky top-0 z-20 col-span-full flex items-center gap-3 border-b border-separator bg-panel pr-4 pl-2 whitespace-nowrap max-md:gap-2 max-md:pr-2">
         <button
+          ref={toggleRef}
           type="button"
           aria-label="Components sidebar"
-          aria-expanded={sidebar}
+          aria-expanded={shown}
           aria-controls="catalog-nav"
-          title={sidebar ? "Hide sidebar" : "Show sidebar"}
-          onClick={() => setSidebar(!sidebar)}
-          className={cn("grid size-7 place-items-center rounded-md hover:bg-hover", focusRing)}
+          title={shown ? "Hide sidebar" : "Show sidebar"}
+          onClick={() => setShown(!shown)}
+          className={cn(
+            "grid size-7 shrink-0 place-items-center rounded-md hover:bg-hover",
+            focusRing,
+          )}
         >
           <SidebarIcon />
         </button>
         <DisplayText className="text-sm font-semibold">Air UI Kit</DisplayText>
-        <span className="text-xs text-muted">
-          Int UI tokens · Vercel UI SDK · concept, not affiliated with JetBrains
+        <span className="min-w-0 truncate text-xs text-muted">
+          <span className="max-lg:hidden">Int UI tokens · Vercel UI SDK · </span>
+          concept, not affiliated<span className="max-md:hidden"> with JetBrains</span>
         </span>
-        <fieldset className="ml-auto flex h-7 min-w-0 items-center rounded-md border border-border p-0.5">
-          <legend className="sr-only">Density</legend>
-          {(["compact", "comfortable"] as Density[]).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={density === value}
-              onClick={() => setDensity(value)}
-              className={cn(
-                "h-full rounded-sm px-2 text-xs text-muted hover:text-fg aria-pressed:bg-selection aria-pressed:text-fg",
-                focusRing,
-              )}
-            >
-              {value === "compact" ? "Compact" : "Comfortable"}
-            </button>
-          ))}
-        </fieldset>
-        <button
-          type="button"
-          aria-label="Toggle theme"
-          title={theme === "dark" ? "Light theme" : "Dark theme"}
-          onClick={toggle}
-          className={cn("grid size-7 place-items-center rounded-md hover:bg-hover", focusRing)}
-        >
-          {theme === "dark" ? <SunIcon /> : <MoonIcon />}
-        </button>
+        <span className="ml-auto flex shrink-0 items-center gap-3">
+          {narrow ? null : <DensitySwitch />}
+          <button
+            type="button"
+            aria-label="Toggle theme"
+            title={theme === "dark" ? "Light theme" : "Dark theme"}
+            onClick={toggle}
+            className={cn("grid size-7 place-items-center rounded-md hover:bg-hover", focusRing)}
+          >
+            {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+          </button>
+        </span>
       </header>
-      {sidebar ? (
+      {shown && narrow ? (
+        <div
+          aria-hidden="true"
+          onClick={() => setShown(false)}
+          className="fixed inset-0 z-10 bg-black/40"
+        />
+      ) : null}
+      {shown ? (
         <nav
+          ref={navRef}
           id="catalog-nav"
           aria-label="Components"
-          className="grid content-start gap-4 border-r border-separator bg-panel p-2"
+          className={cn(
+            "z-10 grid content-start gap-4 overflow-y-auto overscroll-contain border-r border-separator bg-panel p-2",
+            narrow
+              ? "fixed top-10 bottom-0 left-0 w-60 shadow-2xl"
+              : "sticky top-10 h-[calc(100dvh-40px)]",
+          )}
         >
+          {narrow ? <DensitySwitch className="mx-2 mt-1 w-fit" /> : null}
           {navGroups.map((group) => (
             <section
               key={group.label}
@@ -144,6 +223,10 @@ function Layout() {
                     <Link
                       to={p.to}
                       activeOptions={{ exact: true }}
+                      // Over the page, the list has done its job once a page is picked.
+                      onClick={() => {
+                        if (narrow) setShown(false);
+                      }}
                       className={cn(
                         "flex h-row items-center rounded-sm px-2 text-sm hover:bg-hover data-[status=active]:bg-selection",
                         focusRing,
@@ -158,7 +241,12 @@ function Layout() {
           ))}
         </nav>
       ) : null}
-      <main className="overflow-auto p-6">
+      {/* Its own stacking context keeps a page's layers under the header; a linked section stops below it. */}
+      {/* Under the open list the page takes no focus, so Tab stays in the list. */}
+      <main
+        inert={narrow && shown && !frame}
+        className="isolate overflow-auto p-6 max-md:p-4 [&_section[id]]:scroll-mt-16"
+      >
         <Outlet />
       </main>
     </div>

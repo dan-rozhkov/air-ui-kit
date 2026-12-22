@@ -50,7 +50,8 @@ export function sortRows<T>(rows: T[], columns: Column<T>[], sort: Sort | null |
 }
 
 // Int UI table (JBTable): 13px rows a little taller than lists, a header with a
-// bottom rule, optional stripes, sort arrows on sortable headers.
+// bottom rule, optional stripes, sort arrows on sortable headers. On a card its lines take
+// the popup border: the separator is the card's own grey there.
 export function DataTable<T>({
   "aria-label": label,
   columns,
@@ -73,7 +74,12 @@ export function DataTable<T>({
   const some = ids.some((id) => chosen.has(id));
 
   return (
-    <div className={cn("overflow-x-auto rounded-md border border-separator", className)}>
+    <div
+      className={cn(
+        "relative overflow-x-auto rounded-md border border-separator in-[.bg-card]:border-popup-border",
+        className,
+      )}
+    >
       <table aria-label={label} className="w-full border-collapse text-sm">
         <colgroup>
           {selectable ? <col className="w-10" /> : null}
@@ -82,7 +88,7 @@ export function DataTable<T>({
           ))}
         </colgroup>
         <thead>
-          <tr className="border-b border-separator text-left">
+          <tr className="border-b border-separator text-left in-[.bg-card]:border-popup-border">
             {selectable ? (
               <th className="h-row pl-3">
                 <Checkbox
@@ -116,7 +122,7 @@ export function DataTable<T>({
                         })
                       }
                       className={cn(
-                        "-mx-1 inline-flex items-center gap-0.5 rounded-sm px-1 align-top hover:text-fg",
+                        "-mx-1 inline-flex h-6 min-w-6 items-center gap-0.5 rounded-sm px-1 align-top hover:text-fg",
                         active && "text-fg",
                         c.align === "end" && "flex-row-reverse",
                         focusRing,
@@ -157,7 +163,7 @@ export function DataTable<T>({
                   aria-selected={selectable ? isChosen : undefined}
                   aria-current={id === current || undefined}
                   className={cn(
-                    "border-b border-separator last:border-b-0 hover:bg-hover",
+                    "border-b border-separator last:border-b-0 hover:bg-hover in-[.bg-card]:border-popup-border",
                     striped && "even:bg-table-stripe",
                     (isChosen || id === current) &&
                       "bg-selection-inactive hover:bg-selection-inactive",

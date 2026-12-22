@@ -70,6 +70,7 @@ export function diffLanguage(path: string): CodeLanguage {
   if (ext === "json") return "json";
   if (ext === "yml" || ext === "yaml") return "yaml";
   if (ext === "sh") return "bash";
+  if (ext === "conf") return "hocon";
   return "text";
 }
 
@@ -121,7 +122,12 @@ function Code({
       const end = Math.min(t.text.length, edge - at);
       parts.push({
         text: t.text.slice(s, end),
-        className: cn(kindClass[t.kind], hit && tone && toneWord[tone]),
+        className: cn(
+          kindClass[t.kind],
+          // The scheme's comment grey sinks into the tint of a changed line.
+          tone && t.kind === "comment" && "text-editor-fg/75",
+          hit && tone && toneWord[tone],
+        ),
       });
       s = end;
     }
@@ -408,7 +414,7 @@ function NoteDraft({
           type="submit"
           variant="primary"
           icon
-          aria-label="Add Note"
+          aria-label="Add note"
           disabled={!value.trim()}
           className="size-[calc(var(--ui-control)-6px)] rounded-sm"
         >
@@ -459,10 +465,44 @@ type DiffViewProps = {
   className?: string;
 };
 
+/**
+ * One side's sideways scroll. While a long line runs on past the edge, a shadow lies on
+ * that edge; `edge` keeps it clear of a gutter that sticks to the right.
+ */
+function SideScroll({ edge, children }: { edge: number; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  const check = () => {
+    const el = ref.current;
+    if (el) setMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+  };
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    for (const child of el.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div data-more={more ? "" : undefined} className="group/side relative min-w-0">
+      <div ref={ref} onScroll={check} className="@container overflow-x-auto">
+        {children}
+      </div>
+      <div
+        aria-hidden="true"
+        data-slot="diff-more"
+        style={{ right: edge }}
+        className="pointer-events-none absolute inset-y-0 z-[1] w-5 bg-linear-to-l from-black/40 to-transparent opacity-0 transition-opacity group-data-more/side:opacity-100 in-data-[theme=light]:from-black/12 motion-reduce:transition-none"
+      />
+    </div>
+  );
+}
+
 type Shape = { d: string; mid: string; tone: Tone };
 
 const DIVIDER = 28;
-const NOTE_COL = 20;
+const NOTE_COL = 24;
 
 let nextNoteId = 0;
 
@@ -631,12 +671,15 @@ export function DiffView({
         className={cn("block font-sans", cell?.tone && toneBg[cell.tone])}
       >
         <td
-          className="sticky left-0 block w-[100cqw] pr-3"
+          className="sticky left-0 z-[2] block w-[100cqw] pr-3"
           style={{ paddingLeft: codeIndent(side) }}
         >
           <div
             data-sync-content
-            className={cn("grid max-w-lg gap-1.5", (list.length > 0 || drafting) && "py-1.5")}
+            className={cn(
+              "grid max-w-lg grid-cols-[minmax(0,1fr)] gap-1.5",
+              (list.length > 0 || drafting) && "py-1.5",
+            )}
           >
             {list.map((n) =>
               draft?.edit === n.id ? (
@@ -683,7 +726,7 @@ export function DiffView({
         key={i}
         className={cn(
           "shrink-0 pr-2 pl-1 text-right tabular-nums select-none",
-          cell.tone ? "text-editor-line-number-current" : "text-editor-line-number",
+          cell.tone ? "text-editor-fg/75" : "text-editor-line-number",
         )}
         style={{ width: numW }}
       >
@@ -691,7 +734,8 @@ export function DiffView({
       </span>
     ));
     const noteButton = (
-      <span className="flex shrink-0 items-start justify-center pt-0.5" style={{ width: NOTE_COL }}>
+      // 24px to press in a 20px row: the button reaches 2px over the rows next to it.
+      <span className="-my-0.5 flex h-6 shrink-0" style={{ width: NOTE_COL }}>
         <button
           type="button"
           aria-label={noteLabel(cell)}
@@ -699,7 +743,7 @@ export function DiffView({
           data-noted={hasNotes(cell) ? "" : undefined}
           onClick={() => setDraft({ line: cell.noteId, num: cell.num, text: "" })}
           className={cn(
-            "grid size-4 place-items-center rounded-sm text-muted opacity-0 hover:text-fg",
+            "grid size-6 place-items-center rounded-sm text-muted opacity-0 hover:text-fg",
             "group-hover/row:opacity-100 focus-visible:opacity-100 data-noted:opacity-100",
             focusRing,
           )}
@@ -713,7 +757,8 @@ export function DiffView({
     const gutter = (
       <td
         className={cn(
-          "sticky z-[1] flex shrink-0 bg-inherit",
+          // The row in use lies over its neighbours, so all of its note button takes the press.
+          "sticky z-[1] flex shrink-0 bg-inherit group-hover/row:z-[2] focus-within:z-[2]",
           side === "left"
             ? "right-0 border-l border-separator"
             : "left-0 border-r border-separator",
@@ -842,8 +887,9 @@ export function DiffView({
       else groups.push([item]);
     }
     return (
-      <div className="@container min-w-0 overflow-x-auto">
-        <table aria-label={label} data-side-content className="block w-max min-w-full">
+      <SideScroll edge={side === "left" ? gutterW(side) : 0}>
+        {/* The last row's note button reaches 2px below it: room for that, or the side scrolls down. */}
+        <table aria-label={label} data-side-content className="block w-max min-w-full pb-0.5">
           {groups.map((g) =>
             Array.isArray(g) ? (
               <tbody key={`rows:${g[0]?.key}`} className="block">
@@ -854,7 +900,7 @@ export function DiffView({
             ),
           )}
         </table>
-      </div>
+      </SideScroll>
     );
   };
 
@@ -871,11 +917,17 @@ export function DiffView({
           className="grid shrink-0 border-b border-separator text-sm"
           style={{ gridTemplateColumns: `minmax(0,1fr) ${DIVIDER}px minmax(0,1fr)` }}
         >
-          <div className="flex h-row min-w-0 items-center gap-1.5 truncate px-2">
+          <div
+            className="flex h-row min-w-0 items-center gap-1.5 truncate pr-2"
+            style={{ paddingLeft: codeIndent("left") }}
+          >
             {labels.before}
           </div>
           <div />
-          <div className="flex h-row min-w-0 items-center gap-1.5 truncate px-2">
+          <div
+            className="flex h-row min-w-0 items-center gap-1.5 truncate pr-2"
+            style={{ paddingLeft: codeIndent("right") }}
+          >
             {labels.after}
           </div>
         </div>
@@ -982,15 +1034,15 @@ type DiffToolbarProps = {
   onModeChange: (mode: "unified" | "split") => void;
   collapseUnchanged: boolean;
   onCollapseUnchangedChange: (value: boolean) => void;
-  /** In the Settings menu: Align Changes in Side-by-Side Diff. */
+  /** In the Settings menu: Align changes in side-by-side diff. */
   aligned?: boolean;
   onAlignedChange?: (value: boolean) => void;
-  /** In the Settings menu: Highlight Words / Highlight Lines. */
+  /** In the Settings menu: Highlight words / Highlight lines. */
   highlight?: "words" | "lines";
   onHighlightChange?: (value: "words" | "lines") => void;
   /** "← 2/5 files →", also on Alt+← / Alt+→. */
   files?: { index: number; total: number; onPrev: () => void; onNext: () => void };
-  /** Screen actions between the pencil and the files, like Go to Session or a scope select. */
+  /** Screen actions between the pencil and the files, like Go to session or a scope select. */
   children?: ReactNode;
   className?: string;
 };
@@ -1059,21 +1111,21 @@ export function DiffToolbar({
         className,
       )}
     >
-      <Tooltip content="Previous Difference" shortcut="shift+F7">
-        <ToolbarButton aria-label="Previous Difference" onClick={onPrev} disabled={!differences}>
+      <Tooltip content="Previous difference" shortcut="shift+F7">
+        <ToolbarButton aria-label="Previous difference" onClick={onPrev} disabled={!differences}>
           <ArrowUpIcon strokeWidth={1} />
         </ToolbarButton>
       </Tooltip>
-      <Tooltip content="Next Difference" shortcut="F7">
-        <ToolbarButton aria-label="Next Difference" onClick={onNext} disabled={!differences}>
+      <Tooltip content="Next difference" shortcut="F7">
+        <ToolbarButton aria-label="Next difference" onClick={onNext} disabled={!differences}>
           <ArrowDownIcon strokeWidth={1} />
         </ToolbarButton>
       </Tooltip>
       {onJumpToSource ? (
         <>
           <Sep />
-          <Tooltip content="Jump to Source" shortcut="F4">
-            <ToolbarButton aria-label="Jump to Source" onClick={onJumpToSource}>
+          <Tooltip content="Jump to source" shortcut="F4">
+            <ToolbarButton aria-label="Jump to source" onClick={onJumpToSource}>
               <PencilIcon />
             </ToolbarButton>
           </Tooltip>
@@ -1088,9 +1140,9 @@ export function DiffToolbar({
       {files ? (
         <>
           <Sep />
-          <Tooltip content="Compare Previous File" shortcut="alt+ArrowLeft">
+          <Tooltip content="Compare previous file" shortcut="alt+ArrowLeft">
             <ToolbarButton
-              aria-label="Compare Previous File"
+              aria-label="Compare previous file"
               onClick={files.onPrev}
               disabled={files.index <= 1}
             >
@@ -1100,9 +1152,9 @@ export function DiffToolbar({
           <span className="px-1 text-sm whitespace-nowrap text-link tabular-nums">
             {files.index}/{files.total} files
           </span>
-          <Tooltip content="Compare Next File" shortcut="alt+ArrowRight">
+          <Tooltip content="Compare next file" shortcut="alt+ArrowRight">
             <ToolbarButton
-              aria-label="Compare Next File"
+              aria-label="Compare next file"
               onClick={files.onNext}
               disabled={files.index >= files.total}
             >
@@ -1112,9 +1164,9 @@ export function DiffToolbar({
         </>
       ) : null}
       <Sep />
-      <Tooltip content="Collapse Unchanged Fragments">
+      <Tooltip content="Collapse unchanged fragments">
         <ToolbarToggle
-          aria-label="Collapse Unchanged Fragments"
+          aria-label="Collapse unchanged fragments"
           pressed={collapseUnchanged}
           onPressedChange={(v) => onCollapseUnchangedChange(v)}
         >
@@ -1170,7 +1222,7 @@ export function DiffToolbar({
                     <CheckIcon />
                   </MenuItemIndicator>
                 </span>
-                Align Changes in Side-by-Side Diff
+                Align changes in side-by-side diff
               </MenuCheckboxItem>
             ) : null}
             {onAlignedChange && onHighlightChange ? <MenuSeparator /> : null}
@@ -1186,7 +1238,7 @@ export function DiffToolbar({
                         <CheckIcon />
                       </MenuItemIndicator>
                     </span>
-                    {v === "lines" ? "Highlight Lines" : "Highlight Words"}
+                    {v === "lines" ? "Highlight lines" : "Highlight words"}
                   </MenuRadioItem>
                 ))}
               </MenuRadioGroup>
@@ -1211,7 +1263,7 @@ export type ChangedFile = {
 
 const statusColor = {
   modified: "text-link",
-  added: "text-success",
+  added: "text-diff-added",
   deleted: "text-muted line-through",
 };
 

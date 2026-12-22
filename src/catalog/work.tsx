@@ -20,7 +20,7 @@ import { Toolbar, ToolbarButton } from "@/ui/toolbar";
 import { Tooltip } from "@/ui/tooltip";
 
 // Parts the work screens share, so a task, an ask and a review look the same on the
-// Inbox (My Work), Task timeline, Review and Project overview screens.
+// Inbox (My work), Task timeline, Review and Project overview screens.
 
 /** A task property. Every value starts with a 20px icon box, so the text lines up. */
 export function Property({
@@ -52,30 +52,69 @@ export function Keycap({ children }: { children: ReactNode }) {
   );
 }
 
+/** The picked or typed answer to an ask. Only one of the two holds at a time. */
+type AnswerState = { value: number | null; otherValue: string };
+
+/** The answer in `state` as text, and the props of the `AnswerList` that changes it. */
+function answerFrom(
+  answers: string[],
+  { value, otherValue }: AnswerState,
+  onChange: (state: AnswerState) => void,
+) {
+  return {
+    /** The answer's text, or null while there is none. */
+    answer: (value === null ? otherValue.trim() : answers[value]) || null,
+    /** The matching props of `AnswerList`. */
+    list: {
+      answers,
+      value,
+      onValueChange: (index: number) => onChange({ value: index, otherValue: "" }),
+      otherValue,
+      onOtherChange: (text: string) => onChange({ value: null, otherValue: text }),
+    },
+  };
+}
+
+export function useAnswer(answers: string[]) {
+  const [state, setState] = useState<AnswerState>({ value: null, otherValue: "" });
+  return answerFrom(answers, state, setState);
+}
+
 /**
  * The answers to an ask: one row per answer with its number key, the picked one
- * pressed. With `other`, a last row takes a typed answer.
+ * pressed. With `other`, a last row takes a typed answer, which counts as an answer
+ * like the rest: the caller clears `value` when it changes, and clears it when an
+ * answer is picked.
  */
 export function AnswerList({
   answers,
   value,
   onValueChange,
   other,
+  otherValue,
+  onOtherChange,
+  locked = false,
 }: {
   answers: string[];
   value: number | null;
   onValueChange: (index: number) => void;
   /** The placeholder of the typed answer. Without it there is no Other row. */
   other?: string;
+  /** The typed answer. */
+  otherValue: string;
+  onOtherChange: (value: string) => void;
+  /** After Submit: the list stays as the record and takes no changes. */
+  locked?: boolean;
 }) {
   return (
-    <ul aria-label="Answers" className="grid gap-0.5">
+    // The rows' hover fill sticks out by 4px, so the keycaps start where the question does.
+    <ul aria-label="Answers" className="-mx-1 grid gap-0.5">
       {answers.map((text, i) => (
         <li key={text}>
           <button
             type="button"
             aria-pressed={value === i}
-            onClick={() => onValueChange(i)}
+            onClick={() => !locked && onValueChange(i)}
             className={cn(
               "flex h-control w-full items-center gap-3 rounded-md px-1 text-left text-sm hover:bg-hover aria-pressed:bg-selection",
               focusRing,
@@ -92,7 +131,14 @@ export function AnswerList({
             <PencilIcon />
           </Keycap>
           <span>Other</span>
-          <Input aria-label="Other answer" placeholder={other} className="flex-1" />
+          <Input
+            aria-label="Other answer"
+            placeholder={other}
+            value={otherValue}
+            readOnly={locked}
+            onChange={(event) => onOtherChange(event.target.value)}
+            className="flex-1"
+          />
         </li>
       ) : null}
     </ul>
@@ -117,13 +163,33 @@ export function AskActions({ ready, onSubmit }: { ready: boolean; onSubmit?: () 
   );
 }
 
-/** An agent's question with its answers, on the page background. */
+/** What stands in place of the buttons once an ask is answered. */
+export function AnsweredNote({ agent }: { agent: AgentName }) {
+  return (
+    <span className="mr-auto flex h-control items-center gap-1.5 text-sm text-muted">
+      <CheckIcon className="text-success" />
+      You answered. {agent} continues.
+    </span>
+  );
+}
+
+/** Where an ask stands: the answer so far, whether it is sent, whether the card is folded. */
+export type AskState = AnswerState & { sent: boolean; folded: boolean };
+
+export const newAsk: AskState = { value: null, otherValue: "", sent: false, folded: false };
+
+/**
+ * An agent's question with its answers, on the page background. The screen keeps its
+ * state, so a draft or a sent answer outlives the tab or panel the card sits in.
+ */
 export function AskCard({
   agent,
   question,
   answers,
   count,
   other = "Type your answer",
+  state,
+  onStateChange,
   onSubmit,
 }: {
   agent: AgentName;
@@ -132,11 +198,16 @@ export function AskCard({
   /** Where this ask is among the open ones, like "1 of 2". */
   count?: string;
   other?: string;
-  /** Called with the chosen answer. The card then keeps it as the record. */
+  state: AskState;
+  onStateChange: (state: AskState) => void;
+  /** Called with the picked or typed answer. The card then keeps it as the record. */
   onSubmit?: (answer: string) => void;
 }) {
-  const [answer, setAnswer] = useState<number | null>(null);
-  const [sent, setSent] = useState(false);
+  const { answer, list } = answerFrom(answers, state, (next) =>
+    onStateChange({ ...state, ...next }),
+  );
+  const { sent } = state;
+  const open = !state.folded;
   return (
     <article
       aria-label={`${agent} asked you`}
@@ -149,37 +220,34 @@ export function AskCard({
         <Button
           variant="ghost"
           icon
-          aria-label="Collapse question"
+          aria-label={open ? "Collapse question" : "Expand question"}
+          aria-expanded={open}
+          onClick={() => onStateChange({ ...state, folded: open })}
           className={cn("-mr-1.5 text-muted", !count && "ml-auto")}
         >
-          <ChevronDownIcon />
+          {open ? <ChevronUpIcon /> : <ChevronDownIcon />}
         </Button>
       </header>
       <h3 className="text-sm font-medium text-pretty">{question}</h3>
-      <AnswerList
-        answers={answers}
-        value={answer}
-        onValueChange={(i) => !sent && setAnswer(i)}
-        other={other}
-      />
-      <footer className="flex items-center gap-2 pt-1">
-        {sent ? (
-          <span className="flex h-control items-center gap-1.5 text-sm text-muted">
-            <CheckIcon className="text-success" />
-            You answered. {agent} continues.
-          </span>
-        ) : (
-          <AskActions
-            ready={answer !== null}
-            onSubmit={() => {
-              const chosen = answer === null ? undefined : answers[answer];
-              if (chosen === undefined) return;
-              setSent(true);
-              onSubmit?.(chosen);
-            }}
-          />
-        )}
-      </footer>
+      {open ? (
+        <>
+          <AnswerList {...list} other={other} locked={sent} />
+          <footer className="flex items-center gap-2 pt-1">
+            {sent ? (
+              <AnsweredNote agent={agent} />
+            ) : (
+              <AskActions
+                ready={answer !== null}
+                onSubmit={() => {
+                  if (answer === null) return;
+                  onStateChange({ ...state, sent: true });
+                  onSubmit?.(answer);
+                }}
+              />
+            )}
+          </footer>
+        </>
+      ) : null}
     </article>
   );
 }

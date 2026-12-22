@@ -15,8 +15,9 @@ function GanttPage() {
   return (
     <Page title="Gantt">
       <Section title="Today's steps: click a row to select it">
-        <div className="w-full overflow-hidden rounded-md border border-separator">
+        <div className="w-full overflow-x-auto rounded-md border border-separator">
           <Gantt
+            className="min-w-[560px]"
             aria-label="Steps today"
             from={t(11, 50)}
             to={t(18, 0)}
@@ -33,8 +34,9 @@ function GanttPage() {
         <Switch checked={dependencies} onCheckedChange={setDependencies}>
           Show dependencies
         </Switch>
-        <div className="w-full overflow-hidden rounded-md border border-separator">
+        <div className="w-full overflow-x-auto rounded-md border border-separator">
           <Gantt
+            className="min-w-[560px]"
             aria-label="Rounding fix plan"
             heading="Step"
             from={t(11, 50)}

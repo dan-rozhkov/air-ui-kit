@@ -52,6 +52,16 @@ export function useChartAnimation() {
 export const chartAxis = { tickLine: false, axisLine: false, tickMargin: 8 } as const;
 
 /**
+ * Axis props for periods, like days or weeks: labels start at the first one and skip
+ * evenly, however many fit.
+ */
+export const chartPeriodAxis = {
+  ...chartAxis,
+  interval: "equidistantPreserveStart",
+  minTickGap: 24,
+} as const;
+
+/**
  * Stroke for touching marks (stacked segments, pie sectors): a 1px edge in the
  * surface colour on each side makes a 2px gap between neighbours.
  */
@@ -321,7 +331,7 @@ export function StatTile({
       aria-label={label}
       data-slot="stat-tile"
       className={cn(
-        "grid min-w-0 grid-rows-[auto_1fr] gap-4 overflow-hidden rounded-lg bg-card p-pad",
+        "grid min-w-0 grid-rows-[auto_1fr] gap-4 overflow-hidden rounded-lg border border-separator bg-card p-pad",
         className,
       )}
     >
@@ -488,9 +498,12 @@ export function BreakdownBar({
             }
           >
             <span
-              className="min-w-0.5 rounded-full hover:brightness-125"
+              className="relative min-w-0.5 rounded-full hover:brightness-125"
               style={{ flexGrow: part.value, flexBasis: 0, background: part.color }}
-            />
+            >
+              {/* With text of its own the part is described by its tooltip, not named by it: a span takes no name. */}
+              <span className="sr-only">{part.label}</span>
+            </span>
           </HoverTooltip>
         ))}
       </div>

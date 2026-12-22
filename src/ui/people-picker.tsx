@@ -67,7 +67,7 @@ export function PeoplePicker({
                 {state.labels[index]}
                 <ComboboxChipRemove
                   aria-label={`Remove ${state.labels[index]}`}
-                  className="grid size-4 place-items-center rounded-sm text-muted hover:bg-pressed hover:text-fg"
+                  className="relative grid size-4 place-items-center rounded-sm text-muted after:absolute after:-inset-1 hover:bg-pressed hover:text-fg"
                 >
                   <CloseIcon className="size-3" />
                 </ComboboxChipRemove>

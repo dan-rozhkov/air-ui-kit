@@ -85,6 +85,8 @@
   --color-on-accent: var(--text-on-accent);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
   --color-focus: var(--focus);
   --color-selection: var(--selection);
   --color-selection-inactive: var(--selection-inactive);
@@ -154,6 +156,7 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --color-chart-grid: var(--chart-grid);
+  --color-status-needs: var(--status-needs);
   --color-status-progress: var(--status-progress);
   --color-status-review: var(--status-review);
   --color-badge-neutral: var(--badge-neutral);
@@ -180,25 +183,6 @@
     font-size: var(--ui-text-sm);
     line-height: 20px;
   }
-}
-
-/* Avatar fills: dark uses step 6, the light scale runs the other way so it uses step 4. */
-:root,
-[data-theme="dark"] {
-  --avatar-1: var(--blue-6);
-  --avatar-2: var(--green-6);
-  --avatar-3: var(--purple-6);
-  --avatar-4: var(--orange-6);
-  --avatar-5: var(--teal-6);
-  --avatar-6: var(--red-6);
-}
-[data-theme="light"] {
-  --avatar-1: var(--blue-4);
-  --avatar-2: var(--green-4);
-  --avatar-3: var(--purple-4);
-  --avatar-4: var(--orange-4);
-  --avatar-5: var(--teal-4);
-  --avatar-6: var(--red-4);
 }
 
 /* Int UI keys that have no general token: Table, ProgressBar, Code.Block,
@@ -273,14 +257,17 @@
   --chart-grid: var(--gray-12);
 }
 
-/* Work status colours: their own tokens, kept apart from the chart series. */
+/* Work status colours: their own tokens, kept apart from the chart series. In progress is
+   amber because orange is the second series (Codex). */
 :root,
 [data-theme="dark"] {
-  --status-progress: var(--air-orange);
+  --status-needs: var(--air-blue);
+  --status-progress: var(--yellow-7);
   --status-review: var(--air-purple);
 }
 [data-theme="light"] {
-  --status-progress: var(--orange-4);
+  --status-needs: var(--blue-4);
+  --status-progress: var(--yellow-2);
   --status-review: var(--purple-4);
 }
 

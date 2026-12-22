@@ -41,7 +41,9 @@ export function AlertDialogContent({
         className={cn(dialogBox, "w-[min(26rem,calc(100vw-2rem))] gap-2 p-pad-lg")}
       >
         <AlertDialogTitle className="text-sm font-semibold">{title}</AlertDialogTitle>
-        <AlertDialogDescription className="text-muted">{description}</AlertDialogDescription>
+        <AlertDialogDescription className="text-muted text-pretty">
+          {description}
+        </AlertDialogDescription>
         <div className="mt-[calc(var(--spacing-pad-lg)-0.5rem)] flex justify-end gap-2">
           <AlertDialogClose className={buttonClass({})}>{cancelLabel}</AlertDialogClose>
           <AlertDialogClose
@@ -49,7 +51,7 @@ export function AlertDialogContent({
             className={cn(
               buttonClass({ variant: "primary" }),
               destructive &&
-                "border-error-border bg-error-border hover:border-error hover:bg-error",
+                "border-danger bg-danger hover:border-danger-hover hover:bg-danger-hover",
             )}
           >
             {confirmLabel}

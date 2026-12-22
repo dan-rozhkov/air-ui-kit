@@ -90,7 +90,7 @@ export function Step({ icon, title, label, end, selected, onSelect, children }: 
           ) : null}
         </div>
         {children ? (
-          <ul aria-label="Outcomes" className="relative z-10 grid pr-1.5 pb-1.5 pl-[19px]">
+          <ul aria-label="Outcomes" className="relative z-10 grid pr-1 pb-1.5 pl-[19px]">
             {children}
           </ul>
         ) : null}
@@ -102,9 +102,10 @@ export function Step({ icon, title, label, end, selected, onSelect, children }: 
 /** A value in a step's title you can change: the app, the event, the channel. */
 export function StepToken({ children }: { children: ReactNode }) {
   return (
-    <span className="mx-0.5 rounded-sm bg-badge-info px-1 py-px text-badge-info-fg">
-      {children}
-    </span>
+    <>
+      {/* A real space, so the title reads "GitHub is opened" to assistive tech. */}{" "}
+      <span className="rounded-sm bg-badge-info px-1 py-px text-badge-info-fg">{children}</span>
+    </>
   );
 }
 
@@ -122,16 +123,19 @@ export function StepOutcome({
     <li
       data-slot="step-outcome"
       className={cn(
-        "relative pl-3",
+        // 19 + 15 + the row's 6px: the outcome starts where the step's title does.
+        "relative pl-[15px]",
         // An elbow from the line into the row, and the line on to the next branch.
-        "before:absolute before:top-0 before:left-0 before:h-1/2 before:w-2 before:rounded-bl-md before:border-b before:border-l before:border-border",
+        "before:absolute before:top-0 before:left-0 before:h-1/2 before:w-2.5 before:rounded-bl-md before:border-b before:border-l before:border-border",
         "not-last:after:absolute not-last:after:top-0 not-last:after:left-0 not-last:after:h-full not-last:after:w-px not-last:after:bg-border",
       )}
     >
       <div className="flex h-control items-center gap-2 rounded-md px-1.5 text-sm hover:bg-hover">
         <span className="font-medium">{outcome}</span>
         <ArrowRightIcon aria-label="then" className="size-3.5 shrink-0 text-muted" />
-        <span className="min-w-0 flex-1 truncate">{action}</span>
+        <span title={action} className="min-w-0 flex-1 truncate">
+          {action}
+        </span>
         {end}
       </div>
     </li>

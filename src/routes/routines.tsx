@@ -44,7 +44,7 @@ export const Route = createFileRoute("/routines")({ component: RoutinesPage });
 const stateBadge: Record<RoutineState, ReactNode> = {
   on: null,
   paused: <Badge>Paused</Badge>,
-  draft: <Badge tone="info">Draft</Badge>,
+  draft: <Badge>Draft</Badge>,
 };
 
 /** The routines on the left: name, what starts it, and a badge when it isn't on. */
@@ -58,7 +58,7 @@ function RoutineList({
   return (
     <section
       aria-label="Routines"
-      className="flex w-72 shrink-0 flex-col border-r border-separator"
+      className="flex w-60 shrink-0 flex-col border-r border-separator xl:w-72"
     >
       <header className="flex h-12 shrink-0 items-center gap-2 pr-2 pl-pad">
         <h2 className="text-sm font-semibold">Routines</h2>
@@ -78,7 +78,8 @@ function RoutineList({
           </ScreenLink>
         </Tooltip>
       </header>
-      <ul className="grid content-start gap-0.5 overflow-y-auto px-inset pb-2">
+      {/* Like the other lists: the open routine is grey, and blue while the list has focus. */}
+      <ul className="group/routines grid content-start gap-0.5 overflow-y-auto px-inset pb-2">
         {routines.map((routine) => (
           <li key={routine.id}>
             <button
@@ -86,12 +87,15 @@ function RoutineList({
               aria-current={routine.id === value ? "true" : undefined}
               onClick={() => onValueChange(routine.id)}
               className={cn(
-                "grid w-full gap-0.5 rounded-md px-2.5 py-2 text-left hover:bg-hover aria-[current=true]:bg-selection",
+                "grid w-full gap-0.5 rounded-md px-2.5 py-2 text-left hover:bg-hover",
+                "aria-[current=true]:bg-selection-inactive group-focus-within/routines:aria-[current=true]:bg-selection",
                 focusRing,
               )}
             >
               <span className="flex items-center gap-2 text-sm">
-                <span className="min-w-0 flex-1 truncate">{routine.name}</span>
+                <span className="min-w-0 flex-1 truncate" title={routine.name}>
+                  {routine.name}
+                </span>
                 {stateBadge[routine.state]}
               </span>
               <span className="truncate text-xs text-muted">
@@ -203,9 +207,10 @@ function RoutineFlow({ routine }: { routine: Routine }) {
   const [runners, setRunners] = useState<Record<string, Runner>>({});
   const [on, setOn] = useState(routine.state === "on");
   return (
-    <div className="min-w-0 flex-1 overflow-y-auto px-8 pt-7 pb-8">
-      <header className="grid gap-1">
-        <div className="flex items-center gap-3">
+    // The runs beside it give up room first, down to their own least width.
+    <div className="min-w-[416px] flex-1 overflow-y-auto px-pad pb-8 xl:min-w-[480px] min-[1400px]:px-8">
+      <header>
+        <div className="flex h-12 items-center gap-3">
           <h2 className="text-lg font-semibold">
             <DisplayText>{routine.name}</DisplayText>
           </h2>
@@ -334,14 +339,14 @@ const runsWeek = [
 ];
 
 /** A number on a quiet tile: total runs, average time. */
-function Figure({ label, value, unit }: { label: string; value: string; unit?: string }) {
+function Figure({ label, value }: { label: string; value: string }) {
   return (
-    <section aria-label={label} className="grid gap-3 rounded-lg bg-card p-pad">
+    <section
+      aria-label={label}
+      className="grid gap-3 rounded-lg border border-separator bg-card p-pad"
+    >
       <h3 className="text-xs text-muted">{label}</h3>
-      <p className="flex items-baseline gap-1.5">
-        <span className="text-lg tracking-tight tabular-nums">{value}</span>
-        {unit ? <span className="text-sm text-muted">{unit}</span> : null}
-      </p>
+      <p className="text-lg tracking-tight tabular-nums">{value}</p>
     </section>
   );
 }
@@ -361,13 +366,12 @@ function RoutineRuns({ routine }: { routine: Routine }) {
         : true,
   );
   const attention = runs.filter((run) => run.outcome === "waiting").length;
-  const [minutes = "", seconds = ""] = routine.averageTime.split(" ");
   return (
     <aside
       aria-label="Runs"
-      className="flex w-[480px] shrink-0 flex-col gap-3 overflow-y-auto border-l border-separator px-pad pt-6 pb-pad"
+      className="@container flex w-[480px] min-w-[324px] flex-col gap-3 overflow-y-auto border-l border-separator px-pad pb-pad"
     >
-      <div className="flex items-center gap-2 text-sm">
+      <div className="-mb-3 flex h-12 shrink-0 items-center gap-2 text-sm">
         <span className="text-muted">Runs as</span>
         <ChipPicker
           aria-label="Runs as"
@@ -379,10 +383,10 @@ function RoutineRuns({ routine }: { routine: Routine }) {
         />
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <Figure label="Total runs" value={String(routine.totalRuns)} unit="runs" />
-        <Figure label="Average time" value={minutes} unit={seconds} />
+        <Figure label="Total runs" value={String(routine.totalRuns)} />
+        <Figure label="Average time" value={routine.averageTime} />
       </div>
-      <div className="flex h-11 items-center gap-2 rounded-lg bg-card pr-1.5 pl-pad text-sm">
+      <div className="flex h-11 shrink-0 items-center gap-2 rounded-lg border border-separator bg-card pr-1.5 pl-pad text-sm">
         <span className="text-muted">Credits</span>
         <Select
           aria-label="Credits"
@@ -400,7 +404,7 @@ function RoutineRuns({ routine }: { routine: Routine }) {
         onValueChange={(value) => setFilter(value as RunFilter)}
         className="mt-2"
       >
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <TabsList variant="pill" aria-label="Show runs">
             <TabsTab value="all">All</TabsTab>
             <TabsTab value="attention" className="gap-1.5">
@@ -431,14 +435,15 @@ function RunTable({ runs }: { runs: Run[] }) {
     <table aria-label="Latest runs" className="w-full table-fixed border-collapse text-sm">
       <colgroup>
         <col />
-        <col className="w-30" />
+        <col className="w-30 @max-[400px]:hidden" />
       </colgroup>
       <thead>
         <tr className="border-b border-separator text-left text-xs text-muted">
           <th scope="col" className="h-row pl-8 font-medium">
             Run
           </th>
-          <th scope="col" className="h-row font-medium">
+          {/* In a narrow panel the outcome shows by its icon, which names it too. */}
+          <th scope="col" className="h-row font-medium @max-[400px]:hidden">
             Outcome
           </th>
         </tr>
@@ -457,16 +462,21 @@ function RunTable({ runs }: { runs: Run[] }) {
               <tr key={run.id} className="border-b border-separator hover:bg-hover">
                 <td className="h-[calc(var(--spacing-row)+12px)] pr-2">
                   <span className="flex min-w-0 items-center gap-2.5 pl-1.5">
-                    <StatusIcon status={outcome.status} label={outcome.label} />
+                    <span className="shrink-0" title={outcome.label}>
+                      <StatusIcon status={outcome.status} label={outcome.label} />
+                    </span>
                     {run.outcome === "waiting" ? (
                       <ScreenLink
                         to="/schedule"
-                        className={cn("truncate rounded-sm hover:underline", focusRing)}
+                        title={run.title}
+                        className={cn("-my-1 truncate rounded-sm py-1 hover:underline", focusRing)}
                       >
                         {run.title}
                       </ScreenLink>
                     ) : (
-                      <span className="truncate">{run.title}</span>
+                      <span className="truncate" title={run.title}>
+                        {run.title}
+                      </span>
                     )}
                     <Chip icon={<IssueIcon />} className="text-muted">
                       {run.source}
@@ -474,7 +484,10 @@ function RunTable({ runs }: { runs: Run[] }) {
                   </span>
                 </td>
                 <td
-                  className={cn("truncate", run.outcome === "waiting" ? "text-fg" : "text-muted")}
+                  className={cn(
+                    "truncate @max-[400px]:hidden",
+                    run.outcome === "waiting" ? "text-fg" : "text-muted",
+                  )}
                 >
                   {outcome.label}
                 </td>

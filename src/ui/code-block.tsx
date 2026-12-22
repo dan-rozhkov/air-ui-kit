@@ -2,21 +2,24 @@ import { useEffect, useState } from "react";
 import { cn } from "./cn";
 import { CheckIcon, CopyIcon } from "./icons";
 
-export type CodeLanguage = "bash" | "json" | "ts" | "kotlin" | "yaml" | "text";
+export type CodeLanguage = "bash" | "json" | "ts" | "kotlin" | "yaml" | "hocon" | "text";
 
 type Kind = "keyword" | "string" | "number" | "comment" | "call" | "constant" | "field" | "plain";
 
 const keywords: Record<CodeLanguage, string[]> = {
-  ts: "import export from const let var function return if else for of in await async new type interface extends class true false null undefined".split(
+  ts: "import export from default const let var function return if else for of in do while break continue switch case async await new delete typeof instanceof void yield throw try catch finally type interface enum extends implements class abstract static readonly public private protected this super as satisfies true false null undefined".split(
     " ",
   ),
   kotlin:
-    "package import fun val var class object data if else when for in return true false null private override suspend".split(
+    "package import fun val var const lateinit class interface enum sealed data object companion init constructor typealias if else when for in is as by do while break continue return throw try catch finally this super true false null public private protected internal override open abstract suspend inline vararg".split(
       " ",
     ),
-  bash: "if then else fi for do done in export set case esac".split(" "),
+  bash: "if then elif else fi for while until in do done case esac function local export set return break continue".split(
+    " ",
+  ),
   json: "true false null".split(" "),
   yaml: "true false null".split(" "),
+  hocon: "include true false null".split(" "),
   text: [],
 };
 
@@ -34,14 +37,20 @@ export const kindClass: Record<Kind, string> = {
 // A small tokenizer: enough for snippets in mockups, not a parser.
 export function tokenize(line: string, lang: CodeLanguage): { text: string; kind: Kind }[] {
   if (lang === "text") return [{ text: line, kind: "plain" }];
-  const comment = lang === "bash" || lang === "yaml" ? "#.*" : "\\/\\/.*";
+  // A block comment's inner lines start with a star; a line knows nothing of the one above.
+  const comment =
+    lang === "bash" || lang === "yaml"
+      ? "#.*"
+      : lang === "hocon"
+        ? "#.*|\\/\\/.*"
+        : "\\/\\/.*|\\/\\*.*?(?:\\*\\/|$)|^\\s*\\*(?:\\/|\\s.*|$)";
   const re = new RegExp(
     [
       `(?<comment>${comment})`,
       `(?<string>"(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*'|\`[^\`]*\`)`,
       "(?<number>\\b\\d+(?:\\.\\d+)?\\b)",
       "(?<flag>(?<=\\s)--?[A-Za-z][\\w-]*)",
-      "(?<variable>\\$\\{?\\w+\\}?)",
+      "(?<variable>\\$\\{?\\??\\w+\\}?)",
       "(?<word>[A-Za-z_][\\w.-]*)",
     ].join("|"),
     "g",
@@ -65,6 +74,7 @@ export function tokenize(line: string, lang: CodeLanguage): { text: string; kind
     else if (g.word) {
       if (keywords[lang].includes(text)) kind = "keyword";
       else if (lang === "yaml" && /^\s*:/.test(after)) kind = "field";
+      else if (lang === "hocon" && /^\s*[:={]/.test(after)) kind = "field";
       else if (command) kind = "call";
       else if (lang !== "bash" && after.startsWith("(")) kind = "call";
     }

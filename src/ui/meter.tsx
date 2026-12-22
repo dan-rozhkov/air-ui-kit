@@ -20,7 +20,7 @@ type MeterProps = {
 // A 4px bar: blue while there's room, orange past 75%, red past 90%.
 export function Meter({ label, value, max = 100, valueText, className }: MeterProps) {
   const share = value / max;
-  const tone = share >= 0.9 ? "bg-error" : share >= 0.75 ? "bg-warning" : "bg-accent";
+  const tone = share >= 0.9 ? "bg-error" : share >= 0.75 ? "bg-warning" : "bg-progress-fill";
   return (
     <SdkMeter value={value} max={max} className={cn("grid w-full gap-1.5", className)}>
       <div className="flex items-baseline justify-between gap-3 text-sm">

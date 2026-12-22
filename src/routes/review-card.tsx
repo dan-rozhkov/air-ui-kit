@@ -31,9 +31,9 @@ function ReviewCardPage() {
           className="w-full"
           source={{ icon: <PullRequestIcon />, label: "Ship the cart API timeout fix" }}
           kind="Merge approval"
-          kindIcon={<Badge tone="error">Today</Badge>}
+          kindIcon={<Badge tone="warning">Today</Badge>}
           title="Merge shop-api #312 into main"
-          description="Raises the cart API timeout to 8 s and retries once."
+          description="Raises the cart API timeout to 8s and retries once."
           actions={
             <>
               <Button>Request changes</Button>

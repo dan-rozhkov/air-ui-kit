@@ -26,16 +26,18 @@ function SegmentedPage() {
         </div>
       </Section>
       <Section title="Project sections">
-        <SegmentedControl
-          aria-label="Project section"
-          defaultValue="automations"
-          options={[
-            { value: "automations", label: "Automations" },
-            { value: "environments", label: "Environments" },
-            { value: "connectors", label: "Connectors" },
-            { value: "billing", label: "Billing", disabled: true },
-          ]}
-        />
+        <div className="max-w-full overflow-x-auto">
+          <SegmentedControl
+            aria-label="Project section"
+            defaultValue="automations"
+            options={[
+              { value: "automations", label: "Automations" },
+              { value: "environments", label: "Environments" },
+              { value: "connectors", label: "Connectors" },
+              { value: "billing", label: "Billing", disabled: true },
+            ]}
+          />
+        </div>
       </Section>
     </Page>
   );

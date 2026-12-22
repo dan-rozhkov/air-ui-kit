@@ -1,14 +1,15 @@
+import { agentSeries } from "@/catalog/agent-colors";
 import type { ChartConfig } from "@/ui/chart";
 
 // Sample Air Teams analytics for the shop-api organisation. Made-up numbers,
 // shaped like the Air "AI credit consumption" and "AI activity and impact" pages.
 
 export const agents = {
-  junie: { label: "Junie", color: "var(--color-chart-1)" },
-  claude: { label: "Claude Agent", color: "var(--color-chart-2)" },
-  codex: { label: "Codex", color: "var(--color-chart-3)" },
-  gemini: { label: "Gemini CLI", color: "var(--color-chart-4)" },
-  other: { label: "Other", color: "var(--color-chart-5)" },
+  claude: agentSeries("Claude"),
+  codex: agentSeries("Codex"),
+  junie: agentSeries("Junie"),
+  gemini: agentSeries("Gemini"),
+  other: agentSeries("Other"),
 } satisfies ChartConfig;
 
 export type AgentKey = keyof typeof agents;
@@ -43,6 +44,10 @@ export const dailyCredits = Array.from({ length: 30 }, (_, i) => {
   return row;
 });
 
+/** Axis and total labels: 800, 4K, 12K, 25.4K. */
+export const compact = (value: number) =>
+  value.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 1 });
+
 export const dayLabel = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
     month: "short",
@@ -66,7 +71,7 @@ export const monthlyAccess = [
 
 export const originConfig = {
   ai: { label: "AI", color: "var(--color-chart-1)" },
-  human: { label: "Human", color: "var(--color-chart-3)" },
+  human: { label: "Human", color: "var(--color-chart-2)" },
 } satisfies ChartConfig;
 
 export const weeklyOrigin = [

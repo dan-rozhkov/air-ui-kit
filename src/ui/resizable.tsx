@@ -25,7 +25,7 @@ export function ResizableHandle(
       className={cn(
         "relative shrink-0 bg-separator outline-none",
         "data-[orientation=horizontal]:w-px data-[orientation=vertical]:h-px",
-        "data-hovering:bg-accent data-dragging:bg-accent focus-visible:bg-focus",
+        "data-hovering:bg-focus data-dragging:bg-focus focus-visible:bg-focus",
       )}
       {...props}
     />

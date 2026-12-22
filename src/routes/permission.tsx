@@ -13,13 +13,13 @@ function PermissionPage() {
       <Section title="The agent waits in the chat until you answer">
         <div className="grid w-full max-w-xl gap-4">
           <PermissionRequest
-            agent="Claude Agent"
+            agent="Claude"
             agentIcon={<ClaudeLogo />}
             title="run a command"
             detail="rm -rf node_modules && npm ci"
             where="In the Git Worktree fix/discount · Mode: Ask Permission"
             alwaysScope="npm in this task"
-            onDecision={(d) => setLog((l) => [...l, `Claude Agent: ${d}`])}
+            onDecision={(d) => setLog((l) => [...l, `Claude: ${d}`])}
           />
           <PermissionRequest
             agent="Codex"

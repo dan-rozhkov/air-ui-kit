@@ -16,6 +16,7 @@ import {
   type DiffNote,
   DiffToolbar,
   DiffView,
+  diffLanguage,
   useDiffNavigation,
 } from "@/ui/diff";
 import {
@@ -56,8 +57,8 @@ type Source = { id: string; message: string; when: string };
 const LOCAL = "local";
 
 const commits: Source[] = [
-  { id: "a41c9e2", message: "Round discounts half up", when: "14 min ago" },
-  { id: "7d03b5f", message: "Add DiscountTest for the rounding cases", when: "22 min ago" },
+  { id: "a41c9e2", message: "Round discounts half up", when: "14m ago" },
+  { id: "7d03b5f", message: "Add DiscountTest for the rounding cases", when: "22m ago" },
   { id: "c2e8f41", message: "Switch the tests to JUnit 5", when: "Yesterday" },
 ];
 
@@ -210,7 +211,7 @@ function fileOrder(node: Node): ChangedFile[] {
 
 const statusColor = {
   modified: "text-link",
-  added: "text-success",
+  added: "text-diff-added",
   deleted: "text-muted line-through",
 };
 
@@ -248,7 +249,7 @@ function FileRows({
           ) : (
             // Where a folder has its chevron, a file not looked at yet has a blue dot.
             <span className="flex w-4 justify-center">
-              {unviewed ? <span className="size-1.5 rounded-full bg-accent" /> : null}
+              {unviewed ? <span className="size-1.5 rounded-full bg-focus" /> : null}
             </span>
           )}
           <span className="flex text-muted">{node.file ? <FileIcon /> : <FolderIcon />}</span>
@@ -314,11 +315,9 @@ function ReviewPanel({
           render={<ScreenLink to="/chat" />}
           className="min-w-0 border-0 px-2.5"
         >
-          Agent Sessions
+          Agent sessions
         </Button>
-        <h2 className="flex h-control shrink-0 items-center rounded-md border border-border px-2.5 text-sm whitespace-nowrap">
-          Review in progress
-        </h2>
+        <h2 className="text-sm font-medium whitespace-nowrap">Review in progress</h2>
         <Toolbar aria-label="Review actions" className="ml-auto">
           <Tooltip content="More">
             <ToolbarButton aria-label="More">
@@ -341,14 +340,14 @@ function ReviewPanel({
           <ChevronDownIcon className="shrink-0 text-muted" />
         </ScopeMenu>
         <Toolbar aria-label="File tree" className="ml-auto">
-          <Tooltip content="Expand All">
-            <ToolbarButton aria-label="Expand All" onClick={() => setCollapsed([])}>
+          <Tooltip content="Expand all">
+            <ToolbarButton aria-label="Expand all" onClick={() => setCollapsed([])}>
               <ExpandAllIcon />
             </ToolbarButton>
           </Tooltip>
-          <Tooltip content="Collapse All">
+          <Tooltip content="Collapse all">
             <ToolbarButton
-              aria-label="Collapse All"
+              aria-label="Collapse all"
               onClick={() => setCollapsed(folders.filter((f) => f !== ROOT))}
             >
               <CollapseAllIcon />
@@ -392,11 +391,11 @@ function ReviewPanel({
       <footer className="flex items-center gap-2 p-pad">
         {noteCount ? (
           <Button variant="primary" render={<ScreenLink to="/chat" />}>
-            Finish & Attach Comments
+            Finish & attach comments
           </Button>
         ) : (
           <Button variant="primary" disabled>
-            Finish & Attach Comments
+            Finish & attach comments
           </Button>
         )}
         <AlertDialog
@@ -406,7 +405,7 @@ function ReviewPanel({
         >
           <AlertDialogTrigger render={<Button />}>Cancel</AlertDialogTrigger>
           <AlertDialogContent
-            title="Discard the Code Review?"
+            title="Discard the code review?"
             description={
               noteCount
                 ? `Delete the ${noteCount === 1 ? "note" : `${noteCount} notes`} of this review and end the review?`
@@ -470,7 +469,7 @@ function EditorPanel({
       aria-label="Editor"
       className="flex min-w-0 flex-1 flex-col overflow-x-auto overflow-y-hidden rounded-lg border border-separator bg-panel"
     >
-      <header className="flex h-12 shrink-0 items-center gap-1 border-b border-separator px-1.5">
+      <header className="flex h-12 shrink-0 items-center gap-1 border-b border-separator px-inset">
         <ScreenLink
           to="/chat"
           className={cn(
@@ -487,14 +486,14 @@ function EditorPanel({
             className="flex h-control items-center gap-1.5 rounded-md border border-focus bg-selection pr-1 pl-2.5 text-sm"
           >
             <DiffIcon className="shrink-0" />
-            Code Review: {name}
+            Code review: {name}
             <Tooltip content="Close tab">
               <button
                 type="button"
-                aria-label={`Close Code Review: ${name}`}
+                aria-label={`Close code review: ${name}`}
                 onClick={onClose}
                 className={cn(
-                  "grid size-5 place-items-center rounded-sm text-muted hover:bg-hover hover:text-fg",
+                  "grid size-6 place-items-center rounded-sm text-muted hover:bg-hover hover:text-fg",
                   focusRing,
                 )}
               >
@@ -522,7 +521,7 @@ function EditorPanel({
               onPrev: () => step(-1),
               onNext: () => step(1),
             }}
-            className="mx-1.5 mt-1.5"
+            className="mx-inset mt-1.5 shrink-0"
           >
             <Button
               variant="ghost"
@@ -530,7 +529,7 @@ function EditorPanel({
               className="min-w-0 gap-1.5 px-2"
             >
               <SparkleIcon />
-              Go to Session
+              Go to session
             </Button>
             <ScopeMenu
               scope={scope}
@@ -544,12 +543,13 @@ function EditorPanel({
               <ChevronDownIcon className="text-muted" />
             </ScopeMenu>
           </DiffToolbar>
-          <div ref={diffRef} className="min-h-0 flex-1 overflow-auto">
+          <div ref={diffRef} className="min-h-0 flex-1 px-inset py-1.5">
             <DiffView
               key={open}
               path={open}
               hunks={hunks}
               mode={mode}
+              language={diffLanguage(open)}
               collapseUnchanged={collapseUnchanged}
               aligned={aligned}
               labels={
@@ -570,6 +570,7 @@ function EditorPanel({
               onNotesChange={onNotesChange}
               noteContext={(line) => <NoteContext line={line} />}
               noteMeta={(line) => `${PROJECT} · ${SESSION} · Line ${line} · Now`}
+              className="h-full"
             />
           </div>
         </>
@@ -603,7 +604,7 @@ function seedNotes(): Record<string, DiffNote[]> {
         id: "half-even",
         line: `new:${line}`,
         body: "Use RoundingMode.HALF_EVEN here, finance rounds to even.",
-        meta: `${PROJECT} · ${SESSION} · Line ${line} · 12 min ago`,
+        meta: `${PROJECT} · ${SESSION} · Line ${line} · 12m ago`,
       },
     ],
   };

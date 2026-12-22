@@ -4,12 +4,14 @@ import { useId, useState } from "react";
 import { AgentMark, type AgentName } from "@/catalog/agents";
 import { AirRail, currentUser, SideToolbar } from "@/catalog/air-shell";
 import {
+  AnsweredNote,
   AnswerList,
   AskActions,
   PanelHeader,
   type PanelWidth,
   Property,
   TaskBar,
+  useAnswer,
 } from "@/catalog/work";
 import { Avatar } from "@/ui/avatar";
 import { cn, focusRing } from "@/ui/cn";
@@ -49,7 +51,11 @@ const emailColumns: Column<Email>[] = [
   {
     key: "subject",
     header: "Subject",
-    cell: (email) => <span className="block truncate">{email.subject}</span>,
+    cell: (email) => (
+      <span title={email.subject} className="block truncate">
+        {email.subject}
+      </span>
+    ),
   },
   {
     key: "when",
@@ -69,28 +75,31 @@ function EmailList() {
   );
 }
 
+const verdicts = ["Approve and send", "Request changes"];
+
 function TaskPanel() {
-  const [verdict, setVerdict] = useState<number | null>(null);
+  const { answer, list } = useAnswer(verdicts);
+  const [sent, setSent] = useState(false);
   return (
     <section
       aria-label="Task"
       className="flex min-w-0 flex-1 flex-col overflow-x-auto overflow-y-hidden rounded-lg border border-separator bg-panel"
     >
-      <TaskBar path="shop-api / Emails" className="h-12 shrink-0 px-2" />
+      <TaskBar path="shop-api / Emails" className="h-10 shrink-0 px-2" />
       <div className="min-h-0 flex-1 overflow-auto">
         <div className="mx-auto max-w-[760px] px-pad pt-10 pb-pad">
           <h2 className="text-lg font-semibold">Email buyers when an order is delayed</h2>
           <p className="mt-1 flex gap-3 text-xs text-muted">
             <span>Created Nov 28</span>
-            <span>Updated 12 min ago</span>
+            <span>Updated 12m ago</span>
           </p>
           <p className="mt-3 text-sm text-pretty">
             Buyers write to support when a parcel slips and nobody tells them. Send a short sequence
             from the order service as soon as the carrier misses the date.
           </p>
           <dl className="mt-4 grid grid-cols-[128px_minmax(0,1fr)] text-sm">
-            <Property label="Status" icon={<StatusIcon status="review" />}>
-              For review
+            <Property label="Status" icon={<StatusIcon status={sent ? "progress" : "needs"} />}>
+              {sent ? "In progress" : "Needs you"}
             </Property>
             <Property label="Assignee" icon={<AgentMark name="Claude" />}>
               Claude
@@ -117,19 +126,20 @@ function TaskPanel() {
                 kindIcon={<DocumentIcon />}
                 title="Review: Order delay emails, 3-email sequence"
                 description="Three emails for buyers whose order slips, from the first heads-up to the refund offer, in the voice guide's tone."
-                actions={<AskActions ready={verdict !== null} />}
+                actions={
+                  sent ? (
+                    <AnsweredNote agent="Claude" />
+                  ) : (
+                    <AskActions ready={answer !== null} onSubmit={() => setSent(true)} />
+                  )
+                }
               >
                 <EmailList />
-                <AnswerList
-                  answers={["Approve and send", "Request changes"]}
-                  value={verdict}
-                  onValueChange={setVerdict}
-                  other="What should change?"
-                />
+                <AnswerList {...list} other="What should change?" locked={sent} />
               </ReviewCard>
             </TabsPanel>
             <TabsPanel value="activity" className="py-3 text-sm text-muted">
-              Claude wrote 3 emails · 12 min ago
+              Claude wrote 3 emails · 12m ago
             </TabsPanel>
             <TabsPanel value="outcomes" className="py-3 text-sm text-muted">
               3 email drafts
@@ -160,9 +170,9 @@ const needsAction: Notice[] = [
     id: "emails",
     title: "Check the delay email copy",
     detail: "Your review",
-    status: "review",
+    status: "needs",
     agent: "Claude",
-    time: "12 min",
+    time: "12m ago",
   },
   {
     id: "rule",
@@ -170,8 +180,17 @@ const needsAction: Notice[] = [
     detail: "Your input",
     status: "needs",
     agent: "Claude",
-    time: "36 min",
+    time: "36m ago",
     to: "/schedule",
+  },
+  {
+    id: "timeout",
+    title: "Cart API timeout fix is ready to merge",
+    detail: "Mira Holm approved",
+    status: "needs",
+    agent: "Claude",
+    time: "2h ago",
+    to: "/inbox",
   },
 ];
 
@@ -182,24 +201,15 @@ const earlier: Notice[] = [
     detail: "38 of 52 passed so far",
     status: "progress",
     agent: "Codex",
-    time: "1 h",
-  },
-  {
-    id: "timeout",
-    title: "Cart API timeout fix is ready to merge",
-    detail: "Mira Holm approved",
-    status: "done",
-    agent: "Claude",
-    time: "2 h",
-    to: "/inbox",
+    time: "1h ago",
   },
   {
     id: "ktor",
     title: "Ktor 3.2 upgrade is queued",
     detail: "Starts at 4:10 PM",
     status: "queued",
-    agent: "Junie",
-    time: "3 h",
+    agent: "Codex",
+    time: "3h ago",
   },
 ];
 
@@ -227,7 +237,9 @@ function NoticeList({ label, items }: { label: string; items: Notice[] }) {
               <span className="row-span-2 flex h-lh items-center text-sm">
                 <StatusIcon status={item.status} />
               </span>
-              <span className="truncate text-sm">{item.title}</span>
+              <span title={item.title} className="truncate text-sm">
+                {item.title}
+              </span>
               <span className="flex h-lh items-center text-sm">
                 <span className="text-xs text-muted tabular-nums">{item.time}</span>
               </span>

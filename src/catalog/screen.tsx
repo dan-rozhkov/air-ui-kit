@@ -1,5 +1,6 @@
 import { useLocation, useRouter } from "@tanstack/react-router";
 import {
+  Children,
   type ComponentProps,
   type MouseEvent,
   type ReactNode,
@@ -96,18 +97,24 @@ export function useFrame() {
  * A whole screen. In the catalog it sits in an iframe sized to the screen, so it runs
  * like its own window, scaled down as a whole when the page is narrower than the window;
  * with `?frame=1` the screen alone fills the page.
+ *
+ * The first child is the rail. Alone, the rest is the page's `main` under a hidden `h1`,
+ * so a screen starts its own headings at `h2`; in the iframe the catalog page has both.
  */
 export function ScreenPage({
   title,
   testId,
   width = 1480,
   height = 920,
+  ownHeading = false,
   children,
 }: {
   title: string;
   testId: string;
   width?: number;
   height?: number;
+  /** The screen shows an `h1` itself, so the frame adds no hidden one. */
+  ownHeading?: boolean;
   children: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -124,12 +131,23 @@ export function ScreenPage({
   const frame = useFrame();
   const pathname = useLocation({ select: (l) => l.pathname });
   if (frame) {
+    const name = title.replace(/ screen$/, "");
+    const embedded = window.self !== window.top;
+    const [rail, ...panels] = Children.toArray(children);
     return (
       <div
         data-testid={testId}
         className="flex h-dvh w-full min-w-0 gap-2 overflow-hidden bg-bg p-2"
       >
-        {children}
+        {rail}
+        {embedded ? (
+          panels
+        ) : (
+          <main aria-label={name} className="contents">
+            {ownHeading ? null : <h1 className="sr-only">{name}</h1>}
+            {panels}
+          </main>
+        )}
       </div>
     );
   }

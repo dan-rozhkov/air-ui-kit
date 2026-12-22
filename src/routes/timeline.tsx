@@ -28,7 +28,7 @@ function TimelinePage() {
     <Page title="Timeline">
       <Section title="Agent steps: Tab lands on the running step, arrow keys move">
         <Timeline aria-label="Session steps" className="w-full max-w-md">
-          <TimelineItem status="complete" icon={<FileIcon />} title="Read 6 files" time="4 s">
+          <TimelineItem status="complete" icon={<FileIcon />} title="Read 6 files" time="4s">
             CartController.kt, CartService.kt, Discount.kt, Order.kt, OrderController.kt and
             CartControllerTest.kt
           </TimelineItem>
@@ -36,7 +36,7 @@ function TimelinePage() {
             status="complete"
             icon={<PencilIcon />}
             title="Edited Discount.kt"
-            time="11 s"
+            time="11s"
           >
             <Diff added={12} removed={9} />
           </TimelineItem>
@@ -44,7 +44,7 @@ function TimelinePage() {
             status="failed"
             icon={<TerminalIcon />}
             title="CartControllerTest failed, 2 of 14"
-            time="23 s"
+            time="23s"
             details={testOutput}
           >
             Rounding still truncates instead of rounding half up
@@ -53,7 +53,7 @@ function TimelinePage() {
             status="complete"
             icon={<PencilIcon />}
             title="Edited Discount.kt"
-            time="6 s"
+            time="6s"
           >
             <Diff added={3} removed={1} />
           </TimelineItem>
@@ -68,13 +68,17 @@ function TimelinePage() {
       </Section>
       <Section title="Activity, without status">
         <Timeline aria-label="Activity" className="w-full max-w-md">
-          <TimelineItem title="Session started" time="14:02" dateTime="2026-12-02T14:02" />
+          <TimelineItem title="Session started" time="2:02 PM" dateTime="2026-12-02T14:02" />
           <TimelineItem
             title="You asked to paginate orders"
-            time="14:03"
+            time="2:03 PM"
             dateTime="2026-12-02T14:03"
           />
-          <TimelineItem title="Changes ready for review" time="14:19" dateTime="2026-12-02T14:19" />
+          <TimelineItem
+            title="Changes ready for review"
+            time="2:19 PM"
+            dateTime="2026-12-02T14:19"
+          />
         </Timeline>
       </Section>
     </Page>

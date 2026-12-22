@@ -212,7 +212,7 @@ export const routines: Routine[] = [
     starts: "Fridays at 5:00 PM",
     state: "draft",
     owner: currentUser,
-    edited: "Edited 5 min ago",
+    edited: "Edited 5m ago",
     runsAs: "Codex",
     totalRuns: 0,
     averageTime: "—",
@@ -231,7 +231,7 @@ export const runOutcome: Record<RunOutcome, { label: string; status: WorkStatus 
   running: { label: "Running", status: "progress" },
   completed: { label: "Completed", status: "done" },
   waiting: { label: "Waiting for you", status: "needs" },
-  stopped: { label: "Stopped", status: "snoozed" },
+  stopped: { label: "Stopped", status: "stopped" },
 };
 
 export type Run = { id: string; title: string; source: string; outcome: RunOutcome; when: string };

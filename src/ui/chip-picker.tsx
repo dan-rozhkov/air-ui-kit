@@ -12,7 +12,7 @@ import {
   ComboboxTrigger,
   ComboboxValue,
 } from "@ui-sdk/react/combobox";
-import { Fragment, type ReactNode, useState } from "react";
+import { Fragment, type ReactNode, useId, useState } from "react";
 import { chipButtonClass } from "./chip";
 import { cn } from "./cn";
 import { CheckIcon, ChevronDownIcon, SearchIcon } from "./icons";
@@ -23,7 +23,7 @@ export type ChipOptionGroup = { label: string; options: ChipOption[] };
 
 type ChipPickerProps = {
   groups: ChipOptionGroup[];
-  /** Names the chip, like "Agent for Review and choose one outcome". */
+  /** What the chip is for, like "Who reviews the PR". Read out after the picked option. */
   "aria-label": string;
   value?: string;
   defaultValue?: string;
@@ -48,6 +48,7 @@ export function ChipPicker({
 }: ChipPickerProps) {
   const [button, setButton] = useState<HTMLButtonElement | null>(null);
   const [query, setQuery] = useState("");
+  const id = useId();
   const options = groups.flatMap((group) => group.options);
   const byValue = new Map(options.map((option) => [option.value, option]));
 
@@ -65,7 +66,7 @@ export function ChipPicker({
     >
       <ComboboxTrigger
         ref={setButton}
-        aria-label={label}
+        aria-labelledby={`${id}-value ${id}-label`}
         className={cn(chipButtonClass, "pr-1", className)}
       >
         <ComboboxValue>
@@ -74,16 +75,21 @@ export function ChipPicker({
             return (
               <>
                 {option?.icon}
-                <span className="truncate">{option?.label ?? "Choose"}</span>
+                <span id={`${id}-value`} className="truncate">
+                  {option?.label ?? "Choose"}
+                </span>
               </>
             );
           }}
         </ComboboxValue>
+        <span id={`${id}-label`} hidden>
+          {label}
+        </span>
         <ChevronDownIcon className="size-3 text-muted" />
       </ComboboxTrigger>
       <ComboboxContent
         anchor={button}
-        align="end"
+        align="start"
         sideOffset={4}
         className={cn(popupContent, "w-60 min-w-0 p-0")}
       >

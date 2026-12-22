@@ -41,7 +41,7 @@ export function ReviewCard({
         className,
       )}
     >
-      <header className="flex h-10 shrink-0 items-center gap-2 border-b border-separator px-pad text-sm">
+      <header className="flex h-10 shrink-0 items-center gap-2 border-b border-separator px-pad-lg text-sm in-[.bg-card]:border-popup-border">
         <span className="flex shrink-0 text-muted">{source.icon}</span>
         <span className="min-w-0 truncate">{source.label}</span>
         {kind ? (

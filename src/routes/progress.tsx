@@ -71,8 +71,10 @@ function ProgressPage() {
             status="failed"
             valueText="Stopped at step 3 of 5"
           />
-          <Progress label="Indexing" value={null} />
         </div>
+      </Section>
+      <Section title="Running, length unknown">
+        <Progress label="Indexing" value={null} className="max-w-md" />
       </Section>
     </Page>
   );

@@ -354,6 +354,7 @@ export function WorkflowCanvas({
                   <button
                     type="button"
                     aria-pressed={isSelected}
+                    title={node.title}
                     onClick={() => onSelect?.(node.id)}
                     className={cn(
                       "min-w-0 flex-1 truncate text-left text-sm font-medium",
@@ -378,7 +379,7 @@ export function WorkflowCanvas({
                 {node.gate ? (
                   <p
                     className={cn(
-                      "flex h-[calc(var(--spacing-control)+8px)] items-center gap-1.5 border-t border-separator px-3 text-xs",
+                      "flex h-[calc(var(--spacing-control)+8px)] items-center gap-1.5 border-t border-popup-border px-3 text-xs",
                       gateTones[node.gate.tone],
                       "[&_svg]:size-3.5 [&_svg]:shrink-0",
                     )}
@@ -390,7 +391,7 @@ export function WorkflowCanvas({
                 {node.branches ? (
                   <ul
                     aria-label="Outcomes"
-                    className="flex h-control divide-x divide-separator border-t border-separator bg-hover"
+                    className="flex h-control divide-x divide-popup-border border-t border-popup-border"
                   >
                     {node.branches.map((branch) => (
                       <li

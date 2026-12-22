@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { AirRail, SideToolbar } from "@/catalog/air-shell";
 import { fileSuggestions } from "@/catalog/project";
+import { claudeModels, permissionModes, shopApiTasks } from "@/catalog/session";
+import { PanelHeader } from "@/catalog/work";
 import { ScreenPage, useOpenScreen } from "@/catalog/screen";
 import { ClaudeLogo, CodexLogo, GeminiLogo, JunieLogo } from "@/ui/agent-icons";
 import { Button } from "@/ui/button";
@@ -22,7 +24,7 @@ import { Tooltip } from "@/ui/tooltip";
 
 export const Route = createFileRoute("/new-task")({ component: NewTaskPage });
 
-// The New Task page of Air: the active tasks on the left, and in the middle the form
+// The New task page of Air: the active tasks on the left, and in the middle the form
 // that starts one: repository and branch, the prompt, the agent, model and permission
 // mode. The app mark at the top of the rail opens it from every screen.
 
@@ -31,29 +33,7 @@ export const Route = createFileRoute("/new-task")({ component: NewTaskPage });
 const groups: { repo: string; tasks: Task[] }[] = [
   {
     repo: "acme/shop-api",
-    tasks: [
-      {
-        value: "rounding",
-        title: "Fix discount rounding",
-        status: "input",
-        icon: <ClaudeLogo />,
-        meta: "air/fix-discount-rounding · +23 −6",
-      },
-      {
-        value: "orders",
-        title: "Paginate the orders endpoint",
-        status: "done",
-        icon: <CodexLogo />,
-        meta: "Review required · +128 −14",
-      },
-      {
-        value: "ktor",
-        title: "Upgrade Ktor to 3.2",
-        status: "running",
-        icon: <JunieLogo />,
-        meta: "air/upgrade-ktor · 12 min",
-      },
-    ],
+    tasks: shopApiTasks(),
   },
   {
     repo: "acme/storefront",
@@ -63,14 +43,7 @@ const groups: { repo: string; tasks: Task[] }[] = [
         title: "Add a dark theme to checkout",
         status: "running",
         icon: <ClaudeLogo />,
-        meta: "air/dark-checkout · 3 min",
-      },
-      {
-        value: "cart-docs",
-        title: "Document the cart API",
-        status: "suspended",
-        icon: <GeminiLogo />,
-        meta: "Resume or add a follow-up",
+        meta: "air/dark-checkout · 3m",
       },
     ],
   },
@@ -84,8 +57,6 @@ const agentList: { name: string; icon: ReactNode }[] = [
   { name: "Junie", icon: <JunieLogo /> },
   { name: "Gemini", icon: <GeminiLogo /> },
 ];
-const models = ["Opus 5 Medium", "Opus 5 High", "Sonnet 5 Medium", "Haiku 5"];
-const modes = ["Plan", "Ask Permission", "Auto-Edit", "Full Access"];
 
 const triggers: PromptTrigger[] = [
   {
@@ -112,8 +83,8 @@ function TasksSidebar() {
       aria-label="Tasks"
       className="flex w-[300px] shrink-0 flex-col overflow-hidden rounded-lg border border-separator bg-panel"
     >
-      <header className="grid gap-1 px-pad pt-3 pb-2">
-        <h2 className="text-sm font-semibold">Tasks</h2>
+      <PanelHeader title="Tasks" />
+      <div className="grid px-pad pb-2">
         {/* This screen is the new task, so the button shows as pressed and goes nowhere. */}
         <Button
           variant="ghost"
@@ -121,13 +92,13 @@ function TasksSidebar() {
           className="-mx-2.5 justify-start gap-2 border-0 bg-pressed px-2.5"
         >
           <PlusIcon />
-          New Task
+          New task
         </Button>
-      </header>
+      </div>
       <div className="mx-pad border-t border-separator" />
       <div className="flex items-center gap-1 px-pad pt-2">
         <Button variant="ghost" className="-ml-2.5 min-w-0 gap-1 border-0 px-2.5">
-          All Tasks
+          All tasks
           <ChevronDownIcon className="size-3.5 text-muted" />
         </Button>
         <Toolbar aria-label="Task list" className="ml-auto -mr-1.5">
@@ -167,7 +138,7 @@ function TasksSidebar() {
   );
 }
 
-// ---------- Middle: the New Task form ----------
+// ---------- Middle: the New task form ----------
 
 /** A ghost button that opens a picker: the value, then a chevron. */
 function PickerButton({
@@ -239,19 +210,20 @@ function NewTaskForm() {
   const [repo, setRepo] = useState("shop-api");
   const [branch, setBranch] = useState("main");
   const [agent, setAgent] = useState("Claude");
-  const [model, setModel] = useState("Opus 5 Medium");
-  const [mode, setMode] = useState("Plan");
+  const [model, setModel] = useState<string>(claudeModels[0]);
+  const [mode, setMode] = useState<string>("Plan");
   const agentIcon = agentList.find((a) => a.name === agent)?.icon;
   return (
-    <main
-      aria-label="New task"
+    <section
+      aria-label="New task form"
       className="flex min-w-0 flex-1 flex-col items-center justify-center overflow-auto rounded-lg border border-separator bg-panel px-8 pb-[10vh]"
     >
       <div className="grid w-full max-w-[720px] gap-3">
         <h1 className="text-lg">
           <DisplayText>new task</DisplayText>
         </h1>
-        <div className="-ml-1.5 flex items-center gap-1">
+        {/* Pulled out by the button's padding and border and the icon's own 2px inset. */}
+        <div className="-ml-2.25 flex items-center gap-1">
           <Picker
             label="Repository"
             value={repo}
@@ -287,14 +259,14 @@ function NewTaskForm() {
               <Picker
                 label="Model"
                 value={model}
-                options={models.map((m) => ({ value: m }))}
+                options={claudeModels.map((m) => ({ value: m }))}
                 onChange={setModel}
                 muted
               />
               <Picker
                 label="Permission mode"
                 value={mode}
-                options={modes.map((m) => ({ value: m }))}
+                options={permissionModes.map((m) => ({ value: m }))}
                 onChange={setMode}
                 muted
               />
@@ -302,7 +274,7 @@ function NewTaskForm() {
           }
         />
       </div>
-    </main>
+    </section>
   );
 }
 
@@ -310,7 +282,7 @@ function NewTaskForm() {
 
 function NewTaskPage() {
   return (
-    <ScreenPage title="New task screen" testId="new-task-screen">
+    <ScreenPage title="New task screen" testId="new-task-screen" ownHeading>
       <AirRail active="new-task" />
       <TasksSidebar />
       <NewTaskForm />

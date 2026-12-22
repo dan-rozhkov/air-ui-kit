@@ -146,7 +146,7 @@ export function PromptInput({
                 type="button"
                 aria-label={`Remove ${file.label}`}
                 onClick={() => removeFile(file.label)}
-                className="grid size-5 place-items-center rounded-sm text-muted outline-none hover:bg-hover hover:text-fg focus-visible:outline-1 focus-visible:outline-focus"
+                className="relative grid size-5 place-items-center rounded-sm text-muted outline-none after:absolute after:-inset-0.5 hover:bg-hover hover:text-fg focus-visible:outline-1 focus-visible:outline-focus"
               >
                 <CloseIcon />
               </button>
@@ -185,7 +185,7 @@ export function PromptInput({
           sideOffset={6}
           className={cn(popupContent, "w-80 min-w-0 data-[trigger='/']:font-mono")}
         >
-          <TriggerMenuEmpty className="flex h-row items-center px-2 text-muted">
+          <TriggerMenuEmpty className="flex h-row items-center px-2 text-muted not-data-empty:hidden">
             No matches
           </TriggerMenuEmpty>
           <TriggerMenuList>

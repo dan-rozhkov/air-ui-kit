@@ -53,7 +53,7 @@ export function DialogContent({
         </div>
         <div className="grid gap-4 overflow-y-auto px-pad-lg pt-2 pb-pad-lg">
           {description ? (
-            <DialogDescription className="text-muted">{description}</DialogDescription>
+            <DialogDescription className="text-muted text-pretty">{description}</DialogDescription>
           ) : null}
           {children}
         </div>
